@@ -8,6 +8,7 @@ import (
 	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
 	"github.com/jovandeginste/workout-tracker/v2/views/user"
 	"github.com/labstack/echo/v5"
+	"gorm.io/gorm"
 )
 
 var ErrLoginFailed = errors.New("username or password incorrect")
@@ -55,31 +56,70 @@ func filterUsers(users []*database.User, query string) []*database.User {
 
 // userSigninHandler will be executed after SignInForm submission.
 func (a *App) userSigninHandler(c *echo.Context) error {
-	// Initiate a new User struct.
-	u := new(database.User)
-
-	// Parse the submitted data and fill the User struct with the data from the SignIn form.
-	if err := c.Bind(u); err != nil {
-		return a.redirectWithError(c, a.Reverse("user-login"), err)
-	}
-
-	storedUser, err := database.GetUser(a.db, u.Username)
+	u, err := a.authenticateUser(c, c.FormValue("username"), c.FormValue("password"))
 	if err != nil {
-		return a.redirectWithError(c, a.Reverse("user-login"), err)
-	}
-
-	if !storedUser.ValidLogin(c.FormValue("password")) {
 		return a.redirectWithError(c, a.Reverse("user-login"), ErrLoginFailed)
 	}
 
-	// If password is correct, generate tokens and set cookies.
-	a.sessionManager.Put(c.Request().Context(), "username", u.Username)
+	return a.finishLogin(c, u)
+}
 
-	if err := a.createToken(storedUser, c); err != nil {
-		return a.redirectWithError(c, a.Reverse("user-login"), ErrLoginFailed)
+// authenticateUser returns the app user for a username and password, checking
+// local credentials or the directory depending on the account's source.
+func (a *App) authenticateUser(c *echo.Context, username, password string) (*database.User, error) {
+	storedUser, err := database.GetUser(a.db, username)
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		a.logger.Error("login: lookup user", "error", err)
+
+		return nil, err
 	}
 
-	return c.Redirect(http.StatusFound, a.Reverse("dashboard"))
+	// LDAP usernames are case-insensitive. Only fall back to a folded lookup
+	// for LDAP accounts; local usernames keep their exact-match behaviour.
+	if storedUser == nil {
+		storedUser, err = database.GetUserFold(a.db, username)
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			a.logger.Error("login: folded lookup user", "error", err)
+
+			return nil, err
+		}
+	}
+
+	switch {
+	case storedUser != nil && storedUser.AuthSource == database.AuthSourceLDAP:
+		return a.loginWithLDAP(c, storedUser.Username, password)
+	case storedUser != nil:
+		if !storedUser.ValidLogin(password) {
+			return nil, ErrLoginFailed
+		}
+
+		return storedUser, nil
+	case a.ldapAuth == nil:
+		return nil, ErrLoginFailed
+	default:
+		return a.loginUnknownLDAPUser(c, username, password)
+	}
+}
+
+// loginUnknownLDAPUser tries the directory for a username the app does not
+// know, unless new accounts are not created automatically.
+func (a *App) loginUnknownLDAPUser(c *echo.Context, username, password string) (*database.User, error) {
+	// Refuse a case variant of an existing local account, so its password is
+	// never offered to the directory. When new accounts are not created
+	// automatically, skip the directory altogether: the user can never sign
+	// in and the bind could trigger a lockout policy.
+	local, err := database.GetLocalUserFold(a.db, username)
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		a.logger.Error("login: folded lookup user", "error", err)
+
+		return nil, ErrLoginFailed
+	}
+
+	if local != nil || !a.Config.LDAPAutoCreate {
+		return nil, ErrLoginFailed
+	}
+
+	return a.loginWithLDAP(c, username, password)
 }
 
 // userSignoutHandler will log a user out
@@ -107,15 +147,15 @@ func (a *App) userRegisterHandler(c *echo.Context) error {
 		return a.redirectWithError(c, a.Reverse("user-login"), err)
 	}
 
+	// The form may contain an AuthSource field; never let a registration
+	// choose an external provider.
+	u.AuthSource = database.AuthSourceLocal
+
 	if err := u.SetPassword(c.FormValue("password")); err != nil {
 		return a.redirectWithError(c, a.Reverse("user-login"), err)
 	}
 
-	u.Profile.Theme = BrowserTheme
-	u.Profile.TotalsShow = database.WorkoutTypeList{DefaultTotalsShow}
-	u.Profile.Language = BrowserLanguage
-	u.Profile.RouteSegmentConfig.TrendPeriod = database.DefaultRouteSegmentTrendPeriod
-	u.Profile.RouteSegmentConfig.TrendBreakDetection = true
+	applyUserDefaults(u)
 	// ensure user is not admin and not active by default
 	u.Admin = false
 	u.Active = false
@@ -127,6 +167,14 @@ func (a *App) userRegisterHandler(c *echo.Context) error {
 	a.addNoticeT(c, "user.auth.activation-needed")
 
 	return c.Redirect(http.StatusFound, a.Reverse("user-login"))
+}
+
+func applyUserDefaults(u *database.User) {
+	u.Profile.Theme = BrowserTheme
+	u.Profile.TotalsShow = database.WorkoutTypeList{DefaultTotalsShow}
+	u.Profile.Language = BrowserLanguage
+	u.Profile.RouteSegmentConfig.TrendPeriod = database.DefaultRouteSegmentTrendPeriod
+	u.Profile.RouteSegmentConfig.TrendBreakDetection = true
 }
 
 func (a *App) userShowHandler(c *echo.Context) error {
