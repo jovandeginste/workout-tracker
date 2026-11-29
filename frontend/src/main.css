@@ -221,6 +221,12 @@
     @apply dark:bg-neutral-800 dark:border-neutral-800 dark:hover:border-neutral-500;
   }
 
+  /* Keep the gap between the summary and the filter controls the same on the
+     statistics page, where the controls are not wrapped in a form. */
+  summary + [data-workout-filter] {
+    @apply mt-5;
+  }
+
   /* Let the calendar use the background of its container, instead of painting
      its own (near-black in dark mode). */
   profile-calendar {
@@ -415,6 +421,11 @@
 
   .selectable-pill.pill-tight {
     @apply mx-0;
+  }
+
+  .selectable-pill.current-user {
+    @apply ring-2 ring-amber-500 ring-offset-0 ring-offset-neutral-200;
+    @apply dark:ring-amber-300 dark:ring-offset-neutral-800;
   }
 
   .peer:focus-visible + .selectable-pill {

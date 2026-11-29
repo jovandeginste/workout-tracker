@@ -29,9 +29,13 @@ func TestUsernames_WorkoutListShowsUsername(t *testing.T) {
 	assert.Contains(t, body, "my workout")
 	assert.Contains(t, body, `class="workout-users`)
 	assert.Contains(t, body, `name="username"`)
-	assert.Contains(t, body, `id="username_all" name="username" value="" checked`)
-	assert.Contains(t, body, `id="username_`+strconv.FormatUint(u.ID, 10)+`" name="username" value="`+u.Username+`"`)
-	assert.Contains(t, body, `class="selectable-pill pill-compact" title="`+u.Username+`"`)
+	assert.NotContains(t, body, `id="username_all" name="username" value="" checked`)
+	assert.Contains(t, body, `id="username_`+strconv.FormatUint(u.ID, 10)+`" name="username" value="`+u.Username+`" checked`)
+	assert.Contains(t, body, `class="selectable-pill pill-compact current-user" title="`+u.Username+`"`)
+	assert.Contains(t, body, `data-user-id="`+strconv.FormatUint(u.ID, 10)+`"`)
+	assert.Contains(t, body, `data-workout-filter`)
+	assert.Contains(t, body, `data-filter-reset`)
+	assert.Contains(t, body, `/views/filters.js`)
 }
 
 func TestUsernames_WorkoutShowShowsUsernameAndName(t *testing.T) {
@@ -60,11 +64,19 @@ func TestUsernames_WorkoutListFiltersByUsername(t *testing.T) {
 	createAPIWorkout(t, a, me, "my workout", database.WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC))
 	createAPIWorkout(t, a, other, "other workout", database.WorkoutTypeRunning, time.Date(2025, 1, 2, 10, 0, 0, 0, time.UTC))
 
-	t.Run("without a username it shows all visible workouts", func(t *testing.T) {
+	t.Run("without a username it defaults to the current user", func(t *testing.T) {
 		_, body := renderAs(t, a, me, a.Reverse("workouts"), a.workoutsHandler)
 
 		assert.Contains(t, body, "my workout")
+		assert.NotContains(t, body, "other workout")
+	})
+
+	t.Run("with an explicitly empty username it shows all visible workouts", func(t *testing.T) {
+		_, body := renderAs(t, a, me, a.Reverse("workouts")+"?username=", a.workoutsHandler)
+
+		assert.Contains(t, body, "my workout")
 		assert.Contains(t, body, "other workout")
+		assert.Contains(t, body, `id="username_all" name="username" value="" checked`)
 	})
 
 	t.Run("with a username it shows the workouts of that user", func(t *testing.T) {
@@ -73,6 +85,12 @@ func TestUsernames_WorkoutListFiltersByUsername(t *testing.T) {
 
 		assert.Contains(t, body, "other workout")
 		assert.NotContains(t, body, "my workout")
+
+		allPill := strings.Index(body, `id="username_all"`)
+		mePill := strings.Index(body, `id="username_`+strconv.FormatUint(me.ID, 10)+`"`)
+		otherPill := strings.Index(body, `id="username_`+strconv.FormatUint(other.ID, 10)+`"`)
+		assert.Less(t, allPill, mePill)
+		assert.Less(t, mePill, otherPill)
 	})
 
 	t.Run("with multiple usernames it shows the workouts of those users", func(t *testing.T) {
@@ -107,10 +125,16 @@ func TestUsernames_StatisticsUserFilter(t *testing.T) {
 	_, body := renderAs(t, a, me, a.Reverse("statistics"), a.statisticsHandler)
 
 	assert.Contains(t, body, `class="workout-users`)
-	assert.Contains(t, body, `id="username_all" name="username" value="" checked`)
-	assert.Contains(t, body, `id="username_`+strconv.FormatUint(me.ID, 10)+`" name="username" value="`+me.Username+`"`)
+	assert.NotContains(t, body, `id="username_all" name="username" value="" checked`)
+	assert.Contains(t, body, `id="username_`+strconv.FormatUint(me.ID, 10)+`" name="username" value="`+me.Username+`" checked`)
 	assert.Contains(t, body, `id="username_`+strconv.FormatUint(other.ID, 10)+`" name="username" value="`+other.Username+`"`)
-	assert.Contains(t, body, `class="selectable-pill pill-compact" title="`+other.Username+`"`)
+	assert.Contains(t, body, `class="selectable-pill pill-compact current-user" title="`+me.Username+`"`)
+	assert.Contains(t, body, `data-filter-reset`)
+	assert.Contains(t, body, `/views/filters.js`)
+
+	_, body = renderAs(t, a, me, a.Reverse("statistics")+"?username=", a.statisticsHandler)
+
+	assert.Contains(t, body, `id="username_all" name="username" value="" checked`)
 
 	target := a.Reverse("statistics") + "?username=" + other.Username
 	_, body = renderAs(t, a, me, target, a.statisticsHandler)
@@ -144,6 +168,11 @@ func TestUsernames_StatisticsPersonalTrendSplitsByUser(t *testing.T) {
 
 	_, body := renderAs(t, a, me, a.Reverse("statistics"), a.statisticsHandler)
 
+	// The default filter shows only the current user.
+	assert.Equal(t, 1, strings.Count(body, "<route-segment-trend-stat"))
+
+	_, body = renderAs(t, a, me, a.Reverse("statistics")+"?username=", a.statisticsHandler)
+
 	assert.Equal(t, 2, strings.Count(body, "<route-segment-trend-stat"))
 	assert.Contains(t, body, me.DisplayName())
 	assert.Contains(t, body, other.DisplayName())
@@ -155,15 +184,20 @@ func TestUsernames_StatisticsPersonalTrendSplitsByUser(t *testing.T) {
 
 	require.NoError(t, a.db.Model(otherWorkout).Update("private", true).Error)
 
-	_, body = renderAs(t, a, me, a.Reverse("statistics"), a.statisticsHandler)
+	_, body = renderAs(t, a, me, a.Reverse("statistics")+"?username=", a.statisticsHandler)
 
 	assert.Equal(t, 1, strings.Count(body, "<route-segment-trend-stat"))
 
 	admin := createUser(t, a, "admin-user", "Admin", true)
 
-	_, body = renderAs(t, a, admin, a.Reverse("statistics"), a.statisticsHandler)
+	_, body = renderAs(t, a, admin, a.Reverse("statistics")+"?username=", a.statisticsHandler)
 
 	assert.Equal(t, 2, strings.Count(body, "<route-segment-trend-stat"))
+
+	_, body = renderAs(t, a, admin, a.Reverse("statistics"), a.statisticsHandler)
+
+	// The admin has no workouts of their own, so the default filter shows none.
+	assert.Equal(t, 0, strings.Count(body, "<route-segment-trend-stat"))
 }
 
 func TestUsernames_HeatmapUserFilter(t *testing.T) {
@@ -177,10 +211,18 @@ func TestUsernames_HeatmapUserFilter(t *testing.T) {
 	_, body := renderAs(t, a, me, a.Reverse("heatmap"), a.heatmapHandler)
 
 	assert.Contains(t, body, `class="workout-users`)
-	assert.Contains(t, body, `id="username_all" name="username" value="" checked`)
+	assert.NotContains(t, body, `id="username_all" name="username" value="" checked`)
+	assert.Contains(t, body, `id="username_`+strconv.FormatUint(me.ID, 10)+`" name="username" value="`+me.Username+`" checked`)
+	assert.Contains(t, body, `class="selectable-pill pill-compact current-user" title="`+me.Username+`"`)
+	assert.Contains(t, body, `data-filter-reset`)
+	assert.Contains(t, body, `/views/filters.js`)
 	assert.Contains(t, body, `id="username_`+strconv.FormatUint(other.ID, 10)+`" name="username" value="`+other.Username+`"`)
 	assert.Contains(t, body, `id="since" name="since"`)
 	assert.Contains(t, body, `value="forever" selected`)
+
+	_, body = renderAs(t, a, me, a.Reverse("heatmap")+"?username=", a.heatmapHandler)
+
+	assert.Contains(t, body, `id="username_all" name="username" value="" checked`)
 
 	target := a.Reverse("heatmap") + "?username=" + other.Username
 	_, body = renderAs(t, a, me, target, a.heatmapHandler)

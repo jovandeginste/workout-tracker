@@ -104,7 +104,7 @@ func List(workouts []*database.Workout, filters *database.WorkoutFilters, workou
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = partials.WorkoutFilter(workoutTypes, filters.Types, equipment, filters.Equipment, users, filters.Usernames, filters.Since).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = partials.WorkoutFilter(workoutTypes, filters.Types, equipment, filters.Equipment, users, filters.Usernames, filters.Since, helpers.RouteFor(ctx, "workouts"), "#workouts-content").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -320,7 +320,7 @@ func List(workouts []*database.Workout, filters *database.WorkoutFilters, workou
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = partials.Page(partials.NewPageOptions()).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = partials.Page(partials.NewPageOptions().WithScripts("/views/filters.js")).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

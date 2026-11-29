@@ -134,24 +134,41 @@ templ WorkoutTypeFilter(types []database.WorkoutType, selected []database.Workou
 	}
 }
 
-templ WorkoutFilter(types []database.WorkoutType, selectedTypes []database.WorkoutType, equipment []*database.Equipment, selectedEquipment []uint64, users []*database.User, selectedUsernames []string, since string) {
-	@WorkoutTypeFilter(types, selectedTypes, equipment, selectedEquipment)
-	if len(users) > 0 {
-		@UserFilter(users, selectedUsernames)
-	}
-	<label for="since">{ i18n.T(ctx, "statistics.since") }</label>
-	@TranslatedKeySelect("since", "since", since, helpers.StatisticSinceOptions())
+templ WorkoutFilter(types []database.WorkoutType, selectedTypes []database.WorkoutType, equipment []*database.Equipment, selectedEquipment []uint64, users []*database.User, selectedUsernames []string, since string, resetRoute, resetTarget string) {
+	<div data-workout-filter>
+		@WorkoutTypeFilter(types, selectedTypes, equipment, selectedEquipment)
+		if len(users) > 0 {
+			@UserFilter(users, selectedUsernames)
+		}
+		<label for="since">{ i18n.T(ctx, "statistics.since") }</label>
+		@TranslatedKeySelect("since", "since", since, helpers.StatisticSinceOptions())
+		<button
+			type="button"
+			data-filter-reset
+			hx-get={ resetRoute }
+			hx-target={ resetTarget }
+			hx-select={ resetTarget }
+			hx-swap="outerHTML"
+			hx-push-url="true"
+			hx-params="none"
+			hx-trigger="click"
+		>
+			{ i18n.T(ctx, "workout.reset-filter") }
+		</button>
+	</div>
 }
 
-// UserFilter shows the users as selectable pills. With no selection, all users
-// are shown.
+// UserFilter shows the users as selectable pills, with "all" first and the
+// current user next. Without a username filter the server defaults to the
+// current user.
 templ UserFilter(users []*database.User, selected []string) {
+	{{ currentUser := helpers.CurrentUser(ctx) }}
 	<div class="workout-users flex flex-wrap items-center gap-1">
 		<span class="px-2">{ i18n.T(ctx, "common.user") }</span>
 		<div class="flex flex-wrap items-center">
 			@SelectablePill("username_all", "username", "", i18n.T(ctx, "common.all"), "pill-compact", "", len(selected) == 0)
-			for _, u := range users {
-				@SelectablePill(fmt.Sprintf("username_%d", u.ID), "username", u.Username, u.DisplayName(), "pill-compact", u.Username, slices.Contains(selected, u.Username))
+			for _, u := range currentUserFirst(users, currentUser) {
+				@SelectablePill(fmt.Sprintf("username_%d", u.ID), "username", u.Username, u.DisplayName(), userPillClass(u, currentUser), u.Username, slices.Contains(selected, u.Username))
 			}
 		</div>
 	</div>
@@ -214,7 +231,9 @@ templ FormActions(submitKey, cancelURL string) {
 
 templ DetailRow(icon, labelKey, class string) {
 	<tr>
-		<td>@helpers.IconFor(icon)</td>
+		<td>
+			@helpers.IconFor(icon)
+		</td>
 		<th>{ i18n.T(ctx, labelKey) }</th>
 		<td class={ class }>
 			{ children... }
@@ -246,8 +265,8 @@ templ OverriddenNote() {
 }
 
 templ ListHeader(icon, titleKey string, count int, addRoute, addLabelKey string) {
-	<div class="items-baseline flex flex-wrap">
-		<h2 class="grow justify-start">
+	<div class="items-baseline flex flex-wrap mb-5">
+		<h2 class="grow justify-start mb-0">
 			@helpers.IconFor(icon)
 			{ i18n.T(ctx, titleKey) } ({ helpers.A2S(count) })
 		</h2>

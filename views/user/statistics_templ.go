@@ -135,7 +135,7 @@ func Statistics(data StatisticsData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = partials.WorkoutFilter(helpers.WorkoutTypesByCount(typeCounts), workoutTypes, equipment, selectedEquipment, data.Users, data.SelectedUsernames, since).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = partials.WorkoutFilter(helpers.WorkoutTypesByCount(typeCounts), workoutTypes, equipment, selectedEquipment, data.Users, data.SelectedUsernames, since, helpers.RouteFor(ctx, "statistics"), "#statistics-content").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -228,7 +228,7 @@ func Statistics(data StatisticsData) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = partials.Page(partials.NewPageOptions()).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = partials.Page(partials.NewPageOptions().WithScripts("/views/filters.js")).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

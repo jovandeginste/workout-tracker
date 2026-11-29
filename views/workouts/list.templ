@@ -8,7 +8,7 @@ import (
 )
 
 templ List(workouts []*database.Workout, filters *database.WorkoutFilters, workoutTypes []database.WorkoutType, equipment []*database.Equipment, users []*database.User) {
-	@partials.Page(partials.NewPageOptions()) {
+	@partials.Page(partials.NewPageOptions().WithScripts("/views/filters.js")) {
 		<div id="workouts-content">
 			@partials.ListHeader("workout", "menu.workouts", len(workouts), "workout-add", "workout.add-workout")
 			<details class="inner-form" open?={ filters.Active }>
@@ -27,7 +27,7 @@ templ List(workouts []*database.Workout, filters *database.WorkoutFilters, worko
 					hx-disinherit="hx-select hx-push-url"
 				>
 					<input type="hidden" id="active" name="active" value="true"/>
-					@partials.WorkoutFilter(workoutTypes, filters.Types, equipment, filters.Equipment, users, filters.Usernames, filters.Since)
+					@partials.WorkoutFilter(workoutTypes, filters.Types, equipment, filters.Equipment, users, filters.Usernames, filters.Since, helpers.RouteFor(ctx, "workouts"), "#workouts-content")
 					<label for="order_by">{ i18n.T(ctx, "common.sort-by") }</label>
 					@partials.TranslatedKeySelect("order_by", "order_by", filters.OrderBy, helpers.OrderByOptions())
 					@partials.TranslatedKeySelect("order_dir", "order_dir", filters.OrderDir, helpers.OrderDirOptions())

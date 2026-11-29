@@ -127,10 +127,7 @@ func (a *App) statisticsHandler(c *echo.Context) error {
 		return id == 0
 	})
 
-	// The "all" checkbox of the user filter submits an empty value.
-	statisticsParams.Username = slices.DeleteFunc(statisticsParams.Username, func(username string) bool {
-		return username == ""
-	})
+	statisticsParams.Username = usernamesFromQueryOrDefault(c, u)
 
 	routeSegments, err := database.GetRouteSegments(a.db)
 	if err != nil {
@@ -339,6 +336,17 @@ func usernamesFromQuery(c *echo.Context) []string {
 	})
 }
 
+// usernamesFromQueryOrDefault returns the usernames from the query. When the
+// filter is not present at all, it defaults to the current user. An explicit
+// empty value means all users.
+func usernamesFromQueryOrDefault(c *echo.Context, current *database.User) []string {
+	if !c.QueryParams().Has("username") {
+		return []string{current.Username}
+	}
+
+	return usernamesFromQuery(c)
+}
+
 func sinceFromQuery(c *echo.Context, fallback string) string {
 	if since := c.QueryParam("since"); since != "" {
 		return since
@@ -375,7 +383,7 @@ func (a *App) heatmapHandler(c *echo.Context) error {
 	u := a.getCurrentUser(c)
 	selected := workoutTypesFromQuery(c)
 	selectedEquipment := equipmentIDsFromQuery(c)
-	usernames := usernamesFromQuery(c)
+	usernames := usernamesFromQueryOrDefault(c, u)
 	since := sinceFromQuery(c, "forever")
 
 	users, err := database.GetUsers(a.db)
