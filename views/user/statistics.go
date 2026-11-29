@@ -7,7 +7,7 @@ import "github.com/jovandeginste/workout-tracker/v2/pkg/database"
 type StatisticsData struct {
 	Since              string
 	Per                string
-	WorkoutTypes       []string
+	WorkoutTypes       []database.WorkoutType
 	SelectedEquipment  []uint64
 	ChartType          string
 	RouteSegments      []*database.RouteSegment

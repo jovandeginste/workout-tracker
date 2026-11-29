@@ -46,10 +46,7 @@ templ Statistics(data StatisticsData) {
 				hx-swap="outerHTML focus-scroll:false"
 				hx-push-url="true"
 			>
-				@partials.WorkoutTypeFilter(helpers.WorkoutTypesByCount(typeCounts), workoutTypes, equipment, selectedEquipment)
-				@partials.UserFilter(data.Users, data.SelectedUsernames)
-				<label for="since">{ i18n.T(ctx, "statistics.since") }</label>
-				@partials.TranslatedKeySelect("since", "since", since, helpers.StatisticSinceOptions())
+				@partials.WorkoutFilter(helpers.WorkoutTypesByCount(typeCounts), workoutTypes, equipment, selectedEquipment, data.Users, data.SelectedUsernames, since)
 				<label for="per">{ i18n.T(ctx, "statistics.per") }</label>
 				@partials.TranslatedKeySelect("per", "per", per, helpers.StatisticPerOptions())
 				@partials.RadioPillGroup("statistics.chart-type", "chart", "pill-compact pill-tight", []partials.RadioPillOption{
@@ -85,7 +82,7 @@ templ Statistics(data StatisticsData) {
 	}
 }
 
-templ personalTrendCard(routeSegments []*database.RouteSegment, users []*database.User, workoutTypes []string, selectedEquipment []uint64, selectedSegment uint64, since string) {
+templ personalTrendCard(routeSegments []*database.RouteSegment, users []*database.User, workoutTypes []database.WorkoutType, selectedEquipment []uint64, selectedSegment uint64, since string) {
 	{{ currentUser := helpers.CurrentUser(ctx) }}
 	{{
 		type userTrend struct {
@@ -152,7 +149,7 @@ templ personalTrendCard(routeSegments []*database.RouteSegment, users []*databas
 						continue
 					}
 
-					if len(workoutTypes) > 0 && !slices.Contains(workoutTypes, m.Workout.Type.String()) {
+					if len(workoutTypes) > 0 && !slices.Contains(workoutTypes, m.Workout.Type) {
 						continue
 					}
 
@@ -266,7 +263,7 @@ templ distancePaceCard(points []*database.DistancePacePoint) {
 	}
 }
 
-templ statCard(icon, titleKey, id, statType string, filterNoDuration bool, stats *database.Statistics, workoutTypes []string, chartType, per string) {
+templ statCard(icon, titleKey, id, statType string, filterNoDuration bool, stats *database.Statistics, workoutTypes []database.WorkoutType, chartType, per string) {
 	<div>
 		<div class="inner-form">
 			<h3>

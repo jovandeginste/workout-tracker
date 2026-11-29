@@ -35,6 +35,8 @@ class WtHeatmap extends HTMLElement {
     this.i18n = JSON.parse(this.getAttribute("i18n"));
     this.types = JSON.parse(this.getAttribute("types") || "[]") || [];
     this.equipment = JSON.parse(this.getAttribute("equipment") || "[]") || [];
+    this.usernames = JSON.parse(this.getAttribute("usernames") || "[]") || [];
+    this.since = this.getAttribute("since") || "forever";
 
     this.style.display = "block";
 
@@ -140,6 +142,10 @@ class WtHeatmap extends HTMLElement {
       const params = new URLSearchParams();
       this.types.forEach((type) => params.append("type", type));
       this.equipment.forEach((id) => params.append("equipment", id));
+      this.usernames.forEach((username) => params.append("username", username));
+      if (this.since) {
+        params.append("since", this.since);
+      }
       const url = params.toString() ? `${route}?${params}` : route;
       const response = await fetch(url, {
         method: "GET",
@@ -188,6 +194,15 @@ class WtHeatmap extends HTMLElement {
       )
         .map((input) => Number(input.value))
         .filter((id) => id > 0);
+
+      this.usernames = Array.from(
+        filterForm.querySelectorAll('input[name="username"]:checked'),
+      )
+        .map((input) => input.value)
+        .filter(Boolean);
+
+      this.since =
+        filterForm.querySelector('select[name="since"]')?.value || "forever";
 
       this.loadData();
     });

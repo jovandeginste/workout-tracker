@@ -166,6 +166,126 @@ func TestUsernames_StatisticsPersonalTrendSplitsByUser(t *testing.T) {
 	assert.Equal(t, 2, strings.Count(body, "<route-segment-trend-stat"))
 }
 
+func TestUsernames_HeatmapUserFilter(t *testing.T) {
+	a := configuredApp(t)
+
+	me := defaultUser(a.db)
+	require.NoError(t, me.Save(a.db))
+
+	other := createUser(t, a, "other-user", "Other Name", false)
+
+	_, body := renderAs(t, a, me, a.Reverse("heatmap"), a.heatmapHandler)
+
+	assert.Contains(t, body, `class="workout-users`)
+	assert.Contains(t, body, `id="username_all" name="username" value="" checked`)
+	assert.Contains(t, body, `id="username_`+strconv.FormatUint(other.ID, 10)+`" name="username" value="`+other.Username+`"`)
+	assert.Contains(t, body, `id="since" name="since"`)
+	assert.Contains(t, body, `value="forever" selected`)
+
+	target := a.Reverse("heatmap") + "?username=" + other.Username
+	_, body = renderAs(t, a, me, target, a.heatmapHandler)
+
+	assert.Contains(t, body, `id="username_`+strconv.FormatUint(other.ID, 10)+`" name="username" value="`+other.Username+`" checked`)
+}
+
+func TestUsernames_HeatmapAPIFiltersByUsername(t *testing.T) {
+	a := configuredApp(t)
+
+	me := defaultUser(a.db)
+	require.NoError(t, me.Save(a.db))
+
+	other := createUser(t, a, "other-user", "Other Name", false)
+
+	addHeatmapPoints := func(workout *database.Workout, points []database.HeatmapPoint) {
+		t.Helper()
+
+		var mapData database.MapData
+		require.NoError(t, a.db.Where("workout_id = ?", workout.ID).First(&mapData).Error)
+		require.NoError(t, a.db.Create(&database.MapDataDetails{
+			MapDataID:     mapData.ID,
+			HeatmapPoints: points,
+		}).Error)
+	}
+
+	myWorkout := createAPIWorkout(t, a, me, "my workout", database.WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC))
+	otherWorkout := createAPIWorkout(t, a, other, "other workout", database.WorkoutTypeRunning, time.Date(2025, 1, 2, 10, 0, 0, 0, time.UTC))
+
+	addHeatmapPoints(myWorkout, []database.HeatmapPoint{{50.1, 4.1}})
+	addHeatmapPoints(otherWorkout, []database.HeatmapPoint{{51.1, 5.1}})
+
+	for _, workout := range []*database.Workout{myWorkout, otherWorkout} {
+		require.NoError(t, a.db.Model(&database.MapData{}).
+			Where("workout_id = ?", workout.ID).
+			Updates(&database.MapData{Center: database.MapCenter{Lat: 50.1, Lng: 4.1, TZ: "UTC"}}).Error)
+	}
+
+	_, body := renderAs(t, a, me, a.Reverse("api-workouts-coordinates"), a.apiCoordinates)
+
+	assert.Contains(t, body, "50.1")
+	assert.Contains(t, body, "51.1")
+
+	target := a.Reverse("api-workouts-coordinates") + "?username=" + other.Username
+	_, body = renderAs(t, a, me, target, a.apiCoordinates)
+
+	assert.NotContains(t, body, "50.1")
+	assert.Contains(t, body, "51.1")
+
+	_, body = renderAs(t, a, me, a.Reverse("api-workouts-centers"), a.apiCenters)
+
+	assert.Contains(t, body, "my workout")
+	assert.Contains(t, body, "other workout")
+	assert.Contains(t, body, me.DisplayName())
+	assert.Contains(t, body, other.DisplayName())
+
+	target = a.Reverse("api-workouts-centers") + "?username=" + other.Username
+	_, body = renderAs(t, a, me, target, a.apiCenters)
+
+	assert.NotContains(t, body, "my workout")
+	assert.Contains(t, body, "other workout")
+	assert.NotContains(t, body, me.DisplayName())
+	assert.Contains(t, body, other.DisplayName())
+}
+
+func TestUsernames_HeatmapAPIFiltersBySince(t *testing.T) {
+	a := configuredApp(t)
+
+	me := defaultUser(a.db)
+	require.NoError(t, me.Save(a.db))
+
+	addHeatmapPoints := func(workout *database.Workout, points []database.HeatmapPoint) {
+		t.Helper()
+
+		var mapData database.MapData
+		require.NoError(t, a.db.Where("workout_id = ?", workout.ID).First(&mapData).Error)
+		require.NoError(t, a.db.Create(&database.MapDataDetails{
+			MapDataID:     mapData.ID,
+			HeatmapPoints: points,
+		}).Error)
+
+		require.NoError(t, a.db.Model(&database.MapData{}).
+			Where("id = ?", mapData.ID).
+			Updates(&database.MapData{Center: database.MapCenter{Lat: points[0][0], Lng: points[0][1], TZ: "UTC"}}).Error)
+	}
+
+	recentWorkout := createAPIWorkout(t, a, me, "recent workout", database.WorkoutTypeRunning, time.Now().AddDate(0, -1, 0))
+	oldWorkout := createAPIWorkout(t, a, me, "old workout", database.WorkoutTypeRunning, time.Now().AddDate(-2, 0, 0))
+
+	addHeatmapPoints(recentWorkout, []database.HeatmapPoint{{50.1, 4.1}})
+	addHeatmapPoints(oldWorkout, []database.HeatmapPoint{{52.1, 6.1}})
+
+	target := a.Reverse("api-workouts-coordinates") + "?since=1+year"
+	_, body := renderAs(t, a, me, target, a.apiCoordinates)
+
+	assert.Contains(t, body, "50.1")
+	assert.NotContains(t, body, "52.1")
+
+	target = a.Reverse("api-workouts-centers") + "?since=1+year"
+	_, body = renderAs(t, a, me, target, a.apiCenters)
+
+	assert.Contains(t, body, "recent workout")
+	assert.NotContains(t, body, "old workout")
+}
+
 func TestUsernames_UserSuggestions(t *testing.T) {
 	a := configuredApp(t)
 

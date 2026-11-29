@@ -204,7 +204,7 @@ func (a *App) statisticsHandler(c *echo.Context) error {
 	return Render(c, http.StatusOK, user.Statistics(user.StatisticsData{
 		Since:              statisticsParams.Since,
 		Per:                statisticsParams.Per,
-		WorkoutTypes:       statisticsParams.Type,
+		WorkoutTypes:       workoutTypes,
 		SelectedEquipment:  statisticsParams.Equipment,
 		ChartType:          statisticsParams.Chart,
 		RouteSegments:      routeSegments,
@@ -333,22 +333,81 @@ func equipmentIDsFromQuery(c *echo.Context) []uint64 {
 	return ids
 }
 
+func usernamesFromQuery(c *echo.Context) []string {
+	return slices.DeleteFunc(c.QueryParams()["username"], func(username string) bool {
+		return username == ""
+	})
+}
+
+func sinceFromQuery(c *echo.Context, fallback string) string {
+	if since := c.QueryParam("since"); since != "" {
+		return since
+	}
+
+	return fallback
+}
+
+func (a *App) heatmapUserIDs(c *echo.Context) ([]uint64, error) {
+	usernames := usernamesFromQuery(c)
+	if len(usernames) == 0 {
+		return nil, nil
+	}
+
+	users, err := database.GetUsers(a.db)
+	if err != nil {
+		return nil, err
+	}
+
+	selectedUsers, missing := usersByUsernames(users, usernames)
+	if len(missing) > 0 {
+		return nil, ErrUserNotFound
+	}
+
+	userIDs := make([]uint64, len(selectedUsers))
+	for i, selectedUser := range selectedUsers {
+		userIDs[i] = selectedUser.ID
+	}
+
+	return userIDs, nil
+}
+
 func (a *App) heatmapHandler(c *echo.Context) error {
 	u := a.getCurrentUser(c)
 	selected := workoutTypesFromQuery(c)
 	selectedEquipment := equipmentIDsFromQuery(c)
+	usernames := usernamesFromQuery(c)
+	since := sinceFromQuery(c, "forever")
 
-	counts, err := database.GetWorkoutTypeCounts(a.db, u.ID, u)
+	users, err := database.GetUsers(a.db)
 	if err != nil {
 		return a.redirectWithError(c, a.Reverse("dashboard"), err)
 	}
 
-	equipment, err := u.GetEquipmentForFilter(a.db)
+	selectedUsers, missing := usersByUsernames(users, usernames)
+	if len(missing) > 0 {
+		for _, username := range missing {
+			a.addErrorT(c, "user.not-found", username)
+		}
+
+		return a.redirectHTMXOrFound(c, a.Reverse("heatmap"))
+	}
+
+	userIDs := make([]uint64, len(selectedUsers))
+	for i, selectedUser := range selectedUsers {
+		userIDs[i] = selectedUser.ID
+	}
+
+	counts, err := database.GetWorkoutTypeCountsForUsers(a.db, userIDs, u)
 	if err != nil {
 		return a.redirectWithError(c, a.Reverse("dashboard"), err)
 	}
 
-	return Render(c, http.StatusOK, user.Heatmap(helpers.WorkoutTypesByCount(counts), helpers.WorkoutTypeStrings(selected), selected, equipment, selectedEquipment))
+	equipment, err := database.GetEquipmentForFilterByUserIDs(a.db, userIDs)
+	if err != nil {
+		return a.redirectWithError(c, a.Reverse("dashboard"), err)
+	}
+
+	return Render(c, http.StatusOK, user.Heatmap(helpers.WorkoutTypesByCount(counts), selected, equipment, selectedEquipment, users, usernames, since))
 }
 
 func Render(ctx *echo.Context, statusCode int, t templ.Component) error {

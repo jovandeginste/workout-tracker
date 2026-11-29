@@ -111,13 +111,13 @@ templ ModalContainer() {
 	</div>
 }
 
-templ WorkoutTypeFilter(types []database.WorkoutType, selected []string, equipment []*database.Equipment, selectedEquipment []uint64) {
+templ WorkoutTypeFilter(types []database.WorkoutType, selected []database.WorkoutType, equipment []*database.Equipment, selectedEquipment []uint64) {
 	<div class="workout-types flex flex-wrap items-center gap-1">
 		<span class="px-2">{ i18n.T(ctx, "common.type") }</span>
 		<div class="flex flex-wrap items-center">
 			@SelectablePill("type_all", "type", "", i18n.T(ctx, "common.all"), "pill-compact", "", len(selected) == 0)
 			for _, wt := range types {
-				@SelectablePill("type_"+wt.String(), "type", wt.String(), i18n.T(ctx, wt.StringT()), "pill-compact", "", slices.Contains(selected, wt.String()))
+				@SelectablePill("type_"+wt.String(), "type", wt.String(), i18n.T(ctx, wt.StringT()), "pill-compact", "", slices.Contains(selected, wt))
 			}
 		</div>
 	</div>
@@ -132,6 +132,15 @@ templ WorkoutTypeFilter(types []database.WorkoutType, selected []string, equipme
 			</div>
 		</div>
 	}
+}
+
+templ WorkoutFilter(types []database.WorkoutType, selectedTypes []database.WorkoutType, equipment []*database.Equipment, selectedEquipment []uint64, users []*database.User, selectedUsernames []string, since string) {
+	@WorkoutTypeFilter(types, selectedTypes, equipment, selectedEquipment)
+	if len(users) > 0 {
+		@UserFilter(users, selectedUsernames)
+	}
+	<label for="since">{ i18n.T(ctx, "statistics.since") }</label>
+	@TranslatedKeySelect("since", "since", since, helpers.StatisticSinceOptions())
 }
 
 // UserFilter shows the users as selectable pills. With no selection, all users

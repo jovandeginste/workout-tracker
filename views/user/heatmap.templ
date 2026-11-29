@@ -7,7 +7,7 @@ import (
 	"github.com/jovandeginste/workout-tracker/v2/views/partials"
 )
 
-templ Heatmap(workoutTypes []database.WorkoutType, selectedTypes []string, selected []database.WorkoutType, equipment []*database.Equipment, selectedEquipment []uint64) {
+templ Heatmap(workoutTypes []database.WorkoutType, selected []database.WorkoutType, equipment []*database.Equipment, selectedEquipment []uint64, users []*database.User, selectedUsernames []string, since string) {
 	@partials.Page(partials.NewPageOptions()) {
 		<link rel="stylesheet" type="text/css" href={ helpers.RouteFor(ctx, "assets") + "/views/user/heatmap.css" }/>
 		<script src={ helpers.RouteFor(ctx, "assets") + "/views/user/heatmap.js" }></script>
@@ -26,7 +26,7 @@ templ Heatmap(workoutTypes []database.WorkoutType, selectedTypes []string, selec
 			hx-swap="none"
 			hx-push-url="true"
 		>
-			@partials.WorkoutTypeFilter(workoutTypes, selectedTypes, equipment, selectedEquipment)
+			@partials.WorkoutFilter(workoutTypes, selected, equipment, selectedEquipment, users, selectedUsernames, since)
 		</form>
 		<div id="map-container" data-map-container class="small-size pagebreak">
 			<wt-heatmap
@@ -34,8 +34,10 @@ templ Heatmap(workoutTypes []database.WorkoutType, selectedTypes []string, selec
 				class="border-2 border-black rounded-xl h-[600px] print:w-full print:h-[600px]"
 				api-workouts-coordinates-route={ templ.JSONString(helpers.RouteFor(ctx, "api-workouts-coordinates")) }
 				api-workouts-centers-route={ templ.JSONString(helpers.RouteFor(ctx, "api-workouts-centers")) }
-				types={ templ.JSONString(helpers.WorkoutTypeStrings(selected)) }
+				types={ templ.JSONString(selected) }
 				equipment={ templ.JSONString(selectedEquipment) }
+				usernames={ templ.JSONString(selectedUsernames) }
+				since={ since }
 				i18n={ templ.JSONString(map[string]string{
           "streets":      i18n.T(ctx, "map.streets"),
           "aerial":       i18n.T(ctx, "map.aerial"),

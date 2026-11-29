@@ -2,6 +2,7 @@ package database
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -66,6 +67,53 @@ func TestHeatmapPoint_ToOrbPoint(t *testing.T) {
 
 	assert.InDelta(t, 4.2, p.Lon(), 0)
 	assert.InDelta(t, 50.1, p.Lat(), 0)
+}
+
+func TestGetHeatmapPointsForUsers(t *testing.T) {
+	db := createMemoryDB(t)
+
+	u1 := createStatsUser(t, db)
+
+	u2 := defaultUser()
+	u2.Username = "other-heatmap-user"
+	u2.SetDB(db)
+	require.NoError(t, u2.Create(db))
+	u2.Profile.UserID = u2.ID
+	require.NoError(t, u2.Profile.Save(db))
+
+	addPoints := func(u *User, name string, date time.Time, points []HeatmapPoint) *Workout {
+		t.Helper()
+
+		w := &Workout{UserID: u.ID, Date: date, Name: name, Type: WorkoutTypeRunning}
+		require.NoError(t, db.Create(w).Error)
+
+		md := &MapData{WorkoutID: w.ID}
+		require.NoError(t, db.Create(md).Error)
+
+		details := &MapDataDetails{MapDataID: md.ID, HeatmapPoints: points}
+		require.NoError(t, db.Create(details).Error)
+
+		return w
+	}
+
+	now := time.Now()
+	addPoints(u1, "own", now.AddDate(0, -1, 0), []HeatmapPoint{{1, 2}})
+	addPoints(u1, "old", now.AddDate(-2, 0, 0), []HeatmapPoint{{5, 6}})
+	otherWorkout := addPoints(u2, "other", now.AddDate(0, -2, 0), []HeatmapPoint{{3, 4}})
+
+	points, err := GetHeatmapPointsForUsers(db, []uint64{u1.ID}, nil, nil, "1 year", u1)
+	require.NoError(t, err)
+	assert.Equal(t, []HeatmapPoint{{1, 2}}, points)
+
+	points, err = GetHeatmapPointsForUsers(db, nil, nil, nil, "forever", u1)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []HeatmapPoint{{1, 2}, {3, 4}, {5, 6}}, points)
+
+	require.NoError(t, db.Model(otherWorkout).Update("private", true).Error)
+
+	points, err = GetHeatmapPointsForUsers(db, nil, nil, nil, "forever", u1)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []HeatmapPoint{{1, 2}, {5, 6}}, points)
 }
 
 func TestUser_GetHeatmapPoints(t *testing.T) {

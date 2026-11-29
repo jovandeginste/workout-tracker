@@ -78,14 +78,29 @@ func (u *User) GetHeatmapPoints(db *gorm.DB) ([]HeatmapPoint, error) {
 }
 
 func (u *User) GetHeatmapPointsForTypes(db *gorm.DB, types []WorkoutType, equipment []uint64) ([]HeatmapPoint, error) {
+	return GetHeatmapPointsForUsers(db, []uint64{u.ID}, types, equipment, "forever", u)
+}
+
+// GetHeatmapPointsForUsers returns the heatmap points for the given users,
+// limited to the workouts the viewer may see. An empty user list includes all
+// visible users.
+func GetHeatmapPointsForUsers(db *gorm.DB, userIDs []uint64, types []WorkoutType, equipment []uint64, since string, viewer *User) ([]HeatmapPoint, error) {
 	var details []*MapDataDetails
 
-	query := db.Model(&MapDataDetails{}).
+	query := VisibleWorkouts(db, viewer).
+		Model(&MapDataDetails{}).
 		Select("map_data_details.id", "map_data_details.heatmap_points").
 		Joins("JOIN map_data ON map_data.id = map_data_details.map_data_id").
 		Joins("JOIN workouts ON workouts.id = map_data.workout_id").
-		Where("workouts.user_id = ?", u.ID).
 		Where("map_data_details.heatmap_points IS NOT NULL")
+
+	if len(userIDs) > 0 {
+		query = query.Where("workouts.user_id IN ?", userIDs)
+	}
+
+	if since != "" && since != "forever" {
+		query = query.Where(GetDateLimitExpression(db.Dialector.Name()), "-"+since)
+	}
 
 	if len(types) > 0 {
 		query = query.Where("workouts.type IN ?", types)

@@ -27,10 +27,7 @@ templ List(workouts []*database.Workout, filters *database.WorkoutFilters, worko
 					hx-disinherit="hx-select hx-push-url"
 				>
 					<input type="hidden" id="active" name="active" value="true"/>
-					@partials.WorkoutTypeFilter(workoutTypes, helpers.WorkoutTypeStrings(filters.Types), equipment, filters.Equipment)
-					@partials.UserFilter(users, filters.Usernames)
-					<label for="since">{ i18n.T(ctx, "common.last") }</label>
-					@partials.TranslatedKeySelect("since", "since", filters.Since, helpers.StatisticSinceOptions())
+					@partials.WorkoutFilter(workoutTypes, filters.Types, equipment, filters.Equipment, users, filters.Usernames, filters.Since)
 					<label for="order_by">{ i18n.T(ctx, "common.sort-by") }</label>
 					@partials.TranslatedKeySelect("order_by", "order_by", filters.OrderBy, helpers.OrderByOptions())
 					@partials.TranslatedKeySelect("order_dir", "order_dir", filters.OrderDir, helpers.OrderDirOptions())
