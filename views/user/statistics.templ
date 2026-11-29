@@ -23,6 +23,7 @@ templ Statistics(data StatisticsData) {
 		selectedSegment := data.SelectedSegment
 		includePause := data.IncludePause
 		distancePacePoints := data.DistancePacePoints
+		stats := data.Statistics
 	}}
 	@partials.Page(partials.NewPageOptions()) {
 		<script src={ helpers.RouteFor(ctx, "assets") + "/views/user/statistics.js" }></script>
@@ -46,6 +47,7 @@ templ Statistics(data StatisticsData) {
 				hx-push-url="true"
 			>
 				@partials.WorkoutTypeFilter(helpers.WorkoutTypesByCount(typeCounts), workoutTypes, equipment, selectedEquipment)
+				@partials.UserFilter(data.Users, data.SelectedUsernames)
 				<label for="since">{ i18n.T(ctx, "statistics.since") }</label>
 				@partials.TranslatedKeySelect("since", "since", since, helpers.StatisticSinceOptions())
 				<label for="per">{ i18n.T(ctx, "statistics.per") }</label>
@@ -59,11 +61,6 @@ templ Statistics(data StatisticsData) {
 					{Value: "0", LabelKey: "statistics.exclude-pause", Checked: !includePause},
 				})
 			</form>
-			{{ currentUser := helpers.CurrentUser(ctx) }}
-			{{ stats, err := currentUser.GetStatisticsFor(since, per, selectedEquipment, currentUser) }}
-			if err != nil {
-				<pre>{ err.Error() }</pre>
-			}
 			<div class="lg:flex lg:flex-wrap [&>*]:lg:basis-1/2">
 				@personalTrendCard(routeSegments, workoutTypes, selectedEquipment, selectedSegment, since)
 				@distancePaceCard(distancePacePoints)

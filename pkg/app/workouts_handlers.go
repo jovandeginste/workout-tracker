@@ -41,29 +41,70 @@ func (a *App) workoutsHandler(c *echo.Context) error {
 		return a.redirectWithError(c, a.Reverse("dashboard"), err)
 	}
 
-	target, err := a.userForUsername(c, filters.Username)
-	if err != nil {
-		a.addErrorT(c, "user.not-found", filters.Username)
-
-		return Render(c, http.StatusOK, workouts.List(nil, filters, nil, nil))
-	}
-
-	w, err := target.GetWorkouts(database.VisibleWorkouts(filters.ToQuery(a.db), u))
+	users, err := database.GetUsers(a.db)
 	if err != nil {
 		return a.redirectWithError(c, a.Reverse("dashboard"), err)
 	}
 
-	typeCounts, err := database.GetWorkoutTypeCounts(a.db, target.ID, u)
+	selectedUsers, missing := usersByUsernames(users, filters.Usernames)
+	if len(missing) > 0 {
+		for _, username := range missing {
+			a.addErrorT(c, "user.not-found", username)
+		}
+
+		return Render(c, http.StatusOK, workouts.List(nil, filters, nil, nil, users))
+	}
+
+	userIDs := make([]uint64, len(selectedUsers))
+	for i, user := range selectedUsers {
+		userIDs[i] = user.ID
+	}
+
+	filters.SetUserIDs(userIDs)
+
+	w, err := database.GetWorkouts(database.VisibleWorkouts(filters.ToQuery(a.db), u).Preload("User"))
 	if err != nil {
 		return a.redirectWithError(c, a.Reverse("dashboard"), err)
 	}
 
-	equipment, err := target.GetEquipmentForFilter(a.db)
+	typeCounts, err := database.GetWorkoutTypeCountsForUsers(a.db, userIDs, u)
 	if err != nil {
 		return a.redirectWithError(c, a.Reverse("dashboard"), err)
 	}
 
-	return Render(c, http.StatusOK, workouts.List(w, filters, helpers.WorkoutTypesByCount(typeCounts), equipment))
+	equipment, err := database.GetEquipmentForFilterByUserIDs(a.db, userIDs)
+	if err != nil {
+		return a.redirectWithError(c, a.Reverse("dashboard"), err)
+	}
+
+	return Render(c, http.StatusOK, workouts.List(w, filters, helpers.WorkoutTypesByCount(typeCounts), equipment, users))
+}
+
+func usersByUsernames(users []*database.User, usernames []string) ([]*database.User, []string) {
+	if len(usernames) == 0 {
+		return nil, nil
+	}
+
+	byUsername := make(map[string]*database.User, len(users))
+	for _, user := range users {
+		byUsername[user.Username] = user
+	}
+
+	selected := make([]*database.User, 0, len(usernames))
+	missing := make([]string, 0)
+
+	for _, username := range usernames {
+		user, ok := byUsername[username]
+		if !ok {
+			missing = append(missing, username)
+
+			continue
+		}
+
+		selected = append(selected, user)
+	}
+
+	return selected, missing
 }
 
 func (a *App) workoutsShowHandler(c *echo.Context) error {

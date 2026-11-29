@@ -32,6 +32,24 @@ type WorkoutEquipment struct {
 	EquipmentID uint64    `gorm:"not null;uniqueIndex:idx_workout_equipment" json:"equipmentID"` // The ID of the equipment
 }
 
+// GetEquipmentForFilterByUserIDs returns the equipment of the given users
+// without loading the associated workouts. An empty list returns all
+// equipment.
+func GetEquipmentForFilterByUserIDs(db *gorm.DB, userIDs []uint64) ([]*Equipment, error) {
+	var equipment []*Equipment
+
+	query := db.Order("name")
+	if len(userIDs) > 0 {
+		query = query.Where("user_id IN ?", userIDs)
+	}
+
+	if err := query.Find(&equipment).Error; err != nil {
+		return nil, err
+	}
+
+	return equipment, nil
+}
+
 func GetEquipment(db *gorm.DB, id uint64) (*Equipment, error) {
 	var e Equipment
 

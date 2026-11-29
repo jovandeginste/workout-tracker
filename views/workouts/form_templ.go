@@ -554,7 +554,7 @@ func Form(w *database.Workout) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		for _, e := range currentUser.Equipment {
-			templ_7745c5c3_Err = partials.SelectablePill(fmt.Sprintf("equipment_%d", e.ID), "equipment", helpers.A2S(e.ID), helpers.THas(ctx, e.Name), "", w.Uses(e)).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = partials.SelectablePill(fmt.Sprintf("equipment_%d", e.ID), "equipment", helpers.A2S(e.ID), helpers.THas(ctx, e.Name), "", "", w.Uses(e)).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

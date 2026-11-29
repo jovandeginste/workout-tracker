@@ -76,7 +76,7 @@ templ Edit(e *database.Equipment) {
 									</td>
 									<td>
 										for _, wt := range helpers.WorkoutTypes() {
-											@partials.SelectablePill("default_for_"+wt.String(), "default_for", wt.String(), helpers.THas(ctx, wt.StringT()), "", e.ValidFor(&wt))
+											@partials.SelectablePill("default_for_"+wt.String(), "default_for", wt.String(), helpers.THas(ctx, wt.StringT()), "", "", e.ValidFor(&wt))
 										}
 									</td>
 								</tr>

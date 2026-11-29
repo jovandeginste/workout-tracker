@@ -26,7 +26,11 @@ func TestUsernames_WorkoutListShowsUsername(t *testing.T) {
 
 	assert.Contains(t, body, u.Username)
 	assert.Contains(t, body, "my workout")
+	assert.Contains(t, body, `class="workout-users`)
 	assert.Contains(t, body, `name="username"`)
+	assert.Contains(t, body, `id="username_all" name="username" value="" checked`)
+	assert.Contains(t, body, `id="username_`+strconv.FormatUint(u.ID, 10)+`" name="username" value="`+u.Username+`"`)
+	assert.Contains(t, body, `class="selectable-pill pill-compact" title="`+u.Username+`"`)
 }
 
 func TestUsernames_WorkoutShowShowsUsernameAndName(t *testing.T) {
@@ -55,11 +59,11 @@ func TestUsernames_WorkoutListFiltersByUsername(t *testing.T) {
 	createAPIWorkout(t, a, me, "my workout", database.WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC))
 	createAPIWorkout(t, a, other, "other workout", database.WorkoutTypeRunning, time.Date(2025, 1, 2, 10, 0, 0, 0, time.UTC))
 
-	t.Run("without a username it shows my own workouts", func(t *testing.T) {
+	t.Run("without a username it shows all visible workouts", func(t *testing.T) {
 		_, body := renderAs(t, a, me, a.Reverse("workouts"), a.workoutsHandler)
 
 		assert.Contains(t, body, "my workout")
-		assert.NotContains(t, body, "other workout")
+		assert.Contains(t, body, "other workout")
 	})
 
 	t.Run("with a username it shows the workouts of that user", func(t *testing.T) {
@@ -70,6 +74,14 @@ func TestUsernames_WorkoutListFiltersByUsername(t *testing.T) {
 		assert.NotContains(t, body, "my workout")
 	})
 
+	t.Run("with multiple usernames it shows the workouts of those users", func(t *testing.T) {
+		target := a.Reverse("workouts") + "?username=" + me.Username + "&username=" + other.Username
+		_, body := renderAs(t, a, me, target, a.workoutsHandler)
+
+		assert.Contains(t, body, "my workout")
+		assert.Contains(t, body, "other workout")
+	})
+
 	t.Run("with an unknown username it shows an empty list and a message", func(t *testing.T) {
 		target := a.Reverse("workouts") + "?username=does-not-exist"
 		_, body := renderAs(t, a, me, target, a.workoutsHandler)
@@ -78,6 +90,31 @@ func TestUsernames_WorkoutListFiltersByUsername(t *testing.T) {
 		assert.NotContains(t, body, "my workout")
 		assert.NotContains(t, body, "other workout")
 	})
+}
+
+func TestUsernames_StatisticsUserFilter(t *testing.T) {
+	a := configuredApp(t)
+
+	me := defaultUser(a.db)
+	require.NoError(t, me.Save(a.db))
+
+	other := createUser(t, a, "other-user", "Other Name", false)
+
+	createAPIWorkout(t, a, me, "my workout", database.WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC))
+	createAPIWorkout(t, a, other, "other workout", database.WorkoutTypeRunning, time.Date(2025, 1, 2, 10, 0, 0, 0, time.UTC))
+
+	_, body := renderAs(t, a, me, a.Reverse("statistics"), a.statisticsHandler)
+
+	assert.Contains(t, body, `class="workout-users`)
+	assert.Contains(t, body, `id="username_all" name="username" value="" checked`)
+	assert.Contains(t, body, `id="username_`+strconv.FormatUint(me.ID, 10)+`" name="username" value="`+me.Username+`"`)
+	assert.Contains(t, body, `id="username_`+strconv.FormatUint(other.ID, 10)+`" name="username" value="`+other.Username+`"`)
+	assert.Contains(t, body, `class="selectable-pill pill-compact" title="`+other.Username+`"`)
+
+	target := a.Reverse("statistics") + "?username=" + other.Username
+	_, body = renderAs(t, a, me, target, a.statisticsHandler)
+
+	assert.Contains(t, body, `id="username_`+strconv.FormatUint(other.ID, 10)+`" name="username" value="`+other.Username+`" checked`)
 }
 
 func TestUsernames_UserSuggestions(t *testing.T) {

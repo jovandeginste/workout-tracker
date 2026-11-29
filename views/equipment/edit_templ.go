@@ -201,7 +201,7 @@ func Edit(e *database.Equipment) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			for _, wt := range helpers.WorkoutTypes() {
-				templ_7745c5c3_Err = partials.SelectablePill("default_for_"+wt.String(), "default_for", wt.String(), helpers.THas(ctx, wt.StringT()), "", e.ValidFor(&wt)).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = partials.SelectablePill("default_for_"+wt.String(), "default_for", wt.String(), helpers.THas(ctx, wt.StringT()), "", "", e.ValidFor(&wt)).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

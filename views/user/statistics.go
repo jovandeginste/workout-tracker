@@ -13,7 +13,10 @@ type StatisticsData struct {
 	RouteSegments      []*database.RouteSegment
 	TypeCounts         map[database.WorkoutType]int
 	Equipment          []*database.Equipment
+	Users              []*database.User
+	SelectedUsernames  []string
 	SelectedSegment    uint64
 	IncludePause       bool
 	DistancePacePoints []*database.DistancePacePoint
+	Statistics         *database.Statistics
 }
