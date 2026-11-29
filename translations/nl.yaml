@@ -211,6 +211,7 @@ nl:
       last-365-days: Laatste 365 dagen
       this-year: Dit kalenderjaar
     personal-trend: Persoonlijke trend
+    personal-trend-empty: Geen route segment komt overeen met de geselecteerde gebruikers en filters. Maak een route segment aan; we zoeken dan automatisch naar overeenkomende workouts. Pas eventueel de filters hierboven aan.
     progress: Jouw vooruitgang per %s voor de afgelopen %s
     reset-zoom: Zoom resetten
     since: Sinds

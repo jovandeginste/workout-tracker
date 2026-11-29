@@ -157,6 +157,11 @@ func (a *App) statisticsHandler(c *echo.Context) error {
 		userIDs[i] = selectedUser.ID
 	}
 
+	trendUsers := selectedUsers
+	if allUsers {
+		trendUsers = users
+	}
+
 	typeCounts, err := database.GetWorkoutTypeCountsForUsers(a.db, userIDs, u)
 	if err != nil {
 		return a.redirectWithError(c, a.Reverse("dashboard"), err)
@@ -207,6 +212,7 @@ func (a *App) statisticsHandler(c *echo.Context) error {
 		Equipment:          allEquipment,
 		Users:              users,
 		SelectedUsernames:  statisticsParams.Username,
+		SelectedUsers:      trendUsers,
 		SelectedSegment:    statisticsParams.Segment,
 		IncludePause:       includePause,
 		DistancePacePoints: distancePacePoints,

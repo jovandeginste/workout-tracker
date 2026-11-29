@@ -15,6 +15,7 @@ type StatisticsData struct {
 	Equipment          []*database.Equipment
 	Users              []*database.User
 	SelectedUsernames  []string
+	SelectedUsers      []*database.User
 	SelectedSegment    uint64
 	IncludePause       bool
 	DistancePacePoints []*database.DistancePacePoint

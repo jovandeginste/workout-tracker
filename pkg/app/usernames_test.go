@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -115,6 +116,54 @@ func TestUsernames_StatisticsUserFilter(t *testing.T) {
 	_, body = renderAs(t, a, me, target, a.statisticsHandler)
 
 	assert.Contains(t, body, `id="username_`+strconv.FormatUint(other.ID, 10)+`" name="username" value="`+other.Username+`" checked`)
+}
+
+func TestUsernames_StatisticsPersonalTrendSplitsByUser(t *testing.T) {
+	a := configuredApp(t)
+
+	me := defaultUser(a.db)
+	require.NoError(t, me.Save(a.db))
+
+	other := createUser(t, a, "other-user", "Other Name", false)
+
+	myWorkout := createAPIWorkout(t, a, me, "my workout", database.WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC))
+	otherWorkout := createAPIWorkout(t, a, other, "other workout", database.WorkoutTypeRunning, time.Date(2025, 1, 2, 10, 0, 0, 0, time.UTC))
+
+	segment := &database.RouteSegment{Name: "test segment", Checksum: []byte("test-segment")}
+	require.NoError(t, a.db.Create(segment).Error)
+
+	for _, workout := range []*database.Workout{myWorkout, otherWorkout} {
+		match := &database.RouteSegmentMatch{
+			RouteSegmentID: segment.ID,
+			WorkoutID:      workout.ID,
+			Distance:       1000,
+			Duration:       time.Minute,
+		}
+		require.NoError(t, a.db.Create(match).Error)
+	}
+
+	_, body := renderAs(t, a, me, a.Reverse("statistics"), a.statisticsHandler)
+
+	assert.Equal(t, 2, strings.Count(body, "<route-segment-trend-stat"))
+	assert.Contains(t, body, me.DisplayName())
+	assert.Contains(t, body, other.DisplayName())
+
+	target := a.Reverse("statistics") + "?username=" + other.Username
+	_, body = renderAs(t, a, me, target, a.statisticsHandler)
+
+	assert.Equal(t, 1, strings.Count(body, "<route-segment-trend-stat"))
+
+	require.NoError(t, a.db.Model(otherWorkout).Update("private", true).Error)
+
+	_, body = renderAs(t, a, me, a.Reverse("statistics"), a.statisticsHandler)
+
+	assert.Equal(t, 1, strings.Count(body, "<route-segment-trend-stat"))
+
+	admin := createUser(t, a, "admin-user", "Admin", true)
+
+	_, body = renderAs(t, a, admin, a.Reverse("statistics"), a.statisticsHandler)
+
+	assert.Equal(t, 2, strings.Count(body, "<route-segment-trend-stat"))
 }
 
 func TestUsernames_UserSuggestions(t *testing.T) {

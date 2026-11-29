@@ -257,16 +257,25 @@ class RouteSegmentTrendStatistic extends HTMLElement {
       'select[name="trend-break-detection"]',
     );
 
-    if (!selector) {
+    if (!selector || selector.dataset.bound === "true") {
       return;
     }
 
+    selector.dataset.bound = "true";
     selector.addEventListener("change", () => {
-      this.updateTrendBreakDetection(selector.value === "break");
+      const enabled = selector.value === "break";
+      const container = selector.closest(".inner-form");
+      const charts = container
+        ? container.querySelectorAll("route-segment-trend-stat")
+        : [];
+
+      charts.forEach((chart, index) => {
+        chart.updateTrendBreakDetection(enabled, index === 0);
+      });
     });
   }
 
-  async updateTrendBreakDetection(enabled) {
+  async updateTrendBreakDetection(enabled, save = true) {
     this.trendBreakDetection = enabled;
 
     if (this.chart) {
@@ -279,7 +288,7 @@ class RouteSegmentTrendStatistic extends HTMLElement {
       this.chart.updateSeries(series);
     }
 
-    if (!this.configUpdateRoute) {
+    if (!save || !this.configUpdateRoute) {
       return;
     }
 
