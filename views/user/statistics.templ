@@ -46,7 +46,10 @@ templ Statistics(data StatisticsData) {
 				hx-swap="outerHTML focus-scroll:false"
 				hx-push-url="true"
 			>
-				@partials.WorkoutFilter(helpers.WorkoutTypesByCount(typeCounts), workoutTypes, equipment, selectedEquipment, data.Users, data.SelectedUsernames, since)
+				<details id="statistics-workout-filters">
+					<summary class="cursor-pointer">{ i18n.T(ctx, "workout.filter-workouts") }</summary>
+					@partials.WorkoutFilter(helpers.WorkoutTypesByCount(typeCounts), workoutTypes, equipment, selectedEquipment, data.Users, data.SelectedUsernames, since)
+				</details>
 				<label for="per">{ i18n.T(ctx, "statistics.per") }</label>
 				@partials.TranslatedKeySelect("per", "per", per, helpers.StatisticPerOptions())
 				@partials.RadioPillGroup("statistics.chart-type", "chart", "pill-compact pill-tight", []partials.RadioPillOption{

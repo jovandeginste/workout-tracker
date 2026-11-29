@@ -12,46 +12,49 @@ templ List(equipment []*database.Equipment, username string) {
 		@partials.ListHeader("equipment", "menu.equipment", len(equipment), "equipment-add", "equipment.add")
 		<form
 			id="filters"
+			class="inner-form"
 			method="get"
 			action={ templ.SafeURL(helpers.RouteFor(ctx, "equipment")) }
 		>
 			@partials.UsernameFilter(username)
 			<button type="submit">{ i18n.T(ctx, "common.filter") }</button>
 		</form>
-		<table class="equipment-info">
-			<thead>
-				<tr>
-					<th>{ i18n.T(ctx, "common.name") }</th>
-					<th class="hidden md:table-cell">{ i18n.T(ctx, "common.user") }</th>
-					<th>{ i18n.T(ctx, "common.active") }</th>
-					<th>{ i18n.T(ctx, "menu.workouts") }</th>
-					<th></th>
-				</tr>
-			</thead>
-			<tbody>
-				for _, e := range equipment {
+		<div class="inner-form">
+			<table class="equipment-info">
+				<thead>
 					<tr>
-						<td>
-							<a href={ templ.SafeURL(helpers.RouteFor(ctx, "equipment-show", e.ID)) }>{ e.Name }</a>
-						</td>
-						<td class="hidden md:table-cell">
-							@helpers.UserLink(&e.User)
-						</td>
-						<td>
-							@templ.Raw(helpers.BoolToHTML(e.Active))
-						</td>
-						<td>{ helpers.A2S(len(e.Workouts)) }</td>
-						<td>
-							if e.User.ID == helpers.CurrentUser(ctx).ID {
-								<span class="actions">
-									@actions(e)
-								</span>
-							}
-						</td>
+						<th>{ i18n.T(ctx, "common.name") }</th>
+						<th class="hidden md:table-cell">{ i18n.T(ctx, "common.user") }</th>
+						<th>{ i18n.T(ctx, "common.active") }</th>
+						<th>{ i18n.T(ctx, "menu.workouts") }</th>
+						<th></th>
 					</tr>
-				}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					for _, e := range equipment {
+						<tr>
+							<td>
+								<a href={ templ.SafeURL(helpers.RouteFor(ctx, "equipment-show", e.ID)) }>{ e.Name }</a>
+							</td>
+							<td class="hidden md:table-cell">
+								@helpers.UserLink(&e.User)
+							</td>
+							<td>
+								@templ.Raw(helpers.BoolToHTML(e.Active))
+							</td>
+							<td>{ helpers.A2S(len(e.Workouts)) }</td>
+							<td>
+								if e.User.ID == helpers.CurrentUser(ctx).ID {
+									<span class="actions">
+										@actions(e)
+									</span>
+								}
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
 	}
 }
 

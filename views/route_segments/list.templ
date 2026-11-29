@@ -10,36 +10,38 @@ import (
 templ List(segments []*database.RouteSegment) {
 	@partials.Page(partials.NewPageOptions()) {
 		@partials.ListHeader("route-segment", "menu.route-segments", len(segments), "route-segment-add", "route-segment.add")
-		<table class="route-segment-info">
-			<thead>
-				<tr>
-					<th>{ i18n.T(ctx, "common.name") }</th>
-					<th class="hidden xl:table-cell">{ i18n.T(ctx, "common.details") }</th>
-					<th class="hidden lg:table-cell"></th>
-				</tr>
-			</thead>
-			<tbody>
-				for _, s := range segments {
+		<div class="inner-form">
+			<table class="route-segment-info">
+				<thead>
 					<tr>
-						<td>
-							<a href={ templ.SafeURL(helpers.RouteFor(ctx, "route-segment-show", s.ID)) }>
-								@Name(s, 20)
-							</a>
-						</td>
-						<th class="hidden xl:table-cell">
-							@listDetails(s)
-						</th>
-						<td class="hidden lg:table-cell">
-							<span class="actions">
-								if s.Dirty {
-									@partials.DirtyIndicatorIcon()
-								}
-								@actions(s)
-							</span>
-						</td>
+						<th>{ i18n.T(ctx, "common.name") }</th>
+						<th class="hidden xl:table-cell">{ i18n.T(ctx, "common.details") }</th>
+						<th class="hidden lg:table-cell"></th>
 					</tr>
-				}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					for _, s := range segments {
+						<tr>
+							<td>
+								<a href={ templ.SafeURL(helpers.RouteFor(ctx, "route-segment-show", s.ID)) }>
+									@Name(s, 20)
+								</a>
+							</td>
+							<th class="hidden xl:table-cell">
+								@listDetails(s)
+							</th>
+							<td class="hidden lg:table-cell">
+								<span class="actions">
+									if s.Dirty {
+										@partials.DirtyIndicatorIcon()
+									}
+									@actions(s)
+								</span>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
 	}
 }

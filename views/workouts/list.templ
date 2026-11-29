@@ -33,59 +33,61 @@ templ List(workouts []*database.Workout, filters *database.WorkoutFilters, worko
 					@partials.TranslatedKeySelect("order_dir", "order_dir", filters.OrderDir, helpers.OrderDirOptions())
 				</form>
 			</details>
-			<table class="workout-info">
-				<thead>
-					<tr>
-						<th></th>
-						<th>{ i18n.T(ctx, "common.name") }</th>
-						<th class="hidden md:table-cell">{ i18n.T(ctx, "common.user") }</th>
-						<th>{ i18n.T(ctx, "common.date") }</th>
-						<th class="hidden lg:table-cell">{ i18n.T(ctx, "common.details") }</th>
-						<th class="hidden sm:table-cell"></th>
-					</tr>
-				</thead>
-				<tbody>
-					for _, w := range workouts {
+			<div class="inner-form">
+				<table class="workout-info">
+					<thead>
 						<tr>
-							<td class="text-center">
-								<div title={ i18n.T(ctx, w.Type.StringT()) }>
-									@helpers.IconFor(w.Type.String())
-									if w.HasCustomType() {
-										<i>{ w.CustomType }</i>
-									} else {
-										{ i18n.T(ctx, w.Type.StringT()) }
-									}
-								</div>
-							</td>
-							<td>
-								<a href={ templ.SafeURL(helpers.RouteFor(ctx, "workout-show", w.ID)) }>
-									@Name(w, 20)
-								</a>
-								if w.Private {
-									@partials.PrivateIndicator()
-								}
-							</td>
-							<td class="hidden md:table-cell">
-								@helpers.UserLink(w.User)
-							</td>
-							<td>
-								@partials.SnippetDate(w.Date)
-							</td>
-							<th class="hidden lg:table-cell">
-								@ListDetails(w)
-							</th>
-							<td class="hidden sm:table-cell">
-								<span class="actions">
-									if w.Dirty {
-										@partials.DirtyIndicatorIcon()
-									}
-									@Actions(w)
-								</span>
-							</td>
+							<th></th>
+							<th>{ i18n.T(ctx, "common.name") }</th>
+							<th class="hidden md:table-cell">{ i18n.T(ctx, "common.user") }</th>
+							<th>{ i18n.T(ctx, "common.date") }</th>
+							<th class="hidden lg:table-cell">{ i18n.T(ctx, "common.details") }</th>
+							<th class="hidden sm:table-cell"></th>
 						</tr>
-					}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						for _, w := range workouts {
+							<tr>
+								<td class="text-center">
+									<div title={ i18n.T(ctx, w.Type.StringT()) }>
+										@helpers.IconFor(w.Type.String())
+										if w.HasCustomType() {
+											<i>{ w.CustomType }</i>
+										} else {
+											{ i18n.T(ctx, w.Type.StringT()) }
+										}
+									</div>
+								</td>
+								<td>
+									<a href={ templ.SafeURL(helpers.RouteFor(ctx, "workout-show", w.ID)) }>
+										@Name(w, 20)
+									</a>
+									if w.Private {
+										@partials.PrivateIndicator()
+									}
+								</td>
+								<td class="hidden md:table-cell">
+									@helpers.UserLink(w.User)
+								</td>
+								<td>
+									@partials.SnippetDate(w.Date)
+								</td>
+								<th class="hidden lg:table-cell">
+									@ListDetails(w)
+								</th>
+								<td class="hidden sm:table-cell">
+									<span class="actions">
+										if w.Dirty {
+											@partials.DirtyIndicatorIcon()
+										}
+										@Actions(w)
+									</span>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
 		</div>
 	}
 }

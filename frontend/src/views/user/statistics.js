@@ -210,15 +210,24 @@ class WtStatistic extends HTMLElement {
 
 customElements.define("wt-stat", WtStatistic);
 let statisticsScrollY = 0;
+let workoutFiltersOpen = false;
 
 document.addEventListener("htmx:beforeSwap", (event) => {
   if (event.detail.target?.id === "statistics-content") {
     statisticsScrollY = window.scrollY;
+    workoutFiltersOpen =
+      document.getElementById("statistics-workout-filters")?.open || false;
   }
 });
 
 document.addEventListener("htmx:afterSwap", (event) => {
   if (event.detail.target?.id === "statistics-content") {
+    const workoutFilters = document.getElementById(
+      "statistics-workout-filters",
+    );
+    if (workoutFilters) {
+      workoutFilters.open = workoutFiltersOpen;
+    }
     requestAnimationFrame(() => window.scrollTo(0, statisticsScrollY));
   }
 });
