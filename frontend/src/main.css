@@ -227,6 +227,12 @@
     @apply mt-5;
   }
 
+  /* The filter form already gets its bottom padding from the inner-form
+     container it sits in. */
+  details.inner-form > form {
+    @apply mb-0;
+  }
+
   /* Let the calendar use the background of its container, instead of painting
      its own (near-black in dark mode). */
   profile-calendar {
