@@ -84,6 +84,14 @@ sv:
   map:
     aerial: Satellit
     streets: Gator
+    climb: Klättra
+    descent: Nedstigning
+    end: Slut
+    fullscreen: Helskärm
+    lift: Lyft
+    markers: Visa markörer
+    only-visited: Visa bara var du har varit
+    start: Start
   measurements:
     latest: Senast mätning
     none: Inga mätvärden hittades
@@ -116,6 +124,7 @@ sv:
     years-2: 2 år
     years-5: 5 år
     years-10: 10 år
+    year: år
   notices:
     route-segments-added:
       one: "%{list} rutt tillagd - letar efter matchning i bakgrunden"
@@ -132,9 +141,13 @@ sv:
     find-matches: sök matchningar
     matches: Matcher
     notice:
-      created: Ruttavsnittet ”%s” har skapats – vi söker efter träffar i bakgrunden.
-      searching: Börja söka i bakgrunden efter pass som passar ruttavsnittet ”%s”.
+      created: Ruttavsnittet ”%s” har skapats – vi söker efter träffar i 
+        bakgrunden.
+      searching: Börja söka i bakgrunden efter pass som passar ruttavsnittet 
+        ”%s”.
       updated: Sträckavsnittet ”%s” har uppdaterats.
+      deleted: Ruttsegmentet ”%s” har tagits bort.
+      refreshed: Ruttsegmentet ”%s” har uppdaterats.
     start: Start
     update: Uppdatera rutt segment
   settings:
@@ -144,6 +157,10 @@ sv:
     env-vars: environment variabler
     overwritten-by: 'Dessa inställningar kan åsidosättas av:'
     update: Spara inställningar
+    login-custom-text: Anpassad inloggningstext (Markdown)
+    overridden: Denna inställning hanteras via konfigurationsfilen eller en 
+      miljövariabel.
+    updated: Inställningar uppdaterade
   sports:
     alpine-climbing: alpklättring
     auto: Hitta automatiskt
@@ -197,6 +214,14 @@ sv:
     trend: Trend
     trend-break: Trendbrott
     trend-period: Trendperiod
+    all-segments: Alla segment
+    bar: Stång
+    chart-type: Diagramtyp
+    distance-vs-pace: Distans kontra tempo
+    exclude-pause: Utan pauser
+    include-pause: Med pauser
+    line: Linje
+    pause: Pauser
   units:
     centimeter: Centimeter
     feet: Fot
@@ -248,6 +273,7 @@ sv:
       your-settings: Dina inställningar
     update: Uppdatera användare
     username: Användarnamn
+    not-found: Ingen användare hittades med användarnamnet %s
   workout:
     accuracy: Noggrannhet
     add-a-workout: Lägg till träningspass
@@ -266,7 +292,8 @@ sv:
     cadence-avg-max: stegfrekvens (snitt/max)
     calories: Kalorier
     calories-burned: Förbrukade kalorier
-    calories-hint: Beräknat utifrån din aktivitet och din senast registrerade vikt
+    calories-hint: Beräknat utifrån din aktivitet och din senast registrerade 
+      vikt
     climbs: Stigning
     distance: Distans
     duration: Varaktighet
@@ -278,7 +305,8 @@ sv:
     heading: Kurs
     heart-rate: Puls
     location: Plats
-    lock: Lås eller lås upp attributen för detta träningspass från automatiska uppdateringar.
+    lock: Lås eller lås upp attributen för detta träningspass från automatiska 
+      uppdateringar.
     locked: Attributen för träningspasset ”%s” är nu låsta
     manual: Manuellt
     map-full-width: Visa kartan i full bredd
@@ -329,3 +357,19 @@ sv:
     unlocked: Attributen för träningspasset ”%s” är nu upplåst
     up: Stigning
     update: Uppdatera träningspass
+    extra: Extra
+    general: Allmäna
+    lifts: Lyft
+    moving-duration: Varaktighet utan pauser
+    not-found: Träningspasset hittades inte
+    private: Privat
+    private-explanation: Ett privat träningspass är endast synligt för dig och 
+      för administratörer.
+    ignore-elevation: Ignorera elevering
+    ignore-elevation-explanation: Använd 2D-distans och bortse från 
+      elevationsökning för det här träningspasset.
+    ignore-device-values: Ignorera enhetsvärden
+    ignore-device-values-explanation: Beräkna om avstånd, höjd och andra 
+      totalvärden från spårpunkterna istället för att använda de värden som 
+      registrerats av din enhet.
+    time-of-day: Tid på dygnet
