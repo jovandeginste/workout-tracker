@@ -14,6 +14,8 @@ func TestRouteSegment_Parse(t *testing.T) {
 		assert.NoError(t, err)
 		assert.NotNil(t, rs)
 		assert.InDelta(t, 1850.0, rs.TotalDistance, 40)
+		assert.False(t, rs.Center.IsZero())
+		assert.NotEmpty(t, rs.AddressString)
 	}
 
 	{

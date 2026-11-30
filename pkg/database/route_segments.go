@@ -139,6 +139,14 @@ func (rs *RouteSegment) UpdateFromContent() error {
 
 	data := gpxAsMapData(gpxContent.GPX, WorkoutTypeOther, false, false)
 
+	if !data.Center.IsZero() {
+		data.UpdateAddress()
+
+		rs.GeoAddress = data.Address
+		rs.AddressString = data.AddressString
+		rs.Center = data.Center
+	}
+
 	rs.TotalDistance = data.TotalDistance
 	rs.MinElevation = data.MinElevation
 	rs.MaxElevation = data.MaxElevation
