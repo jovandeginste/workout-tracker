@@ -1,0 +1,251 @@
+package route_segments
+
+import (
+	"strconv"
+
+	"github.com/invopop/ctxi18n/i18n"
+	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v2/views/helpers"
+	"github.com/jovandeginste/workout-tracker/v2/views/partials"
+)
+
+templ Suggestions(suggestions []*database.RouteSegmentSuggestion, steps []float64, minIndex, maxIndex int, minDistance, maxDistance float64, circular string) {
+	@partials.Page(partials.NewPageOptions()) {
+		{{ preferredUnits := helpers.CurrentUser(ctx).PreferredUnits() }}
+		<div class="items-baseline flex flex-wrap">
+			<h2 class="grow justify-start">
+				@helpers.IconFor("route-segment")
+				{ i18n.T(ctx, "route-segment.suggestions.title") }
+			</h2>
+			<div class="justify-end mr-2">
+				<a href={ templ.SafeURL(helpers.RouteFor(ctx, "route-segments")) }>
+					@helpers.IconFor("route-segment")
+					<span>{ i18n.T(ctx, "menu.route-segments") }</span>
+				</a>
+			</div>
+		</div>
+		<div class="inner-form">{ i18n.T(ctx, "route-segment.suggestions.intro") }</div>
+		<div id="suggestions-content">
+			if circular != "all" || minIndex > 0 || maxIndex < len(steps)-1 || len(suggestions) > 0 {
+				<form
+					id="suggestion-filter"
+					class="inner-form flex flex-col gap-2"
+					method="get"
+					action={ templ.SafeURL(helpers.RouteFor(ctx, "route-segment-suggestions")) }
+					hx-get={ helpers.RouteFor(ctx, "route-segment-suggestions") }
+					hx-target="#suggestions-content"
+					hx-select="#suggestions-content"
+					hx-swap="outerHTML"
+					hx-trigger="change"
+					hx-push-url="true"
+					data-distance-steps={ templ.JSONString(steps) }
+					data-distance-unit={ preferredUnits.Distance(nil) }
+				>
+					<div class="grid grid-cols-[auto_1fr_auto] items-center gap-4">
+						<span id="min-distance-show" class="text-right font-mono whitespace-nowrap">
+							{ helpers.HumanDistance(ctx, minDistance) }
+							{ preferredUnits.Distance(nil) }
+						</span>
+						<div class="dual-range">
+							<div class="dual-range-track"></div>
+							<div id="distance-range-fill" class="dual-range-fill"></div>
+							<input
+								id="min-distance-slider"
+								type="range"
+								min="0"
+								max={ helpers.A2S(len(steps) - 1) }
+								step="1"
+								value={ helpers.A2S(minIndex) }
+								aria-label={ i18n.T(ctx, "route-segment.suggestions.minimum-distance") }
+							/>
+							<input
+								id="max-distance-slider"
+								type="range"
+								min="0"
+								max={ helpers.A2S(len(steps) - 1) }
+								step="1"
+								value={ helpers.A2S(maxIndex) }
+								aria-label={ i18n.T(ctx, "route-segment.suggestions.maximum-distance") }
+							/>
+						</div>
+						<span id="max-distance-show" class="font-mono whitespace-nowrap">
+							{ helpers.HumanDistance(ctx, maxDistance) }
+							{ preferredUnits.Distance(nil) }
+						</span>
+					</div>
+					@partials.RadioPillGroup("route-segment.suggestions.shape", "circular", "pill-compact pill-tight", []partials.RadioPillOption{
+						{Value: "all", LabelKey: "common.all", Checked: circular == "all"},
+						{Value: "circular", LabelKey: "route-segment.circular", Checked: circular == "circular"},
+						{Value: "not-circular", LabelKey: "route-segment.suggestions.not-circular", Checked: circular == "not-circular"},
+					})
+					<input
+						id="min-distance"
+						type="hidden"
+						name="min_distance"
+						value={ helpers.A2S(minDistance) }
+					/>
+					<input
+						id="max-distance"
+						type="hidden"
+						name="max_distance"
+						value={ helpers.A2S(maxDistance) }
+					/>
+					<div class="flex flex-wrap items-center gap-4">
+						if minIndex > 0 || maxIndex < len(steps)-1 {
+							<a
+								href={ templ.SafeURL(helpers.RouteFor(ctx, "route-segment-suggestions")) }
+								hx-get={ helpers.RouteFor(ctx, "route-segment-suggestions") }
+								hx-target="#suggestions-content"
+								hx-select="#suggestions-content"
+								hx-swap="outerHTML"
+								hx-push-url="true"
+							>
+								{ i18n.T(ctx, "route-segment.suggestions.clear-filter") }
+							</a>
+						}
+					</div>
+				</form>
+			}
+			<div class="inner-form">
+				if len(suggestions) == 0 {
+					if circular != "all" || minIndex > 0 || maxIndex < len(steps)-1 {
+						{ i18n.T(ctx, "route-segment.suggestions.filtered-empty") }
+					} else {
+						{ i18n.T(ctx, "route-segment.suggestions.empty") }
+					}
+				} else {
+					<table>
+						<thead>
+							<tr>
+								<th>{ i18n.T(ctx, "route-segment.suggestions.based-on") }</th>
+								<th>{ i18n.T(ctx, "common.type") }</th>
+								<th>{ i18n.T(ctx, "route-segment.circular") }</th>
+								<th class="hidden md:table-cell">{ i18n.T(ctx, "common.date") }</th>
+								<th>{ i18n.T(ctx, "workout.distance") }</th>
+								<th>{ i18n.T(ctx, "route-segment.suggestions.shared-by") }</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							for _, suggestion := range suggestions {
+								<tr>
+									<td>
+										<a href={ templ.SafeURL(helpers.RouteFor(ctx, "workout-show", suggestion.WorkoutID)) }>
+											@partials.TruncatedName(suggestion.WorkoutName, 30)
+										</a>
+									</td>
+									<td>
+										<div title={ i18n.T(ctx, suggestion.WorkoutType.StringT()) }>
+											@helpers.IconFor(suggestion.WorkoutType.String())
+											{ i18n.T(ctx, suggestion.WorkoutType.StringT()) }
+										</div>
+									</td>
+									<td>@templ.Raw(helpers.BoolToHTML(suggestion.Circular))</td>
+									<td class="hidden md:table-cell">
+										@partials.SnippetDate(suggestion.Date)
+									</td>
+									<td class="whitespace-nowrap font-mono">
+										{ helpers.HumanDistance(ctx, suggestion.Distance) }
+										{ preferredUnits.Distance(nil) }
+									</td>
+									<td>{ helpers.A2S(suggestion.SharedBy) }</td>
+									<td>
+										<a
+											href={ templ.SafeURL(
+											helpers.RouteFor(ctx, "workout-route-segment", suggestion.WorkoutID) +
+												"?start=" + strconv.Itoa(suggestion.Start) +
+												"&end=" + strconv.Itoa(suggestion.End) +
+												"&circular=" + strconv.FormatBool(suggestion.Circular) +
+												"&bidirectional=" + strconv.FormatBool(suggestion.Circular),
+										) }
+										>
+											@helpers.IconFor("route-segment-add")
+											{ i18n.T(ctx, "route-segment.create") }
+										</a>
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				}
+			</div>
+		</div>
+		if minIndex > 0 || maxIndex < len(steps)-1 || len(suggestions) > 0 {
+			<script>
+				(() => {
+					const init = () => {
+						const form = document.getElementById("suggestion-filter");
+						if (!form || form.dataset.initialized === "true") {
+							return;
+						}
+						form.dataset.initialized = "true";
+						const steps = JSON.parse(form.dataset.distanceSteps || "[0,500]");
+						const minSlider = document.getElementById("min-distance-slider");
+						const maxSlider = document.getElementById("max-distance-slider");
+						const minHidden = document.getElementById("min-distance");
+						const maxHidden = document.getElementById("max-distance");
+						const minOutput = document.getElementById("min-distance-show");
+						const maxOutput = document.getElementById("max-distance-show");
+						const fill = document.getElementById("distance-range-fill");
+						const unit = form.dataset.distanceUnit || "km";
+						const factor =
+							unit === "mi"
+								? 1 / 1609.344
+								: unit === "nm"
+								? 1 / 1852
+								: 1 / 1000;
+						const format = (meters) => {
+							if (unit === "km" && meters < 1000) {
+								return Math.round(meters) + " m";
+							}
+
+							const value = meters * factor;
+							const digits = value < 10 ? 2 : value < 100 ? 1 : 0;
+							return Number(value.toFixed(digits)).toString() + " " + unit;
+						};
+						const update = (source) => {
+							let minIndex = Number(minSlider.value);
+							let maxIndex = Number(maxSlider.value);
+
+							if (minIndex > maxIndex) {
+								if (source === "min") {
+									maxIndex = minIndex;
+								} else {
+									minIndex = maxIndex;
+								}
+							}
+
+							minSlider.value = String(minIndex);
+							maxSlider.value = String(maxIndex);
+							minHidden.value = String(steps[minIndex]);
+							maxHidden.value = String(steps[maxIndex]);
+							minOutput.textContent = format(steps[minIndex]);
+							maxOutput.textContent = format(steps[maxIndex]);
+
+							const last = steps.length - 1;
+							const minPercent = last > 0 ? (minIndex / last) * 100 : 0;
+							const maxPercent = last > 0 ? (maxIndex / last) * 100 : 100;
+
+							fill.style.left = minPercent + "%";
+							fill.style.width = maxPercent - minPercent + "%";
+
+							// Keep both thumbs reachable when they meet.
+							minSlider.style.zIndex = minIndex >= maxIndex ? "5" : "3";
+							maxSlider.style.zIndex = "4";
+						};
+
+						minSlider.addEventListener("input", () => update("min"));
+						maxSlider.addEventListener("input", () => update("max"));
+						minSlider.addEventListener("change", () => update("min"));
+						maxSlider.addEventListener("change", () => update("max"));
+
+						update("min");
+					};
+
+					init();
+					document.body.addEventListener("htmx:load", init);
+				})();
+			</script>
+		}
+	}
+}

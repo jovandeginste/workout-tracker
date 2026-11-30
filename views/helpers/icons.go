@@ -106,6 +106,7 @@ var iconMap = map[string]string{
 	"close":         "icon-[fa6-solid--xmark]",
 	"edit":          "icon-[fa6-solid--pen-to-square]",
 	"refresh":       "icon-[fa6-solid--arrows-rotate]",
+	"find":          "icon-[fa6-solid--magnifying-glass]",
 	"delete":        "icon-[fa6-solid--trash]",
 	"note":          "icon-[fa6-solid--quote-left]",
 	"breakdown":     "icon-[fa6-solid--table-cells]",

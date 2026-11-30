@@ -1,7 +1,9 @@
 package app
 
 import (
+	"math"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/invopop/ctxi18n/i18n"
@@ -14,6 +16,7 @@ func (a *App) addRoutesSegments(g *echo.Group) {
 	routeSegmentsGroup := g.Group("/route_segments")
 	a.GET(routeSegmentsGroup, "", a.routeSegmentsHandler, "route-segments")
 	a.POST(routeSegmentsGroup, "", a.addRouteSegment, "route-segments-create")
+	a.GET(routeSegmentsGroup, "/suggestions", a.routeSegmentSuggestionsHandler, "route-segment-suggestions")
 	a.GET(routeSegmentsGroup, "/:id", a.routeSegmentsShowHandler, "route-segment-show")
 	a.POST(routeSegmentsGroup, "/:id", a.routeSegmentsUpdateHandler, "route-segment-update")
 	a.GET(routeSegmentsGroup, "/:id/download", a.routeSegmentsDownloadHandler, "route-segment-download")
@@ -42,11 +45,126 @@ func (a *App) routeSegmentsAddHandler(c *echo.Context) error {
 	return Render(c, http.StatusOK, route_segments.Add())
 }
 
+func (a *App) routeSegmentSuggestionsHandler(c *echo.Context) error {
+	suggestions, err := a.getCurrentUser(c).DetectRouteSegments(a.db)
+	if err != nil {
+		return a.redirectWithError(c, a.Reverse("route-segments"), err)
+	}
+
+	steps := suggestionDistanceSteps(maxSuggestionDistance(suggestions))
+	minIndex := snapDistanceDown(steps, queryDistance(c.QueryParam("min_distance"), 0))
+	maxIndex := snapDistanceUp(steps, queryDistance(c.QueryParam("max_distance"), steps[len(steps)-1]))
+
+	if minIndex > maxIndex {
+		maxIndex = minIndex
+	}
+
+	circular := c.QueryParam("circular")
+	if circular != "circular" && circular != "not-circular" {
+		circular = "all"
+	}
+
+	minDistance, maxDistance := steps[minIndex], steps[maxIndex]
+	filtered := make([]*database.RouteSegmentSuggestion, 0, len(suggestions))
+
+	for _, suggestion := range suggestions {
+		if suggestion.Distance < minDistance || suggestion.Distance > maxDistance {
+			continue
+		}
+
+		if circular == "circular" && !suggestion.Circular {
+			continue
+		}
+
+		if circular == "not-circular" && suggestion.Circular {
+			continue
+		}
+
+		filtered = append(filtered, suggestion)
+	}
+
+	return Render(c, http.StatusOK, route_segments.Suggestions(filtered, steps, minIndex, maxIndex, minDistance, maxDistance, circular))
+}
+
+func maxSuggestionDistance(suggestions []*database.RouteSegmentSuggestion) float64 {
+	maxDistance := 0.0
+
+	for _, suggestion := range suggestions {
+		maxDistance = max(maxDistance, suggestion.Distance)
+	}
+
+	return maxDistance
+}
+
+// suggestionDistanceSteps returns 0, 500m, 1km, 2km, 4km, ... up to the
+// longest suggestion rounded up. The last step is the actual rounded maximum,
+// not an extra doubling.
+func suggestionDistanceSteps(maxDistance float64) []float64 {
+	steps := []float64{0, 500}
+	last := roundUpDistance(maxDistance)
+
+	for steps[len(steps)-1] < last {
+		next := steps[len(steps)-1] * 2
+		if next >= last {
+			break
+		}
+
+		steps = append(steps, next)
+	}
+
+	if last > steps[len(steps)-1] {
+		steps = append(steps, last)
+	}
+
+	return steps
+}
+
+func roundUpDistance(distance float64) float64 {
+	if distance <= 500 {
+		return 500
+	}
+
+	return math.Ceil(distance/1000) * 1000
+}
+
+func queryDistance(raw string, fallback float64) float64 {
+	distance, err := strconv.ParseFloat(raw, 64)
+	if err != nil || math.IsNaN(distance) || math.IsInf(distance, 0) || distance < 0 {
+		return fallback
+	}
+
+	return distance
+}
+
+func snapDistanceDown(steps []float64, distance float64) int {
+	index := 0
+
+	for i, step := range steps {
+		if step > distance {
+			break
+		}
+
+		index = i
+	}
+
+	return index
+}
+
+func snapDistanceUp(steps []float64, distance float64) int {
+	for i, step := range steps {
+		if step >= distance {
+			return i
+		}
+	}
+
+	return len(steps) - 1
+}
+
 func (a *App) addRouteSegment(c *echo.Context) error {
 	notes := c.FormValue("notes")
 
 	msg, errMsg, err := processUploads(c, func(filename string, content []byte) (string, error) {
-		rs, err := database.AddRouteSegment(a.db, notes, filename, content)
+		rs, err := database.AddRouteSegment(a.db, notes, filename, content, false, false)
 		if err != nil {
 			return "", err
 		}

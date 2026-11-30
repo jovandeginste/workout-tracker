@@ -65,9 +65,11 @@ func heatmapPointsFor(points []MapPoint) []HeatmapPoint {
 	return result
 }
 
-// UpdateHeatmapPoints recalculates the heatmap points from the track points.
+// UpdateHeatmapPoints recalculates the heatmap and route detection points from
+// the track points.
 func (d *MapDataDetails) UpdateHeatmapPoints() {
 	d.HeatmapPoints = heatmapPointsFor(d.Points)
+	d.DetectionPoints = detectionPointsFor(d.Points)
 }
 
 // GetHeatmapPoints returns the heatmap points of all workouts of the user.
@@ -127,25 +129,25 @@ func GetHeatmapPointsForUsers(db *gorm.DB, userIDs []uint64, types []WorkoutType
 }
 
 // GetMapDataDetailsWithoutHeatmap returns the IDs of the map data details for
-// which no heatmap points were calculated yet. Dirty workouts are skipped:
-// their update recalculates the heatmap points anyway.
+// which the heatmap or route detection points were not calculated yet. Dirty
+// workouts are skipped: their update recalculates the cached points anyway.
 func GetMapDataDetailsWithoutHeatmap(db *gorm.DB) ([]uint64, error) {
 	var ids []uint64
 
 	err := db.Model(&MapDataDetails{}).
 		Joins("JOIN map_data ON map_data.id = map_data_details.map_data_id").
 		Joins("JOIN workouts ON workouts.id = map_data.workout_id").
-		Where("map_data_details.heatmap_points IS NULL").
+		Where("map_data_details.heatmap_points IS NULL OR map_data_details.detection_points IS NULL").
 		Where("workouts.dirty = ?", false).
 		Pluck("map_data_details.id", &ids).Error
 
 	return ids, err
 }
 
-// UpdateHeatmapPointsFor calculates and stores the heatmap points of a single
-// map data details record, writing only the heatmap_points column. The write
-// only happens while the column is still NULL, so it never overwrites points
-// that a workout update stored in the meantime.
+// UpdateHeatmapPointsFor calculates and stores the cached points of a single
+// map data details record. The write only happens while at least one of the
+// cache columns is still NULL, so it never overwrites points that a workout
+// update stored in the meantime.
 func UpdateHeatmapPointsFor(db *gorm.DB, id uint64) error {
 	var d MapDataDetails
 
@@ -156,7 +158,7 @@ func UpdateHeatmapPointsFor(db *gorm.DB, id uint64) error {
 	d.UpdateHeatmapPoints()
 
 	return db.Model(&d).
-		Where("heatmap_points IS NULL").
-		Select("heatmap_points").
+		Where("heatmap_points IS NULL OR detection_points IS NULL").
+		Select("heatmap_points", "detection_points").
 		Updates(&d).Error
 }

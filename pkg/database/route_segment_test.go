@@ -1,9 +1,11 @@
 package database
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestRouteSegment_Parse(t *testing.T) {
@@ -12,6 +14,8 @@ func TestRouteSegment_Parse(t *testing.T) {
 		assert.NoError(t, err)
 		assert.NotNil(t, rs)
 		assert.InDelta(t, 1850.0, rs.TotalDistance, 40)
+		assert.False(t, rs.Center.IsZero())
+		assert.NotEmpty(t, rs.AddressString)
 	}
 
 	{
@@ -20,6 +24,22 @@ func TestRouteSegment_Parse(t *testing.T) {
 		assert.NotNil(t, rs)
 		assert.InDelta(t, 970.0, rs.TotalDistance, 10)
 	}
+}
+
+func TestRouteSegmentFromPoints_IncludesEnd(t *testing.T) {
+	workout := detectionTestWorkout(1, "track", 0, 12)
+
+	content, err := RouteSegmentFromPoints(workout, &RoutSegmentCreationParams{
+		Name:  "segment",
+		Start: 2,
+		End:   5,
+	})
+	require.NoError(t, err)
+
+	assert.Equal(t, 4, strings.Count(string(content), "<trkpt"))
+
+	_, err = RouteSegmentFromPoints(workout, &RoutSegmentCreationParams{Start: 5, End: 5})
+	assert.ErrorIs(t, err, ErrInvalidData)
 }
 
 func TestRouteSegment_FindMatches(t *testing.T) {

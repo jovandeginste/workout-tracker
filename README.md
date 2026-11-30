@@ -31,6 +31,8 @@ Chat with the community
 - create manual workout records (weight lifting, push-ups, swimming, ...)
 - create route segments to keep track of your progress
   - this application will try to detect matches of your workouts
+  - detect common stretches in your own workouts and turn them into route
+    segments
 - keep track of equipment you are using
 - check your progress through statistics
 - see your "heatmap": where have you been (a lot)?

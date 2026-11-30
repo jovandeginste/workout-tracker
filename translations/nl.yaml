@@ -146,6 +146,19 @@ nl:
       searching: Zoek op de achtergrond naar workouts met matches voor route segment '%s'.
       updated: Het route segment '%s' werd aangepast.
     start: Begin
+    suggestions:
+      based-on: Gebaseerd op workout
+      clear-filter: Filter wissen
+      empty: Geen gedeelde stukken gevonden. Upload nog wat workouts op dezelfde route en probeer opnieuw.
+      filtered-empty: Geen suggesties voor deze filter.
+      find: Gemeenschappelijke segmenten zoeken
+      intro: Deze stukken worden offline gedetecteerd uit je eigen workouts. Kies er een om er een route segment van te maken.
+      maximum-distance: Maximumafstand
+      minimum-distance: Minimumafstand
+      not-circular: Geen rondtoer
+      shape: Vorm
+      shared-by: Gedeeld door
+      title: Gemeenschappelijke route segmenten
     update: Update route segment
   settings:
     application: Applicatie-instellingen

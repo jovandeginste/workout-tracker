@@ -7,7 +7,7 @@ import (
 	"github.com/jovandeginste/workout-tracker/v2/views/partials"
 )
 
-templ CreateRouteSegment(w *database.Workout) {
+templ CreateRouteSegment(w *database.Workout, circular, bidirectional bool) {
 	@partials.Page(
 		partials.NewPageOptions().
 			WithSharing().
@@ -102,6 +102,30 @@ templ CreateRouteSegment(w *database.Workout) {
 										oninput="getElementById('segment-map').updateEnd()"
 									/>
 									<span id="end-show"></span>
+								</td>
+							</tr>
+							<tr>
+								<td><label for="bidirectional">{ i18n.T(ctx, "route-segment.bidirectional") }</label></td>
+								<td>
+									<input
+										type="checkbox"
+										id="bidirectional"
+										name="bidirectional"
+										value="true"
+										checked?={ bidirectional }
+									/>
+								</td>
+							</tr>
+							<tr>
+								<td><label for="circular">{ i18n.T(ctx, "route-segment.circular") }</label></td>
+								<td>
+									<input
+										type="checkbox"
+										id="circular"
+										name="circular"
+										value="true"
+										checked?={ circular }
+									/>
 								</td>
 							</tr>
 							<tr>

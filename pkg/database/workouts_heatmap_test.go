@@ -168,6 +168,43 @@ func TestUser_GetHeatmapPoints(t *testing.T) {
 	assert.Equal(t, expected, points)
 }
 
+func TestHeatmapBackfill_FillsDetectionPoints(t *testing.T) {
+	populateGPXFS()
+
+	db := createMemoryDB(t)
+	u := defaultUser()
+	require.NoError(t, u.Create(db))
+
+	f, err := gpxFS.ReadFile("sample1.gpx")
+	require.NoError(t, err)
+
+	ws, err := NewWorkout(u, WorkoutTypeAutoDetect, "", "file.gpx", f)
+	require.NoError(t, err)
+	require.Len(t, ws, 1)
+
+	w := ws[0]
+	require.NoError(t, w.Save(db))
+
+	detailsID := w.Data.Details.ID
+	require.NoError(t, db.Model(&MapDataDetails{}).Where("id = ?", detailsID).
+		UpdateColumn("detection_points", nil).Error)
+	require.NoError(t, db.Model(&Workout{}).Where("id = ?", w.ID).UpdateColumn("dirty", false).Error)
+
+	ids, err := GetMapDataDetailsWithoutHeatmap(db)
+	require.NoError(t, err)
+	assert.Contains(t, ids, detailsID)
+
+	require.NoError(t, UpdateHeatmapPointsFor(db, detailsID))
+
+	var details MapDataDetails
+	require.NoError(t, db.First(&details, detailsID).Error)
+	assert.NotEmpty(t, details.DetectionPoints)
+
+	ids, err = GetMapDataDetailsWithoutHeatmap(db)
+	require.NoError(t, err)
+	assert.NotContains(t, ids, detailsID)
+}
+
 func TestHeatmapBackfill_SkipsDirtyWorkoutsAndKeepsFreshPoints(t *testing.T) {
 	db := createMemoryDB(t)
 	u := defaultUser()

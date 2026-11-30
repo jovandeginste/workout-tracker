@@ -8,6 +8,8 @@ class CreateRouteSegmentMap extends HTMLElement {
 
     this.startMarker = null;
     this.endMarker = null;
+    this.baseLine = null;
+    this.usedLine = null;
   }
 
   connectedCallback() {
@@ -31,43 +33,33 @@ class CreateRouteSegmentMap extends HTMLElement {
     streetLayer().addTo(map);
     L.control.scale().addTo(map);
 
-    // Add features to the map
-    const group = new L.featureGroup();
+    // Draw the full route first. The selected part is drawn on top, so unused
+    // parts that revisit the same loop cannot cover the selected part.
     const polyLineProperties = {
       weight: 4,
       interactive: false,
     };
 
-    let prevPoint;
-    this.points.forEach((pt) => {
-      const p = [pt.lat, pt.lng];
-
-      if (prevPoint) {
-        let m = L.circleMarker([pt.lat, pt.lng], {
-          opacity: 0,
-          fill: false,
-          radius: 4,
-        });
-        // Add invisible point to map to allow fitBounds to work
-        group.addLayer(m.addTo(map).bindTooltip(pt.title));
-
-        let l = L.polyline([prevPoint, p], polyLineProperties);
-        l.addTo(map);
-        pt.line = l;
-      }
-
-      prevPoint = p;
-    });
+    const route = this.points.map((pt) => [pt.lat, pt.lng]);
+    this.baseLine = L.polyline(route, {
+      ...polyLineProperties,
+      color: "#FF0000",
+      opacity: 0.5,
+    }).addTo(map);
+    this.usedLine = L.polyline([], {
+      ...polyLineProperties,
+      color: "#00FF00",
+    }).addTo(map);
 
     let last = this.points[this.points.length - 1];
-    this.endMarker = endpointMarker([last.lat, last.lng], "red");
-    group.addLayer(this.endMarker.addTo(map));
+    this.endMarker = endpointMarker([last.lat, last.lng], "red").addTo(map);
 
     let first = this.points[0];
-    this.startMarker = endpointMarker([first.lat, first.lng], "green");
-    group.addLayer(this.startMarker.addTo(map));
+    this.startMarker = endpointMarker([first.lat, first.lng], "green").addTo(
+      map,
+    );
 
-    map.fitBounds(group.getBounds(), { animate: false });
+    map.fitBounds(this.baseLine.getBounds(), { animate: false });
   }
 
   updateStart() {
@@ -129,20 +121,11 @@ class CreateRouteSegmentMap extends HTMLElement {
     const start = Number(document.getElementById("start").value);
     const end = Number(document.getElementById("end").value);
 
-    this.points.forEach((pt, idx) => {
-      switch (true) {
-        case pt.line == null:
-          return;
-        case idx < start:
-          pt.line.setStyle({ color: "#FF0000" });
-          return;
-        case idx > end:
-          pt.line.setStyle({ color: "#FF0000" });
-          return;
-        default:
-          pt.line.setStyle({ color: "#00FF00" });
-      }
-    });
+    const selected = this.points
+      .slice(start - 1, end)
+      .map((pt) => [pt.lat, pt.lng]);
+
+    this.usedLine.setLatLngs(selected);
   }
 }
 
