@@ -165,9 +165,23 @@ func (a *App) apiCenters(c *echo.Context) error {
 	resp := APIResponse{}
 	coords := geojson.NewFeatureCollection()
 	u := a.getCurrentUser(c)
-	db := a.db.Preload("Data").Preload("Equipment")
+	db := a.db.Preload("Data").Preload("Equipment").Preload("User")
 
-	wos, err := u.GetWorkouts(db)
+	userIDs, err := a.heatmapUserIDs(c)
+	if err != nil {
+		return a.renderAPIError(c, resp, err)
+	}
+
+	if len(userIDs) > 0 {
+		db = db.Where("workouts.user_id IN ?", userIDs)
+	}
+
+	since := sinceFromQuery(c, "forever")
+	if since != "" && since != "forever" {
+		db = db.Where(database.GetDateLimitExpression(a.db.Dialector.Name()), "-"+since)
+	}
+
+	wos, err := database.GetWorkouts(database.VisibleWorkouts(db, u))
 	if err != nil {
 		return a.renderAPIError(c, resp, err)
 	}
@@ -216,7 +230,13 @@ func (a *App) apiCoordinates(c *echo.Context) error {
 
 	types := workoutTypesFromQuery(c)
 	equipment := equipmentIDsFromQuery(c)
-	points, err := a.getCurrentUser(c).GetHeatmapPointsForTypes(a.db, types, equipment)
+
+	userIDs, err := a.heatmapUserIDs(c)
+	if err != nil {
+		return a.renderAPIError(c, resp, err)
+	}
+
+	points, err := database.GetHeatmapPointsForUsers(a.db, userIDs, types, equipment, sinceFromQuery(c, "forever"), a.getCurrentUser(c))
 	if err != nil {
 		return a.renderAPIError(c, resp, err)
 	}

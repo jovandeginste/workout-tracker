@@ -9,11 +9,12 @@ type WorkoutFilters struct {
 	db        *gorm.DB
 	Types     []WorkoutType `query:"type"`
 	Equipment []uint64      `query:"equipment"`
-	Username  string        `query:"username"`
+	Usernames []string      `query:"username"`
 	Active    bool          `query:"active"`
 	Since     string        `query:"since"`
 	OrderBy   string        `query:"order_by"`
 	OrderDir  string        `query:"order_dir"`
+	userIDs   []uint64
 }
 
 func GetWorkoutsFilters(c *echo.Context) (*WorkoutFilters, error) {
@@ -45,6 +46,14 @@ func (wf *WorkoutFilters) setDefaults() {
 	}
 	wf.Equipment = equipment
 
+	usernames := make([]string, 0, len(wf.Usernames))
+	for _, username := range wf.Usernames {
+		if username != "" {
+			usernames = append(usernames, username)
+		}
+	}
+	wf.Usernames = usernames
+
 	if wf.Since == "" {
 		wf.Since = "10 years"
 	}
@@ -61,12 +70,27 @@ func (wf *WorkoutFilters) setDefaults() {
 func (wf *WorkoutFilters) ToQuery(db *gorm.DB) *gorm.DB {
 	wf.db = db
 
+	wf.setUserFilter()
 	wf.setTypeFilter()
 	wf.setEquipmentFilter()
 	wf.setSinceFilter()
 	wf.setOrderFilter()
 
 	return wf.db
+}
+
+// SetUserIDs limits the workouts to the given users. An empty list does not
+// filter by user.
+func (wf *WorkoutFilters) SetUserIDs(ids []uint64) {
+	wf.userIDs = ids
+}
+
+func (wf *WorkoutFilters) setUserFilter() {
+	if len(wf.userIDs) == 0 {
+		return
+	}
+
+	wf.db = wf.db.Where("workouts.user_id IN ?", wf.userIDs)
 }
 
 func (wf *WorkoutFilters) setTypeFilter() {

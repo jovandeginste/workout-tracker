@@ -17,6 +17,20 @@ type StatConfig struct {
 	Since     string   `query:"since"`
 	Per       string   `query:"per"`
 	Equipment []uint64 `query:"equipment"`
+	userIDs   []uint64
+	allUsers  bool
+}
+
+// SetUserIDs limits the statistics to the given users.
+func (sc *StatConfig) SetUserIDs(ids []uint64) {
+	sc.userIDs = ids
+	sc.allUsers = false
+}
+
+// SetAllUsers includes all workouts visible to the viewer.
+func (sc *StatConfig) SetAllUsers() {
+	sc.userIDs = nil
+	sc.allUsers = true
 }
 
 var bucketStrings = map[string]map[string]string{
@@ -113,10 +127,24 @@ func (u *User) GetStatisticsFor(since, per string, equipment []uint64, viewer *U
 // GetStatistics returns the statistics of the user, limited to the workouts the
 // viewer may see.
 func (u *User) statsBaseQuery(viewer *User) *gorm.DB {
-	return VisibleWorkouts(u.db, viewer).
+	return u.statsBaseQueryFor(viewer, []uint64{u.ID}, false)
+}
+
+func (u *User) statsBaseQueryFor(viewer *User, userIDs []uint64, allUsers bool) *gorm.DB {
+	query := VisibleWorkouts(u.db, viewer).
 		Table("workouts").
-		Joins("join map_data on workouts.id = map_data.workout_id").
-		Where("user_id = ?", u.ID)
+		Joins("join map_data on workouts.id = map_data.workout_id")
+
+	switch {
+	case allUsers:
+		// No user restriction.
+	case len(userIDs) > 0:
+		query = query.Where("workouts.user_id IN ?", userIDs)
+	default:
+		query = query.Where("workouts.user_id = ?", u.ID)
+	}
+
+	return query
 }
 
 func (u *User) GetStatistics(statConfig StatConfig, viewer *User) (*Statistics, error) {
@@ -128,7 +156,7 @@ func (u *User) GetStatistics(statConfig StatConfig, viewer *User) (*Statistics, 
 		Buckets:      map[WorkoutType]Buckets{},
 	}
 
-	q := u.statsBaseQuery(viewer).
+	q := u.statsBaseQueryFor(viewer, statConfig.userIDs, statConfig.allUsers).
 		Select(
 			"count(*) as workouts",
 			"workouts.type as workout_type",
@@ -210,7 +238,7 @@ func (u *User) GetDistancePacePoints(statConfig StatConfig, types []WorkoutType,
 
 	points := []*DistancePacePoint{}
 
-	q := u.statsBaseQuery(viewer).
+	q := u.statsBaseQueryFor(viewer, statConfig.userIDs, statConfig.allUsers).
 		Select(
 			"workouts.date as date",
 			"workouts.type as workout_type",
@@ -258,18 +286,28 @@ func (u *User) GetDistancePacePoints(statConfig StatConfig, types []WorkoutType,
 }
 
 func GetWorkoutTypeCounts(db *gorm.DB, userID uint64, viewer *User) (map[WorkoutType]int, error) {
+	return GetWorkoutTypeCountsForUsers(db, []uint64{userID}, viewer)
+}
+
+// GetWorkoutTypeCountsForUsers returns the workout type counts of the given
+// users, limited to the workouts visible to the viewer. An empty list counts
+// all visible workouts.
+func GetWorkoutTypeCountsForUsers(db *gorm.DB, userIDs []uint64, viewer *User) (map[WorkoutType]int, error) {
 	var rows []struct {
 		WorkoutType WorkoutType `gorm:"column:workout_type"`
 		Count       int         `gorm:"column:workout_count"`
 	}
 
-	err := VisibleWorkouts(db, viewer).
+	query := VisibleWorkouts(db, viewer).
 		Table("workouts").
 		Select("workouts.type as workout_type", "count(*) as workout_count").
-		Where("user_id = ?", userID).
-		Group("workouts.type").
-		Scan(&rows).Error
-	if err != nil {
+		Group("workouts.type")
+
+	if len(userIDs) > 0 {
+		query = query.Where("workouts.user_id IN ?", userIDs)
+	}
+
+	if err := query.Scan(&rows).Error; err != nil {
 		return nil, err
 	}
 

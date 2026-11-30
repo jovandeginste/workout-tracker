@@ -174,12 +174,14 @@ document.addEventListener(
     const input = event.target;
     if (
       !(input instanceof HTMLInputElement) ||
-      !["type", "equipment"].includes(input.name)
+      !["type", "equipment", "username"].includes(input.name)
     ) {
       return;
     }
 
-    const group = input.closest(".workout-types, .workout-equipment");
+    const group = input.closest(
+      ".workout-types, .workout-equipment, .workout-users",
+    );
     if (!group) {
       return;
     }

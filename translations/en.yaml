@@ -211,6 +211,7 @@ en:
       last-365-days: Last 365 days
       this-year: This calendar year
     personal-trend: Personal trend
+    personal-trend-empty: No route segment matches the selected users and filters. Create a route segment and we will search for matching workouts automatically, or adjust the filters above.
     progress: Your progress per %s for the past %s
     reset-zoom: Reset zoom
     since: Since
@@ -294,6 +295,7 @@ en:
     extra: Extra
     extra-metrics: Extra metrics
     filter-workouts: Filter workouts
+    reset-filter: Reset filter
     general: General
     heading: Heading
     heart-rate: Heart rate

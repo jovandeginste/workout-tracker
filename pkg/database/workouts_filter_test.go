@@ -16,6 +16,14 @@ func TestWorkoutFilters_SetDefaultsEquipment(t *testing.T) {
 	assert.Equal(t, []uint64{3, 5}, filters.Equipment)
 }
 
+func TestWorkoutFilters_SetDefaultsUsernames(t *testing.T) {
+	filters := WorkoutFilters{Usernames: []string{"", "jo", "", "other"}}
+
+	filters.setDefaults()
+
+	assert.Equal(t, []string{"jo", "other"}, filters.Usernames)
+}
+
 func TestWorkoutFilters_Equipment(t *testing.T) {
 	db := createMemoryDB(t)
 	u := createStatsUser(t, db)

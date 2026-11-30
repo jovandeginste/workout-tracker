@@ -49,6 +49,65 @@ func createStatsWorkout(t *testing.T, db *gorm.DB, u *User, wt WorkoutType, date
 	require.NoError(t, db.Create(md).Error)
 }
 
+func TestUser_GetStatisticsForUsers(t *testing.T) {
+	db := createMemoryDB(t)
+	u1 := createStatsUser(t, db)
+
+	u2 := defaultUser()
+	u2.Username = "other-username"
+	u2.SetDB(db)
+	require.NoError(t, u2.Create(db))
+	u2.Profile.UserID = u2.ID
+	require.NoError(t, u2.Profile.Save(db))
+
+	require.NoError(t, ctxi18n.LoadWithDefault(apptranslations.FS(), "en"))
+	ctx, err := ctxi18n.WithLocale(context.Background(), "en")
+	require.NoError(t, err)
+	u1.SetContext(ctx)
+
+	createStatsWorkout(t, db, u1, WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	createStatsWorkout(t, db, u2, WorkoutTypeRunning, time.Date(2025, 1, 2, 10, 0, 0, 0, time.UTC), 2000, 200)
+
+	assertStatistics := func(t *testing.T, stats *Statistics, wantWorkouts int, wantDistance float64) {
+		t.Helper()
+
+		require.Contains(t, stats.Buckets, WorkoutTypeRunning)
+		require.Len(t, stats.Buckets[WorkoutTypeRunning].Buckets, 1)
+
+		for _, bucket := range stats.Buckets[WorkoutTypeRunning].Buckets {
+			assert.Equal(t, wantWorkouts, bucket.Workouts)
+			assert.Equal(t, wantDistance, bucket.Distance)
+		}
+	}
+
+	t.Run("without a user selection it only includes the user", func(t *testing.T) {
+		stats, err := u1.GetStatistics(StatConfig{Since: "forever", Per: "month"}, u1)
+		require.NoError(t, err)
+
+		assertStatistics(t, stats, 1, 1000)
+	})
+
+	t.Run("with selected users it combines their statistics", func(t *testing.T) {
+		config := StatConfig{Since: "forever", Per: "month"}
+		config.SetUserIDs([]uint64{u1.ID, u2.ID})
+
+		stats, err := u1.GetStatistics(config, u1)
+		require.NoError(t, err)
+
+		assertStatistics(t, stats, 2, 3000)
+	})
+
+	t.Run("with all users it includes all visible statistics", func(t *testing.T) {
+		config := StatConfig{Since: "forever", Per: "month"}
+		config.SetAllUsers()
+
+		stats, err := u1.GetStatistics(config, u1)
+		require.NoError(t, err)
+
+		assertStatistics(t, stats, 2, 3000)
+	})
+}
+
 func TestUser_GetDefaultTotals_MultipleTypes(t *testing.T) {
 	db := createMemoryDB(t)
 	u := createStatsUser(t, db)

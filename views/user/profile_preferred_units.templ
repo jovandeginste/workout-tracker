@@ -59,7 +59,7 @@ templ profileTotalsShow(types database.WorkoutTypeList) {
 			</label>
 			for _, wt := range helpers.WorkoutTypes() {
 				if wt.IsDistance() {
-					@partials.SelectablePill("totals_show_"+wt.String(), "totals_show", wt.String(), i18n.T(ctx, wt.StringT()), "", types.Has(wt))
+					@partials.SelectablePill("totals_show_"+wt.String(), "totals_show", wt.String(), i18n.T(ctx, wt.StringT()), "", "", types.Has(wt))
 				}
 			}
 		</div>

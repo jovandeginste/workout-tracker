@@ -33,6 +33,11 @@ templ Details(w *database.Workout) {
 	<table>
 		<tbody>
 			<tr>
+				<td colspan="2">
+					@helpers.UserLink(w.User)
+				</td>
+			</tr>
+			<tr>
 				<td>
 					@helpers.IconFor("name")
 				</td>

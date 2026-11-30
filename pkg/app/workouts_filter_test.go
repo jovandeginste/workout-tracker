@@ -34,6 +34,19 @@ func TestWorkoutListFiltersByEquipment(t *testing.T) {
 	assert.NotContains(t, body, withoutEquipment.Name)
 }
 
+func TestStatisticsAlwaysRendersSegmentFilterContainer(t *testing.T) {
+	a := configuredApp(t)
+
+	u := defaultUser(a.db)
+	require.NoError(t, u.Save(a.db))
+
+	_, body := renderAs(t, a, u, a.Reverse("statistics"), a.statisticsHandler)
+
+	assert.Contains(t, body, `id="segment-filter-container"`)
+	assert.Contains(t, body, `hx-include="#segment-filter-container"`)
+	assert.Contains(t, body, "No route segment matches the selected users and filters")
+}
+
 func TestStatisticsAndHeatmapShowEquipmentFilter(t *testing.T) {
 	a := configuredApp(t)
 

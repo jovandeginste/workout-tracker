@@ -238,7 +238,7 @@ templ Form(w *database.Workout) {
 		</td>
 		<td>
 			for _, e := range currentUser.Equipment {
-				@partials.SelectablePill(fmt.Sprintf("equipment_%d", e.ID), "equipment", helpers.A2S(e.ID), helpers.THas(ctx, e.Name), "", w.Uses(e))
+				@partials.SelectablePill(fmt.Sprintf("equipment_%d", e.ID), "equipment", helpers.A2S(e.ID), helpers.THas(ctx, e.Name), "", "", w.Uses(e))
 			}
 		</td>
 	</tr>

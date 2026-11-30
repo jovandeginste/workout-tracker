@@ -1,3 +1,4 @@
+---
 nl:
   admin:
     manage: Beheer
@@ -211,6 +212,7 @@ nl:
       last-365-days: Laatste 365 dagen
       this-year: Dit kalenderjaar
     personal-trend: Persoonlijke trend
+    personal-trend-empty: Geen route segment komt overeen met de geselecteerde gebruikers en filters. Maak een route segment aan; we zoeken dan automatisch naar overeenkomende workouts. Pas eventueel de filters hierboven aan.
     progress: Jouw vooruitgang per %s voor de afgelopen %s
     reset-zoom: Zoom resetten
     since: Sinds
@@ -294,6 +296,7 @@ nl:
     extra: Extra
     extra-metrics: Extra informatie
     filter-workouts: Filter workouts
+    reset-filter: Filters wissen
     general: Algemeen
     heading: Koers
     heart-rate: Hartslag

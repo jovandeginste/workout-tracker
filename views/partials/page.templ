@@ -4,7 +4,7 @@ import "github.com/jovandeginste/workout-tracker/v2/views/helpers"
 
 templ Page(options *PageOptions) {
 	<!DOCTYPE html>
-	<html lang={ helpers.Language(ctx) }>
+	<html lang={ helpers.Language(ctx) } data-user-id={ helpers.A2S(helpers.CurrentUser(ctx).ID) }>
 		<head>
 			for _, script := range options.Scripts {
 				<script src={ helpers.RouteFor(ctx, "assets") + script }></script>
