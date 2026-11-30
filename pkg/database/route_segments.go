@@ -14,9 +14,11 @@ import (
 )
 
 type RoutSegmentCreationParams struct {
-	Name  string `form:"name"`
-	Start int    `form:"start"`
-	End   int    `form:"end"`
+	Name          string `form:"name"`
+	Start         int    `form:"start"`
+	End           int    `form:"end"`
+	Bidirectional bool   `form:"bidirectional"`
+	Circular      bool   `form:"circular"`
 }
 
 func (rscp *RoutSegmentCreationParams) Filename() string {
@@ -86,7 +88,20 @@ func NewRouteSegment(notes string, filename string, content []byte) (*RouteSegme
 }
 
 func RouteSegmentFromPoints(workout *Workout, params *RoutSegmentCreationParams) ([]byte, error) {
-	points := workout.Data.Details.Points[params.Start-1 : params.End-1]
+	points := workout.Data.Details.Points
+	if params.Start < 1 {
+		params.Start = 1
+	}
+
+	if params.End > len(points) {
+		params.End = len(points)
+	}
+
+	if params.End <= params.Start {
+		return nil, ErrInvalidData
+	}
+
+	points = points[params.Start-1 : params.End]
 
 	s := gpx.GPXTrackSegment{}
 

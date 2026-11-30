@@ -303,7 +303,7 @@ func (a *App) workoutsCreateRouteSegmentFromWorkoutHandler(c *echo.Context) erro
 		return a.redirectWithError(c, a.Reverse("workouts"), err)
 	}
 
-	rs, err := database.AddRouteSegment(a.db, "", params.Filename(), content)
+	rs, err := database.AddRouteSegment(a.db, "", params.Filename(), content, params.Bidirectional, params.Circular)
 	if err != nil {
 		return a.redirectWithError(c, a.Reverse("workouts"), err)
 	}
@@ -319,7 +319,10 @@ func (a *App) workoutsCreateRouteSegmentHandler(c *echo.Context) error {
 		return a.redirectWithError(c, a.Reverse("workouts"), err)
 	}
 
-	return Render(c, http.StatusOK, workouts.CreateRouteSegment(w))
+	circular := cast.ToBool(c.QueryParam("circular"))
+	bidirectional := cast.ToBool(c.QueryParam("bidirectional"))
+
+	return Render(c, http.StatusOK, workouts.CreateRouteSegment(w, circular, bidirectional))
 }
 
 func (a *App) workoutsDeleteConfirmHandler(c *echo.Context) error {

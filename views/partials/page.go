@@ -1,5 +1,7 @@
 package partials
 
+import "strings"
+
 type PageOptions struct {
 	Scripts, Styles []string
 }
@@ -9,6 +11,8 @@ func NewPageOptions() *PageOptions {
 }
 
 func (o *PageOptions) WithWebComponent(name string) *PageOptions {
+	name = "/" + strings.TrimPrefix(name, "/")
+
 	return &PageOptions{
 		Scripts: append(o.Scripts, name+".js"),
 		Styles:  append(o.Styles, name+".css"),

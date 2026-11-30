@@ -13,6 +13,20 @@ func TestNewPageOptions(t *testing.T) {
 	assert.Empty(t, po.Styles)
 }
 
+func TestPageOptions_WithWebComponent(t *testing.T) {
+	po := NewPageOptions().WithWebComponent("views/workouts/create_route_segment")
+
+	assert.Contains(t, po.Scripts, "/views/workouts/create_route_segment.js")
+	assert.Contains(t, po.Styles, "/views/workouts/create_route_segment.css")
+}
+
+func TestPageOptions_WithWebComponentLeadingSlash(t *testing.T) {
+	po := NewPageOptions().WithWebComponent("/views/workouts/create_route_segment")
+
+	assert.Contains(t, po.Scripts, "/views/workouts/create_route_segment.js")
+	assert.Contains(t, po.Styles, "/views/workouts/create_route_segment.css")
+}
+
 func TestPageOptions_WithScripts(t *testing.T) {
 	po := NewPageOptions().WithScripts("/a.js", "/b.js")
 

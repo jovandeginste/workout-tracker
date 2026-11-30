@@ -145,6 +145,19 @@ en:
       searching: Start searching in the background for matching workouts for route segment '%s'.
       updated: The route segment '%s' has been updated.
     start: Start
+    suggestions:
+      based-on: Based on workout
+      clear-filter: Clear filter
+      empty: No shared stretches found. Upload a few more workouts on the same route and try again.
+      filtered-empty: No suggestions match the current filter.
+      find: Find common segments
+      intro: These stretches are detected offline from your own workouts. Pick one to create a route segment.
+      maximum-distance: Maximum distance
+      minimum-distance: Minimum distance
+      not-circular: Not circular
+      shape: Shape
+      shared-by: Shared by
+      title: Common route segments
     update: Update route segment
   settings:
     application: Application settings

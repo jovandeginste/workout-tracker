@@ -86,7 +86,8 @@ type MapDataDetails struct {
 	MapData *MapData   `gorm:"foreignKey:MapDataID" json:"-"`
 	Points  []MapPoint `gorm:"serializer:json" json:"points"` // The GPS points of the workout
 
-	HeatmapPoints []HeatmapPoint `gorm:"serializer:json" json:"-"` // Thinned-out points for the heatmap; NULL until calculated
+	HeatmapPoints   []HeatmapPoint `gorm:"serializer:json" json:"-"` // Thinned-out points for the heatmap; NULL until calculated
+	DetectionPoints []float64      `gorm:"serializer:json" json:"-"` // Flat [lat,lng,distance,index] samples for route detection; NULL until calculated
 
 	MapDataID uint64 `gorm:"not null;uniqueIndex" json:"mapDataID"` // The ID of the map data these details belong to
 }

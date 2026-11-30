@@ -443,11 +443,14 @@ func (u *User) GetEquipment(db *gorm.DB, id uint64) (*Equipment, error) {
 	return w, nil
 }
 
-func AddRouteSegment(db *gorm.DB, notes string, filename string, content []byte) (*RouteSegment, error) {
+func AddRouteSegment(db *gorm.DB, notes string, filename string, content []byte, bidirectional, circular bool) (*RouteSegment, error) {
 	rs, err := NewRouteSegment(notes, filename, content)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %s", ErrInvalidData, err)
 	}
+
+	rs.Bidirectional = bidirectional
+	rs.Circular = circular
 
 	if err := rs.Create(db); err != nil {
 		return nil, err

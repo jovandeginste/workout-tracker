@@ -10,6 +10,12 @@ import (
 templ List(segments []*database.RouteSegment) {
 	@partials.Page(partials.NewPageOptions()) {
 		@partials.ListHeader("route-segment", "menu.route-segments", len(segments), "route-segment-add", "route-segment.add")
+		<div class="flex justify-end mr-2">
+			<a href={ templ.SafeURL(helpers.RouteFor(ctx, "route-segment-suggestions")) }>
+				@helpers.IconFor("find")
+				<span>{ i18n.T(ctx, "route-segment.suggestions.find") }</span>
+			</a>
+		</div>
 		<div class="inner-form">
 			<table class="route-segment-info">
 				<thead>
