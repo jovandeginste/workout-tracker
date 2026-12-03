@@ -97,9 +97,14 @@ func (tc *tcxConverter) tcxPtToGPXPt(t *tcx.Trackpoint) *gpx.GPXPoint {
 		Point: gpx.Point{
 			Latitude:  t.Lat,
 			Longitude: t.Long,
-			Elevation: *gpx.NewNullableFloat64(t.Alt),
 		},
 		Timestamp: t.Time,
+	}
+
+	// A trackpoint without AltitudeMeters parses as 0; keep its elevation
+	// unset, unless the point has a position (a real fix at 0 m).
+	if t.Alt != 0 || t.Lat != 0 || t.Long != 0 {
+		p.Elevation = *gpx.NewNullableFloat64(t.Alt)
 	}
 
 	setIfNotZero(p, "cadence", t.Cad)

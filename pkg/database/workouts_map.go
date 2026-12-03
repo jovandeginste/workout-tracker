@@ -462,8 +462,9 @@ func createMapData(gpxContent *gpx.GPX, ignoreElevation bool) *MapData {
 			pauseDuration += time.Duration(segment.MovingData().StoppedTime) * time.Second
 			minElevation = min(minElevation, segment.ElevationBounds().MinElevation)
 			maxElevation = max(maxElevation, segment.ElevationBounds().MaxElevation)
-			uphill += segment.UphillDownhill().Uphill
-			downhill += segment.UphillDownhill().Downhill
+			up, down := gpx.CalcUphillDownhill(knownElevations(segment))
+			uphill += up
+			downhill += down
 			maxSpeed = max(maxSpeed, maxSpeedForSegment(segment, true))
 		}
 	}
@@ -788,4 +789,18 @@ func pointHasLocation(pt *gpx.GPXPoint) bool {
 	}
 
 	return true
+}
+
+// knownElevations returns the segment's elevations without the points that
+// have none, so a climb is counted across points without altitude.
+func knownElevations(segment gpx.GPXTrackSegment) []gpx.NullableFloat64 {
+	elevations := make([]gpx.NullableFloat64, 0, len(segment.Points))
+
+	for _, e := range segment.Elevations() {
+		if e.NotNull() {
+			elevations = append(elevations, e)
+		}
+	}
+
+	return elevations
 }
