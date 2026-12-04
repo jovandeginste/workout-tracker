@@ -12,19 +12,28 @@ THEME_SCREENSHOT_WIDTH ?= 1200
 THEME_SCREENSHOT_HEIGHT ?= 900
 TEMPL_PROXY_PORT = 8090
 TEMPL_APP_PORT = 8080
-TEMPL_COMMAND ?= go tool templ
+
+# Go tools are pinned in ./tools and built into ./bin by `make tools`.
+TEMPL ?= ./bin/templ
+AIR ?= ./bin/air
+SWAG ?= ./bin/swag
+GIT_SEMVER ?= ./bin/git-semver
+GOLANGCI_LINT ?= ./bin/golangci-lint
+TOOL_BINARIES = $(TEMPL) $(AIR) $(SWAG) $(GIT_SEMVER) $(GOLANGCI_LINT)
+
+TEMPL_COMMAND ?= $(TEMPL)
 
 # Run the tests in UTC so date/time formatting is reproducible.
 GO_TEST = TZ=UTC go test -short -count 1 -mod vendor -covermode=atomic
 
 BRANCH_NAME_DEPS ?= update-deps
 
-.PHONY: all clean test build screenshots meta install-deps reset-testdata
+.PHONY: all clean test build screenshots meta install-deps reset-testdata tools lint
 
 all: clean install-deps test build
 
-release-patch release-minor release-major:
-	$(MAKE) release VERSION=$(shell go tool git-semver -target $(subst release-,,$@))
+release-patch release-minor release-major: $(GIT_SEMVER)
+	$(MAKE) release VERSION=$(shell $(GIT_SEMVER) -target $(subst release-,,$@))
 
 release:
 	git tag -s -a $(VERSION) -m "Release $(VERSION)"
@@ -35,11 +44,23 @@ release:
 install-deps:
 	cd frontend && npm install
 
+tools: $(TOOL_BINARIES)
+
+$(TOOL_BINARIES): tools/go.mod tools/go.sum
+	mkdir -p ./bin
+	go -C tools build -o ../bin/$(notdir $@) $(TOOL_PACKAGE)
+
+./bin/templ: TOOL_PACKAGE = github.com/a-h/templ/cmd/templ
+./bin/air: TOOL_PACKAGE = github.com/air-verse/air
+./bin/swag: TOOL_PACKAGE = github.com/swaggo/swag/cmd/swag
+./bin/git-semver: TOOL_PACKAGE = github.com/mdomke/git-semver/v6
+./bin/golangci-lint: TOOL_PACKAGE = github.com/golangci/golangci-lint/v2/cmd/golangci-lint
+
 clean:
 	rm -fv ./assets/output.css ./workout-tracker
 	rm -rf ./tmp/ ./node_modules/ ./assets/dist/
 
-watch/templ:
+watch/templ: $(TEMPL)
 	$(TEMPL_COMMAND) generate --watch \
 			--include-version=false \
 			--open-browser=false \
@@ -47,8 +68,8 @@ watch/templ:
 			--proxyport="$(TEMPL_PROXY_PORT)" \
 			--proxybind="0.0.0.0"
 
-watch/server:
-	go tool air \
+watch/server: $(AIR)
+	$(AIR) \
 			--build.full_bin           "APP_ENV=development WT_COMPRESS=0 $(WT_OUTPUT_FILE)" \
 			--build.cmd                "make build-server notify-proxy" \
 			--build.delay              1000 \
@@ -62,7 +83,7 @@ watch/server:
 watch/tailwind:
 	cd frontend && npm run watch:tw
 
-notify-proxy:
+notify-proxy: $(TEMPL)
 	$(TEMPL_COMMAND) generate \
 			--include-version=false \
 			--notify-proxy --proxyport=$(TEMPL_PROXY_PORT)
@@ -113,8 +134,8 @@ build-server:
 build-docker:
 	docker build --tag workout-tracker --pull $(DOCKER_BUILD_ARGS) --file ./docker/Dockerfile .
 
-swagger:
-	go tool swag init \
+swagger: $(SWAG)
+	$(SWAG) init \
 			--parseDependency \
 			--dir ./pkg/app/,./pkg/database/,./vendor/gorm.io/gorm/,./vendor/github.com/codingsince1985/geo-golang/ \
 			--generalInfo api_handlers.go
@@ -123,7 +144,7 @@ swagger:
 build-frontend: install-deps
 	cd frontend && npm run build
 
-build-templates:
+build-templates: $(TEMPL)
 	$(TEMPL_COMMAND) generate \
 			--include-version=false
 
@@ -136,10 +157,10 @@ test-templates:
 test-commands:
 	$(GO_TEST) ./cmd/...
 
-verify-templates:
+verify-templates: $(TEMPL)
 	$(TEMPL_COMMAND) fmt --fail -v .
 
-format-templates:
+format-templates: $(TEMPL)
 	$(TEMPL_COMMAND) fmt -v .
 
 serve:
@@ -150,8 +171,10 @@ test: test-go test-assets
 test-assets:
 	prettier --check .
 
-test-go: test-commands test-templates test-packages
-	golangci-lint run --allow-parallel-runners
+test-go: test-commands test-templates test-packages lint
+
+lint: $(GOLANGCI_LINT)
+	$(GOLANGCI_LINT) run --allow-parallel-runners
 
 screenshots: generate-screenshots screenshots-theme screenshots-responsive screenshots-i18n track-gif
 
@@ -221,6 +244,8 @@ update-deps:
 	go get -u -t ./...
 	go mod tidy
 	go mod vendor
+	go -C tools get -u tool
+	go -C tools mod tidy
 	git add .
 	git commit -m "build(deps): Update Go and frontend dependencies"
 	git push origin $(BRANCH_NAME_DEPS)
