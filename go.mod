@@ -16,7 +16,7 @@ require (
 	github.com/galeone/tcx v1.0.1-0.20230114151622-8168e1e47884
 	github.com/glebarez/sqlite v1.11.0
 	github.com/go-gorm/caches/v4 v4.0.5
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/gomarkdown/markdown v0.0.0-20261124143954-1814b856890d
 	github.com/google/go-querystring v1.2.0
 	github.com/google/uuid v1.6.0
