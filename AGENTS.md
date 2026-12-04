@@ -9,11 +9,14 @@ information for AI agents to work effectively on this codebase.
 
 - **Build Server**: `make build-server` (Outputs to `tmp/workout-tracker`)
 - **Run Tests**: `make test-go` (Includes package, template, and command tests)
-- **Lint**: `golangci-lint run` (or `make test-go` which includes it)
+- **Lint**: `make lint` (Builds and runs `./bin/golangci-lint`; also part of
+  `make test-go`)
 - **Development Mode**: `make dev-backend` (Uses `air` for live reload and
   `templ generate --watch`)
 - **Generate Templates**: `make build-templates` (Runs `templ generate`)
 - **Format Templates**: `make format-templates` (Runs `templ fmt`)
+- **Build Tools**: `make tools` (Builds the pinned tools from `tools/` into
+  `./bin/`; the other targets do this automatically)
 
 ### Frontend (Lit & Tailwind)
 
