@@ -71,3 +71,25 @@ func TestParseTCXKeepsLapSummary(t *testing.T) {
 	require.True(t, ok)
 	assert.InDelta(t, 10.046285216, maxSpeed, 0.001)
 }
+
+func TestParseTCXLeavesMissingAltitudeUnset(t *testing.T) {
+	content := []byte(`<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+  <Activities><Activity Sport="Running"><Id>2026-03-04T10:00:00Z</Id>
+    <Lap StartTime="2026-03-04T10:00:00Z"><Track>
+      <Trackpoint><Time>2026-03-04T10:00:00Z</Time><DistanceMeters>0</DistanceMeters></Trackpoint>
+      <Trackpoint><Time>2026-03-04T10:00:01Z</Time><Position><LatitudeDegrees>51.0</LatitudeDegrees><LongitudeDegrees>4.0</LongitudeDegrees></Position><AltitudeMeters>980</AltitudeMeters></Trackpoint>
+      <Trackpoint><Time>2026-03-04T10:00:02Z</Time><Position><LatitudeDegrees>51.0001</LatitudeDegrees><LongitudeDegrees>4.0</LongitudeDegrees></Position><AltitudeMeters>990</AltitudeMeters></Trackpoint>
+    </Track></Lap>
+  </Activity></Activities>
+</TrainingCenterDatabase>`)
+
+	g, err := ParseTCX(content)
+	require.NoError(t, err)
+
+	bounds := g.ElevationBounds()
+	assert.InDelta(t, 980, bounds.MinElevation, 0.001)
+
+	updown := g.UphillDownhill()
+	assert.InDelta(t, 10, updown.Uphill, 0.001)
+}
