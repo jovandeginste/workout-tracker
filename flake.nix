@@ -35,10 +35,7 @@
           buildInputs = with pkgs; [
             # Go development
             go
-            templ
-            air
-            golangci-lint
-            go-swag
+            # Go tooling is pinned in ./tools and built into ./bin by `make tools`
             k6
             imagemagick
             prettier_3_0_0
@@ -58,8 +55,8 @@
             echo "Go: $(go version)"
             echo "Node: $(node --version)"
             
-            # Ensure templ and other tools are in PATH if installed via go install
-            export PATH=$PATH:$(go env GOPATH)/bin
+            # Go tools from ./tools are built into ./bin
+            export PATH=$PWD/bin:$PATH
           '';
         };
       });

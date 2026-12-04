@@ -16,7 +16,7 @@ COPY translations ./translations
 WORKDIR /app/frontend
 ENTRYPOINT ["npm", "run", "dev"]
 
-FROM golang:1.26.2-alpine AS builder-backend
+FROM golang:1.27.4-alpine AS builder-backend
 ARG BUILD_TIME
 ARG GIT_COMMIT
 ARG GIT_REF
@@ -31,6 +31,9 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY Makefile ./
+COPY tools ./tools
+RUN make tools
+
 COPY assets ./assets
 COPY cmd ./cmd
 COPY pkg ./pkg

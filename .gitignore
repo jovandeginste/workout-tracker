@@ -26,3 +26,4 @@ vendor/
 # Tooling
 .aider*
 .direnv/
+/bin/

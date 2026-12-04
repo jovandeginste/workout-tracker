@@ -1,3 +1,4 @@
+---
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
 
 version: 2
@@ -22,8 +23,18 @@ updates:
         patterns:
           - "*"
 
+  # Maintain dependencies for the Go tools module
+  - package-ecosystem: "gomod"
+    directory: "/tools"
+    schedule:
+      interval: "monthly"
+    groups:
+      all:
+        patterns:
+          - "*"
+
   # Maintain image versions for docker
   - package-ecosystem: "docker"
-    directory: "/"
+    directory: "/docker"
     schedule:
       interval: "weekly"
