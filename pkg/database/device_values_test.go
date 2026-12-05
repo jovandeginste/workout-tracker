@@ -1,12 +1,17 @@
 package database
 
 import (
+	"bytes"
 	"encoding/xml"
 	"os"
 	"testing"
 	"time"
 
 	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
+	"github.com/muktihari/fit/encoder"
+	"github.com/muktihari/fit/profile/filedef"
+	"github.com/muktihari/fit/profile/mesgdef"
+	"github.com/muktihari/fit/profile/typedef"
 	"github.com/spf13/cast"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -235,4 +240,44 @@ func TestGpxAsMapDataUsesDeviceValuesFromFitSample(t *testing.T) {
 	// elapsed time as pause.
 	elapsed := data.TotalDuration - data.PauseDuration
 	assert.InDelta(t, 15771.708, elapsed.Seconds(), 1)
+}
+
+func TestNewWorkoutMultisportFitUsesAllSessions(t *testing.T) {
+	start := time.Date(2026, 6, 7, 8, 0, 0, 0, time.UTC)
+	act := filedef.NewActivity()
+	act.FileId.Manufacturer = typedef.ManufacturerGarmin
+	act.FileId.TimeCreated = start
+
+	// Run 600 s at 3 m/s, then bike 600 s at 8 m/s: one session each.
+	ts, lat, dist := start, 51.0, 0.0
+	for _, leg := range []struct {
+		sport typedef.Sport
+		speed float64
+	}{{typedef.SportRunning, 3}, {typedef.SportCycling, 8}} {
+		legStart, legDist := ts, dist
+		for range 600 {
+			dist += leg.speed
+			lat += leg.speed / 111320
+			act.Records = append(act.Records, mesgdef.NewRecord(nil).SetTimestamp(ts).
+				SetPositionLatDegrees(lat).SetPositionLongDegrees(4).
+				SetDistanceScaled(dist).SetEnhancedSpeedScaled(leg.speed))
+			ts = ts.Add(time.Second)
+		}
+		act.Sessions = append(act.Sessions, mesgdef.NewSession(nil).SetTimestamp(ts).SetStartTime(legStart).
+			SetSport(leg.sport).SetTotalElapsedTimeScaled(600).SetTotalTimerTimeScaled(600).
+			SetTotalDistanceScaled(dist-legDist))
+	}
+
+	act.Activity = mesgdef.NewActivity(nil).SetTimestamp(ts).SetNumSessions(2)
+
+	f := act.ToFIT(nil)
+	var buf bytes.Buffer
+	require.NoError(t, encoder.New(&buf).Encode(&f))
+
+	ws, err := NewWorkout(defaultUser(), WorkoutTypeAutoDetect, "", "multisport.fit", buf.Bytes())
+	require.NoError(t, err)
+	require.Len(t, ws, 1)
+
+	assert.InDelta(t, 6600, ws[0].Data.TotalDistance, 20)
+	assert.Less(t, ws[0].Data.PauseDuration, time.Minute)
 }

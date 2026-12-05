@@ -55,7 +55,11 @@ func ParseFit(content []byte) (*gpx.GPX, error) {
 		AddGPXExtension(gpxFile, "total-calories", float64(act.Sessions[0].TotalCalories))
 	}
 
-	addSessionExtensions(gpxFile, act.Sessions[0])
+	// A multisport file has one session per leg; the first one's totals would
+	// stand for the whole workout, so let the track decide instead.
+	if len(act.Sessions) == 1 {
+		addSessionExtensions(gpxFile, act.Sessions[0])
+	}
 
 	gpxFile.AppendTrack(&gpx.GPXTrack{
 		Name: act.Sessions[0].SportProfileName,
