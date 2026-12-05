@@ -10,6 +10,7 @@ import (
 	"github.com/gomarkdown/markdown"
 	"github.com/gomarkdown/markdown/html"
 	"github.com/gomarkdown/markdown/parser"
+	"github.com/invopop/ctxi18n/i18n"
 	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
 	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
 	"github.com/jovandeginste/workout-tracker/v2/pkg/templatehelpers"
@@ -35,13 +36,24 @@ func WorkoutTypes() []database.WorkoutType {
 	return database.WorkoutTypes()
 }
 
+// WorkoutTypeName returns the localized name of a workout type. Custom types
+// are shown as they were entered by the user.
+func WorkoutTypeName(ctx context.Context, wt database.WorkoutType) string {
+	if wt.IsCustom() {
+		return wt.String()
+	}
+
+	return i18n.T(ctx, wt.StringT())
+}
+
 // WorkoutTypesByCount returns the workout types the user actually has
-// workouts for, ordered by count and then by name.
+// workouts for, ordered by count and then by name. This includes user-defined
+// types.
 func WorkoutTypesByCount(counts map[database.WorkoutType]int) []database.WorkoutType {
 	types := make([]database.WorkoutType, 0, len(counts))
 
-	for _, wt := range database.WorkoutTypes() {
-		if counts[wt] > 0 {
+	for wt, count := range counts {
+		if count > 0 && wt != "" && wt != database.WorkoutTypeAutoDetect && wt != database.WorkoutTypeUnknown {
 			types = append(types, wt)
 		}
 	}

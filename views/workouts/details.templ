@@ -61,12 +61,8 @@ templ Details(w *database.Workout) {
 				</td>
 				<td>
 					<span>
-						@helpers.IconFor(w.Type.String())
-						if w.HasCustomType() {
-							<i>{ w.CustomType }</i>
-						} else {
-							{ i18n.T(ctx, w.Type.StringT()) }
-						}
+						@helpers.IconFor(w.DisplayType().String())
+						{ helpers.WorkoutTypeName(ctx, w.DisplayType()) }
 					</span>
 				</td>
 			</tr>
@@ -214,12 +210,8 @@ templ generalWorkoutDetails(w *database.Workout) {
 			</tr>
 			@partials.DetailRow("workout", "common.type", "") {
 				<span>
-					@helpers.IconFor(w.Type.String())
-					if w.HasCustomType() {
-						<i>{ w.CustomType }</i>
-					} else {
-						{ i18n.T(ctx, w.Type.StringT()) }
-					}
+					@helpers.IconFor(w.DisplayType().String())
+					{ helpers.WorkoutTypeName(ctx, w.DisplayType()) }
 				</span>
 			}
 			if w.Type.IsRepetition() {

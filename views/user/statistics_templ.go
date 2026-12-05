@@ -318,7 +318,7 @@ func personalTrendCard(routeSegments []*database.RouteSegment, users []*database
 						continue
 					}
 
-					if len(workoutTypes) > 0 && !slices.Contains(workoutTypes, m.Workout.Type) {
+					if len(workoutTypes) > 0 && !slices.Contains(workoutTypes, m.Workout.DisplayType()) {
 						continue
 					}
 
@@ -329,13 +329,13 @@ func personalTrendCard(routeSegments []*database.RouteSegment, users []*database
 					points = append(points, helpers.TrendDataPoint{
 						Date:        m.Workout.Date.Format(time.RFC3339),
 						Speed:       helpers.HumanSpeed(ctx, m.AverageSpeed()),
-						Type:        m.Workout.Type.String(),
+						Type:        m.Workout.DisplayType().String(),
 						SegmentID:   s.ID,
 						SegmentName: s.Name,
 					})
 
-					if _, ok := routeSegmentTrendTranslations[m.Workout.Type.String()]; !ok {
-						routeSegmentTrendTranslations[m.Workout.Type.String()] = i18n.T(ctx, m.Workout.Type.StringT())
+					if _, ok := routeSegmentTrendTranslations[m.Workout.DisplayType().String()]; !ok {
+						routeSegmentTrendTranslations[m.Workout.DisplayType().String()] = helpers.WorkoutTypeName(ctx, m.Workout.DisplayType())
 					}
 				}
 			}

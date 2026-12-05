@@ -45,6 +45,27 @@ func TestWorkoutType_IsNautical(t *testing.T) {
 	assert.False(t, WorkoutTypeCycling.IsNautical())
 }
 
+func TestWorkoutType_Custom(t *testing.T) {
+	custom := AsWorkoutType("alpine climbing")
+
+	assert.True(t, custom.IsCustom())
+	assert.False(t, custom.IsBuiltIn())
+	assert.True(t, custom.IsDistance())
+	assert.True(t, custom.IsDuration())
+	assert.True(t, custom.IsLocation())
+	assert.True(t, custom.IsRepetition())
+	assert.True(t, custom.IsWeight())
+	assert.True(t, custom.AreClimbsRelevant())
+	assert.True(t, custom.AreDescentsRelevant())
+	assert.False(t, custom.IsNautical())
+	assert.Equal(t, DefaultMaxDeltaMeter, custom.MaxDeltaMeter())
+
+	assert.False(t, WorkoutTypeRunning.IsCustom())
+	assert.True(t, WorkoutTypeRunning.IsBuiltIn())
+	assert.False(t, WorkoutTypeAutoDetect.IsCustom())
+	assert.False(t, WorkoutTypeAutoDetect.IsDuration())
+}
+
 func TestWorkoutTypeList_Sanitize(t *testing.T) {
 	types := WorkoutTypeList{WorkoutTypeRunning, WorkoutTypeCycling, WorkoutTypeRunning, "invalid", WorkoutTypeAutoDetect, WorkoutTypeAutoDetect}
 

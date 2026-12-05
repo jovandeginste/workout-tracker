@@ -190,7 +190,7 @@ func (a *App) apiCenters(c *echo.Context) error {
 	equipment := equipmentIDsFromQuery(c)
 
 	for _, w := range wos {
-		if len(types) > 0 && !slices.Contains(types, w.Type) {
+		if len(types) > 0 && !slices.Contains(types, w.DisplayType()) {
 			continue
 		}
 

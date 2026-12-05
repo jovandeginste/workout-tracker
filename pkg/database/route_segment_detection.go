@@ -675,7 +675,7 @@ func newDetectionCandidate(track *detectionTrack, start, end int, grid, supportG
 		RouteSegmentSuggestion: RouteSegmentSuggestion{
 			WorkoutID:   track.workout.ID,
 			WorkoutName: track.workout.Name,
-			WorkoutType: track.workout.Type,
+			WorkoutType: track.workout.DisplayType(),
 			Date:        track.workout.Date,
 			Start:       first + 1,
 			End:         lastIndex,

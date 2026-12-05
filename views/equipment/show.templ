@@ -110,8 +110,8 @@ templ Show(e *database.Equipment) {
 							for _, w := range e.Workouts {
 								<tr>
 									<td class="text-center">
-										<div title={ i18n.T(ctx, w.Type.StringT()) }>
-											@helpers.IconFor(w.Type.String())
+										<div title={ helpers.WorkoutTypeName(ctx, w.DisplayType()) }>
+											@helpers.IconFor(w.DisplayType().String())
 										</div>
 									</td>
 									<td>

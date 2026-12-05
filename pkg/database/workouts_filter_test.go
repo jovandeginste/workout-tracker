@@ -24,6 +24,23 @@ func TestWorkoutFilters_SetDefaultsUsernames(t *testing.T) {
 	assert.Equal(t, []string{"jo", "other"}, filters.Usernames)
 }
 
+func TestWorkoutFilters_TypeSplitsCustomSubtype(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	custom := AsWorkoutType("alpine climbing")
+	customWorkout := createStatsWorkout(t, db, u, WorkoutTypeOther, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	require.NoError(t, db.Model(customWorkout).Update("custom_type", custom.String()).Error)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 1, 2, 10, 0, 0, 0, time.UTC), 2000, 200)
+
+	filters := WorkoutFilters{Types: []WorkoutType{custom}}
+
+	workouts, err := GetWorkouts(filters.ToQuery(db))
+	require.NoError(t, err)
+	require.Len(t, workouts, 1)
+	assert.Equal(t, customWorkout.ID, workouts[0].ID)
+}
+
 func TestWorkoutFilters_Equipment(t *testing.T) {
 	db := createMemoryDB(t)
 	u := createStatsUser(t, db)

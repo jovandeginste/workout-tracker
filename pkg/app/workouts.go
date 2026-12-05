@@ -151,7 +151,13 @@ func (m *ManualWorkout) Update(w *database.Workout) {
 	setIfNotNil(&w.Notes, m.Notes)
 	setIfNotNil(&w.Date, dDate)
 	setIfNotNil(&w.Type, m.Type)
-	setIfNotNil(&w.CustomType, m.CustomType)
+
+	if w.Type == database.WorkoutTypeOther {
+		setIfNotNil(&w.CustomType, m.CustomType)
+	} else {
+		w.CustomType = ""
+	}
+
 	setIfNotNil(&w.Private, m.Private)
 
 	if m.IgnoreElevation != nil {

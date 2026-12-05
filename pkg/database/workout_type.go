@@ -12,6 +12,10 @@ type (
 	WorkoutTypeList []WorkoutType
 )
 
+// workoutTypeExpression resolves the type used for display and grouping: the
+// custom subtype when set, otherwise the workout's actual type.
+const workoutTypeExpression = "CASE WHEN workouts.type = 'other' AND custom_type IS NOT NULL AND custom_type <> '' THEN custom_type ELSE workouts.type END"
+
 const (
 	WorkoutTypeUnknown        WorkoutType = "unknown"
 	WorkoutTypeAutoDetect     WorkoutType = "auto"
@@ -210,25 +214,54 @@ func (wt WorkoutType) String() string {
 	return string(wt)
 }
 
-func (wt WorkoutType) IsDistance() bool {
-	return workoutTypeConfigs[wt].Distance
-}
-
-func (wt WorkoutType) IsRepetition() bool {
-	return workoutTypeConfigs[wt].Repetition
-}
-
-func (wt WorkoutType) IsDuration() bool {
+// IsBuiltIn reports whether the type is one of the predefined workout types.
+func (wt WorkoutType) IsBuiltIn() bool {
 	_, ok := workoutTypeConfigs[wt]
+
 	return ok
 }
 
+// IsCustom reports whether the type is a user-defined workout type. Custom
+// types use the configuration of the "other" workout type.
+func (wt WorkoutType) IsCustom() bool {
+	return wt != "" &&
+		wt != WorkoutTypeAutoDetect &&
+		wt != WorkoutTypeUnknown &&
+		!wt.IsBuiltIn()
+}
+
+// config returns the configuration for the workout type. Custom types fall
+// back to the configuration of the "other" workout type.
+func (wt WorkoutType) config() WorkoutTypeConfiguration {
+	if c, ok := workoutTypeConfigs[wt]; ok {
+		return c
+	}
+
+	if wt.IsCustom() {
+		return workoutTypeConfigs[WorkoutTypeOther]
+	}
+
+	return WorkoutTypeConfiguration{}
+}
+
+func (wt WorkoutType) IsDistance() bool {
+	return wt.config().Distance
+}
+
+func (wt WorkoutType) IsRepetition() bool {
+	return wt.config().Repetition
+}
+
+func (wt WorkoutType) IsDuration() bool {
+	return wt.IsBuiltIn() || wt.IsCustom()
+}
+
 func (wt WorkoutType) IsWeight() bool {
-	return workoutTypeConfigs[wt].Weight
+	return wt.config().Weight
 }
 
 func (wt WorkoutType) IsLocation() bool {
-	return workoutTypeConfigs[wt].Location
+	return wt.config().Location
 }
 
 func AsWorkoutType(s string) WorkoutType {
@@ -250,7 +283,7 @@ func (l *WorkoutTypeList) Sanitize() {
 	result := make(WorkoutTypeList, 0, len(*l))
 
 	for _, t := range *l {
-		if t != WorkoutTypeAutoDetect && !t.IsDuration() {
+		if t != WorkoutTypeAutoDetect && !t.IsBuiltIn() {
 			continue
 		}
 
@@ -268,21 +301,21 @@ func (l *WorkoutTypeList) Sanitize() {
 // MaxDeltaMeter is the maximum distance in meters that a point can be away from
 // the route segment for route segment matching
 func (wt WorkoutType) MaxDeltaMeter() float64 {
-	return workoutTypeConfigs[wt].MaxDeltaMeter
+	return wt.config().MaxDeltaMeter
 }
 
 func (wt WorkoutType) AreClimbsRelevant() bool {
-	return workoutTypeConfigs[wt].AreClimbsRelevant
+	return wt.config().AreClimbsRelevant
 }
 
 func (wt WorkoutType) AreDescentsRelevant() bool {
-	return workoutTypeConfigs[wt].AreDescentsRelevant
+	return wt.config().AreDescentsRelevant
 }
 
 func (wt WorkoutType) IsNautical() bool {
-	return workoutTypeConfigs[wt].Nautical
+	return wt.config().Nautical
 }
 
 func (wt WorkoutType) AutoDetectLifts() bool {
-	return workoutTypeConfigs[wt].AutoDetectLifts
+	return wt.config().AutoDetectLifts
 }

@@ -59,7 +59,7 @@ templ profileTotalsShow(types database.WorkoutTypeList) {
 			</label>
 			for _, wt := range helpers.WorkoutTypes() {
 				if wt.IsDistance() {
-					@partials.SelectablePill("totals_show_"+wt.String(), "totals_show", wt.String(), i18n.T(ctx, wt.StringT()), "", "", types.Has(wt))
+					@partials.SelectablePill("totals_show_"+wt.String(), "totals_show", wt.String(), helpers.WorkoutTypeName(ctx, wt), "", "", types.Has(wt))
 				}
 			}
 		</div>
@@ -73,7 +73,7 @@ func totalsShowSummary(ctx context.Context, types database.WorkoutTypeList) stri
 
 	names := make([]string, 0, len(types))
 	for _, wt := range types {
-		names = append(names, i18n.T(ctx, wt.StringT()))
+		names = append(names, helpers.WorkoutTypeName(ctx, wt))
 	}
 
 	return strings.Join(names, ", ")

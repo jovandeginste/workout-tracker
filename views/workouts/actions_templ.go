@@ -324,8 +324,8 @@ func DeleteModal(w *database.Workout) templ.Component {
 			helpers.RouteFor(ctx, "workout-delete", w.ID),
 			"misc.workout",
 			w.Name,
-			w.Type.String(),
-			i18n.T(ctx, w.Type.StringT()),
+			w.DisplayType().String(),
+			helpers.WorkoutTypeName(ctx, w.DisplayType()),
 		).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
