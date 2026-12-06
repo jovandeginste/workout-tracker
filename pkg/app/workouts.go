@@ -154,7 +154,7 @@ func (m *ManualWorkout) Update(w *database.Workout) {
 
 	if w.Type == database.WorkoutTypeOther {
 		setIfNotNil(&w.CustomType, m.CustomType)
-	} else {
+	} else if m.Type != nil {
 		w.CustomType = ""
 	}
 
