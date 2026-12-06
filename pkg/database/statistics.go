@@ -90,6 +90,17 @@ func (sc *StatConfig) GetDayBucketFormatExpression(sqlDialect string) string {
 }
 
 func (sc *StatConfig) GetBucketFormatExpression(sqlDialect string) string {
+	// Group a week by its Monday, the same day the bucket is labelled with.
+	// Week-of-year numbers split a week at New Year (SQLite %W) or don't start
+	// on Monday at all (PostgreSQL WW), which puts two groups under one label.
+	if sc.Per == "week" {
+		if sqlDialect == postgresDialect {
+			return "to_char(date_trunc('week', workouts.date), 'YYYY-MM-DD') as raw_bucket"
+		}
+
+		return "date(workouts.date, '-6 days', 'weekday 1') as raw_bucket"
+	}
+
 	switch sqlDialect {
 	case postgresDialect:
 		return fmt.Sprintf("to_char(workouts.date, '%s') as raw_bucket", sc.GetBucketString(sqlDialect))

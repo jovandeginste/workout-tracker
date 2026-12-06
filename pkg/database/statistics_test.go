@@ -108,6 +108,35 @@ func TestUser_GetStatisticsForUsers(t *testing.T) {
 	})
 }
 
+func TestUser_GetStatisticsPerWeek(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	require.NoError(t, ctxi18n.LoadWithDefault(apptranslations.FS(), "en"))
+	ctx, err := ctxi18n.WithLocale(context.Background(), "en")
+	require.NoError(t, err)
+	u.SetContext(ctx)
+
+	// Monday 2025-12-29 to Sunday 2026-01-04 is one week across New Year
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 12, 29, 10, 0, 0, 0, time.UTC), 5000, 0)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 12, 31, 10, 0, 0, 0, time.UTC), 5000, 0)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2026, 1, 2, 10, 0, 0, 0, time.UTC), 10000, 0)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2026, 1, 3, 10, 0, 0, 0, time.UTC), 10000, 0)
+
+	stats, err := u.GetStatistics(StatConfig{Since: "forever", Per: "week"}, u)
+	require.NoError(t, err)
+	require.Contains(t, stats.Buckets, WorkoutTypeRunning)
+
+	buckets := stats.Buckets[WorkoutTypeRunning].Buckets
+	require.Len(t, buckets, 1)
+
+	for _, bucket := range buckets {
+		assert.Equal(t, "2025-12-29", bucket.Bucket)
+		assert.Equal(t, 4, bucket.Workouts)
+		assert.Equal(t, 30000.0, bucket.Distance)
+	}
+}
+
 func TestUser_GetDefaultTotals_MultipleTypes(t *testing.T) {
 	db := createMemoryDB(t)
 	u := createStatsUser(t, db)
