@@ -379,6 +379,10 @@ func (a *App) apiWorkoutAddHandler(c *echo.Context) error {
 		return a.renderAPIError(c, resp, err)
 	}
 
+	if err := d.Validate(); err != nil {
+		return a.renderAPIError(c, resp, err)
+	}
+
 	workout := &database.Workout{}
 
 	d.Update(workout)
@@ -447,6 +451,10 @@ func (a *App) apiWorkoutUpdateHandler(c *echo.Context) error {
 
 	d := &ManualWorkout{units: a.getCurrentUser(c).PreferredUnits()}
 	if err := json.NewDecoder(c.Request().Body).Decode(d); err != nil {
+		return a.renderAPIError(c, resp, err)
+	}
+
+	if err := d.Validate(); err != nil {
 		return a.renderAPIError(c, resp, err)
 	}
 

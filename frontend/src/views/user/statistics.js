@@ -8,6 +8,20 @@ import {
   trendSegments,
 } from "../../trend";
 
+function escapeHtml(value) {
+  return String(value).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char],
+  );
+}
+
 class WtStatistic extends HTMLElement {
   constructor() {
     super();
@@ -63,11 +77,13 @@ class WtStatistic extends HTMLElement {
         clusterGroupedSeries: false,
         onItemClick: { toggleDataSeries: false },
         onItemHover: { highlightDataSeries: false },
+        formatter: (name) => escapeHtml(this.seriesLabel(name)),
       },
       stroke: isBar ? { width: 0 } : { curve: "straight", width: 2 },
       markers: { size: 0 },
       tooltip: {
         x: { format: this.per === "year" ? "yyyy" : "MMM 'yy" },
+        y: { title: { formatter: (name) => this.tooltipTitle(name) } },
       },
       xaxis: { type: "datetime" },
     };
@@ -82,11 +98,10 @@ class WtStatistic extends HTMLElement {
   }
 
   setupDurationOptions(options) {
-    options.tooltip.y = [
-      {
-        formatter: (val) => formatDuration(val),
-      },
-    ];
+    options.tooltip.y = {
+      formatter: (val) => formatDuration(val),
+      title: { formatter: (name) => this.tooltipTitle(name) },
+    };
     options.yaxis = [
       {
         labels: {
@@ -152,12 +167,21 @@ class WtStatistic extends HTMLElement {
 
     options.yaxis = yaxis;
 
-    options.tooltip.y = series.map((s) => ({
+    options.tooltip.y = series.map(() => ({
       formatter: (val, { dataPointIndex, w, seriesIndex }) => {
         const unit = w.config.series[seriesIndex].data[dataPointIndex].unit;
         return val + (unit ? " " + unit : "");
       },
+      title: { formatter: (name) => this.tooltipTitle(name) },
     }));
+  }
+
+  seriesLabel(name) {
+    return this.stats?.buckets?.[name]?.localWorkoutType || name;
+  }
+
+  tooltipTitle(name) {
+    return escapeHtml(this.seriesLabel(name)) + ": ";
   }
 
   getSeriesData() {
@@ -166,7 +190,7 @@ class WtStatistic extends HTMLElement {
     );
 
     return entries
-      .map(([_, value]) => {
+      .map(([type, value]) => {
         const buckets = Object.values(value.buckets).filter(
           (e) => !this.filterNoDuration || e.duration > 0,
         );
@@ -177,7 +201,7 @@ class WtStatistic extends HTMLElement {
           : buckets[0].isNautical;
 
         return {
-          name: value.localWorkoutType,
+          name: type,
           isNautical: isNautical,
           data: buckets
             .map((e) => {
@@ -343,11 +367,11 @@ class RouteSegmentTrendStatistic extends HTMLElement {
           }
 
           const segment = point.segmentName
-            ? `<div>${this.translations.segment || "Segment"}: ${this.escapeHtml(point.segmentName)}</div>`
+            ? `<div>${this.translations.segment || "Segment"}: ${escapeHtml(point.segmentName)}</div>`
             : "";
 
           return `<div style="padding:8px;font-size:12px;line-height:1.5">
-            <div style="font-weight:600">${this.escapeHtml(series.name)}</div>
+            <div style="font-weight:600">${escapeHtml(series.name)}</div>
             ${segment}
             <div>${this.translations.date || "Date"}: ${new Date(point.x).toLocaleDateString()}</div>
             <div>${Number(point.y).toFixed(1)} ${this.speedUnit}</div>
@@ -365,20 +389,6 @@ class RouteSegmentTrendStatistic extends HTMLElement {
 
   seriesColors(series) {
     return series.map((serie) => serie.color);
-  }
-
-  escapeHtml(value) {
-    return String(value).replace(
-      /[&<>"']/g,
-      (char) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[char],
-    );
   }
 
   getXAxisOptions() {
@@ -591,7 +601,7 @@ class WtDistancePaceStat extends HTMLElement {
           const date = new Date(point.date).toLocaleDateString();
 
           return `<div style="padding:8px;font-size:12px;line-height:1.5">
-            <div style="font-weight:600">${this.escapeHtml(name)}</div>
+            <div style="font-weight:600">${escapeHtml(name)}</div>
             <div>${this.translations.date || "Date"}: ${date}</div>
             <div>${this.translations.distance || "Distance"}: ${point.distance.toFixed(1)} ${this.distanceUnit()}</div>
             <div>${this.translations.pace || "Pace"}: ${this.formatPace(point.y)} ${this.tempoUnit()}</div>
