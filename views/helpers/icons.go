@@ -82,7 +82,7 @@ var iconMap = map[string]string{
 	"football":        "icon-[fa6-regular--futbol]",
 	"core":            "icon-[mdi--human-handsup]",
 	"dancing":         "icon-[mdi--dance-ballroom]",
-	"other":           "icon-[fa6-solid--question]",
+	"other":           "icon-[mdi--dots-horizontal-circle]",
 
 	// Page Icons
 	"dashboard":         "icon-[fa6-solid--chart-line]",

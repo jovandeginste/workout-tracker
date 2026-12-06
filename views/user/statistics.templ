@@ -1,7 +1,6 @@
 package user
 
 import (
-	"slices"
 	"time"
 
 	"github.com/invopop/ctxi18n/i18n"
@@ -152,7 +151,7 @@ templ personalTrendCard(routeSegments []*database.RouteSegment, users []*databas
 						continue
 					}
 
-					if len(workoutTypes) > 0 && !slices.Contains(workoutTypes, m.Workout.Type) {
+					if !m.Workout.MatchesWorkoutTypes(workoutTypes) {
 						continue
 					}
 
@@ -163,13 +162,13 @@ templ personalTrendCard(routeSegments []*database.RouteSegment, users []*databas
 					points = append(points, helpers.TrendDataPoint{
 						Date:        m.Workout.Date.Format(time.RFC3339),
 						Speed:       helpers.HumanSpeed(ctx, m.AverageSpeed()),
-						Type:        m.Workout.Type.String(),
+						Type:        m.Workout.DisplayType().String(),
 						SegmentID:   s.ID,
 						SegmentName: s.Name,
 					})
 
-					if _, ok := routeSegmentTrendTranslations[m.Workout.Type.String()]; !ok {
-						routeSegmentTrendTranslations[m.Workout.Type.String()] = i18n.T(ctx, m.Workout.Type.StringT())
+					if _, ok := routeSegmentTrendTranslations[m.Workout.DisplayType().String()]; !ok {
+						routeSegmentTrendTranslations[m.Workout.DisplayType().String()] = helpers.WorkoutTypeName(ctx, m.Workout.DisplayType())
 					}
 				}
 			}

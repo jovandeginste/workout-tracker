@@ -140,6 +140,16 @@ func setIfNotNil[T any](dst *T, src *T) {
 	*dst = *src
 }
 
+// Validate rejects values that are display keys rather than stored workout
+// types, such as `other:climbing`.
+func (m *ManualWorkout) Validate() error {
+	if m.Type != nil && m.Type.IsCustom() {
+		return errors.New("custom subtypes are not workout types; use type \"other\" with custom_type")
+	}
+
+	return nil
+}
+
 func (m *ManualWorkout) Update(w *database.Workout) {
 	if w.Data == nil {
 		w.Data = &database.MapData{}
@@ -151,7 +161,13 @@ func (m *ManualWorkout) Update(w *database.Workout) {
 	setIfNotNil(&w.Notes, m.Notes)
 	setIfNotNil(&w.Date, dDate)
 	setIfNotNil(&w.Type, m.Type)
-	setIfNotNil(&w.CustomType, m.CustomType)
+
+	if w.Type == database.WorkoutTypeOther {
+		setIfNotNil(&w.CustomType, m.CustomType)
+	} else if m.Type != nil {
+		w.CustomType = ""
+	}
+
 	setIfNotNil(&w.Private, m.Private)
 
 	if m.IgnoreElevation != nil {
@@ -190,6 +206,10 @@ func (a *App) addWorkout(c *echo.Context) error {
 	d := &ManualWorkout{units: a.getCurrentUser(c).PreferredUnits()}
 	if err := c.Bind(d); err != nil {
 		return a.redirectWithError(c, a.Reverse("workouts"), err)
+	}
+
+	if err := d.Validate(); err != nil {
+		return a.redirectWithError(c, a.Reverse("workout-add"), err)
 	}
 
 	workout := &database.Workout{}
@@ -235,6 +255,10 @@ func (a *App) workoutsUpdateHandler(c *echo.Context) error {
 	d := &ManualWorkout{units: a.getCurrentUser(c).PreferredUnits()}
 	if err := c.Bind(d); err != nil {
 		return a.redirectWithError(c, a.Reverse("workouts"), err)
+	}
+
+	if err := d.Validate(); err != nil {
+		return a.redirectWithError(c, a.Reverse("workout-edit", c.Param("id")), err)
 	}
 
 	ignoreElevation := c.FormValue("ignore_elevation") == "true"

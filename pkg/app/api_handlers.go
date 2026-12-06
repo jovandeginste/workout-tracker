@@ -5,7 +5,6 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
-	"slices"
 
 	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
 	"github.com/jovandeginste/workout-tracker/v2/pkg/importers"
@@ -181,19 +180,14 @@ func (a *App) apiCenters(c *echo.Context) error {
 		db = db.Where(database.GetDateLimitExpression(a.db.Dialector.Name()), "-"+since)
 	}
 
-	wos, err := database.GetWorkouts(database.VisibleWorkouts(db, u))
+	wos, err := database.GetWorkouts(database.FilterWorkoutTypes(database.VisibleWorkouts(db, u), workoutTypesFromQuery(c)))
 	if err != nil {
 		return a.renderAPIError(c, resp, err)
 	}
 
-	types := workoutTypesFromQuery(c)
 	equipment := equipmentIDsFromQuery(c)
 
 	for _, w := range wos {
-		if len(types) > 0 && !slices.Contains(types, w.Type) {
-			continue
-		}
-
 		if !w.HasAnyEquipment(equipment) {
 			continue
 		}
@@ -385,6 +379,10 @@ func (a *App) apiWorkoutAddHandler(c *echo.Context) error {
 		return a.renderAPIError(c, resp, err)
 	}
 
+	if err := d.Validate(); err != nil {
+		return a.renderAPIError(c, resp, err)
+	}
+
 	workout := &database.Workout{}
 
 	d.Update(workout)
@@ -453,6 +451,10 @@ func (a *App) apiWorkoutUpdateHandler(c *echo.Context) error {
 
 	d := &ManualWorkout{units: a.getCurrentUser(c).PreferredUnits()}
 	if err := json.NewDecoder(c.Request().Body).Decode(d); err != nil {
+		return a.renderAPIError(c, resp, err)
+	}
+
+	if err := d.Validate(); err != nil {
 		return a.renderAPIError(c, resp, err)
 	}
 

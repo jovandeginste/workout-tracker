@@ -235,6 +235,7 @@ type cachedDetectionRow struct {
 	WorkoutID       uint64
 	Name            string
 	WorkoutType     WorkoutType
+	CustomType      string
 	Date            time.Time
 	UserID          uint64
 	DetailsID       uint64
@@ -256,7 +257,7 @@ func (u *User) DetectRouteSegments(db *gorm.DB) ([]*RouteSegmentSuggestion, erro
 		var batch []cachedDetectionRow
 
 		err := db.Table("workouts AS w").
-			Select("w.id AS workout_id, w.name, w.type AS workout_type, w.date, w.user_id, "+
+			Select("w.id AS workout_id, w.name, w.type AS workout_type, w.custom_type, w.date, w.user_id, "+
 				"d.id AS details_id, d.detection_points").
 			Joins("JOIN map_data AS m ON m.workout_id = w.id").
 			Joins("JOIN map_data_details AS d ON d.map_data_id = m.id").
@@ -284,7 +285,7 @@ func (u *User) DetectRouteSegments(db *gorm.DB) ([]*RouteSegmentSuggestion, erro
 	var pendingIDs []uint64
 
 	for _, row := range rows {
-		workout := detectionWorkout(row.WorkoutID, row.Name, row.WorkoutType, row.Date, row.UserID)
+		workout := detectionWorkout(row.WorkoutID, row.Name, row.WorkoutType, row.CustomType, row.Date, row.UserID)
 
 		if len(row.DetectionPoints) == 0 {
 			pending[row.DetailsID] = workout
@@ -337,13 +338,14 @@ func routeSegmentsForDetection(db *gorm.DB) ([]*RouteSegment, error) {
 	return segments, nil
 }
 
-func detectionWorkout(id uint64, name string, workoutType WorkoutType, date time.Time, userID uint64) *Workout {
+func detectionWorkout(id uint64, name string, workoutType WorkoutType, customType string, date time.Time, userID uint64) *Workout {
 	return &Workout{
-		Model:  Model{ID: id},
-		Name:   name,
-		Type:   workoutType,
-		Date:   date,
-		UserID: userID,
+		Model:      Model{ID: id},
+		Name:       name,
+		Type:       workoutType,
+		CustomType: customType,
+		Date:       date,
+		UserID:     userID,
 	}
 }
 
@@ -442,7 +444,7 @@ func prepareDetectionTracks(workouts []*Workout) []*detectionTrack {
 		// Keep only the metadata: the full point list can be very large and is
 		// no longer needed once the track is sampled.
 		tracks = append(tracks, &detectionTrack{
-			workout: detectionWorkout(workout.ID, workout.Name, workout.Type, workout.Date, workout.UserID),
+			workout: detectionWorkout(workout.ID, workout.Name, workout.Type, workout.CustomType, workout.Date, workout.UserID),
 			samples: samples,
 		})
 	}
@@ -675,7 +677,7 @@ func newDetectionCandidate(track *detectionTrack, start, end int, grid, supportG
 		RouteSegmentSuggestion: RouteSegmentSuggestion{
 			WorkoutID:   track.workout.ID,
 			WorkoutName: track.workout.Name,
-			WorkoutType: track.workout.Type,
+			WorkoutType: track.workout.DisplayType(),
 			Date:        track.workout.Date,
 			Start:       first + 1,
 			End:         lastIndex,
