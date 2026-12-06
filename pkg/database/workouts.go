@@ -314,6 +314,10 @@ func NewWorkout(u *User, workoutType WorkoutType, notes string, filename string,
 		return nil, ErrNoUser
 	}
 
+	if workoutType.IsCustom() {
+		return nil, fmt.Errorf("custom subtypes are not workout types: %q", workoutType)
+	}
+
 	filename = filepath.Base(filename)
 
 	gpxContent, err := converters.ParseCollection(filename, content)

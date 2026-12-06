@@ -20,6 +20,11 @@ func goOffline() {
 	geocoder.ForceOffline()
 }
 
+func TestNewWorkout_RejectsCustomType(t *testing.T) {
+	_, err := NewWorkout(defaultUser(), CustomWorkoutType("climbing"), "", "file.gpx", nil)
+	require.Error(t, err)
+}
+
 func defaultWorkout(t *testing.T) *Workout {
 	t.Helper()
 
