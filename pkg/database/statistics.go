@@ -508,11 +508,17 @@ func (u *User) GetTotals(t WorkoutType, viewer *User) (*Bucket, error) {
 	r := &Bucket{}
 
 	// Aggregate the display type so the query also returns the all-time bucket
-	// when there are no matching workouts.
+	// when there are no matching workouts. The Other umbrella keeps its stored
+	// type, so the aggregate cannot be mistaken for the last subtype.
+	typeProjection := "max(" + workoutTypeExpressionFor(u.db.Dialector.Name()) + ")"
+	if t == WorkoutTypeOther {
+		typeProjection = "max(workouts.type)"
+	}
+
 	err := FilterWorkoutType(u.statsBaseQuery(viewer).
 		Select(
 			"count(*) as workouts",
-			"max("+workoutTypeExpressionFor(u.db.Dialector.Name())+") as workout_type",
+			typeProjection+" as workout_type",
 			"sum(total_duration) as duration",
 			"sum(total_distance) as distance",
 			"sum(total_up) as up",

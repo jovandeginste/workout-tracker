@@ -371,8 +371,16 @@ func TestUser_GetTotals_OtherIncludesCustomTypes(t *testing.T) {
 	total, err := u.GetTotals(WorkoutTypeOther, u)
 	require.NoError(t, err)
 
+	assert.Equal(t, WorkoutTypeOther, total.WorkoutType)
 	assert.Equal(t, 2, total.Workouts)
 	assert.Equal(t, 3000.0, total.Distance)
+
+	total, err = u.GetTotals(custom, u)
+	require.NoError(t, err)
+
+	assert.Equal(t, custom, total.WorkoutType)
+	assert.Equal(t, 1, total.Workouts)
+	assert.Equal(t, 1000.0, total.Distance)
 }
 
 func TestUser_GetTotals_OtherWithoutWorkouts(t *testing.T) {
