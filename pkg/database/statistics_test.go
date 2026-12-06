@@ -275,6 +275,30 @@ func TestUser_GetStatistics_CustomType(t *testing.T) {
 	}
 }
 
+func TestUser_GetStatistics_CustomTypeKeepsStoredLabel(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	require.NoError(t, ctxi18n.LoadWithDefault(apptranslations.FS(), "en"))
+	ctx, err := ctxi18n.WithLocale(context.Background(), "en")
+	require.NoError(t, err)
+	u.SetContext(ctx)
+
+	custom := CustomWorkoutType(" alpine climbing ")
+	w := createDistancePaceWorkout(t, db, u, WorkoutTypeOther, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 3)
+	require.NoError(t, db.Model(w).Update("custom_type", custom.CustomTypeName()).Error)
+
+	stats, err := u.GetStatistics(StatConfig{Since: "forever", Per: "month"}, u)
+	require.NoError(t, err)
+	require.Contains(t, stats.Buckets, custom)
+	assert.Equal(t, " alpine climbing ", stats.Buckets[custom].LocalWorkoutType)
+
+	points, err := u.GetDistancePacePoints(StatConfig{Since: "forever"}, []WorkoutType{custom}, true, u)
+	require.NoError(t, err)
+	require.Len(t, points, 1)
+	assert.Equal(t, custom, points[0].WorkoutType)
+}
+
 func TestUser_GetAllRecords_CustomType(t *testing.T) {
 	db := createMemoryDB(t)
 	u := createStatsUser(t, db)
@@ -349,6 +373,18 @@ func TestUser_GetTotals_OtherIncludesCustomTypes(t *testing.T) {
 
 	assert.Equal(t, 2, total.Workouts)
 	assert.Equal(t, 3000.0, total.Distance)
+}
+
+func TestUser_GetTotals_OtherWithoutWorkouts(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+
+	total, err := u.GetTotals(WorkoutTypeOther, u)
+	require.NoError(t, err)
+
+	assert.Equal(t, 0, total.Workouts)
 }
 
 func TestUser_GetAllRecords_CustomTypeDoesNotCollideWithBuiltIn(t *testing.T) {

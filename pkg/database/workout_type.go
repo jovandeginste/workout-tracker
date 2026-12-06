@@ -18,10 +18,20 @@ type (
 // Custom subtypes are stored as free text in custom_type. Their display type
 // key is namespaced so a subtype called "sailing" cannot collide with the
 // built-in Sailing type. CONCAT works on SQLite, MySQL and PostgreSQL.
-const (
-	customWorkoutTypePrefix = "other:"
-	workoutTypeExpression   = "CASE WHEN workouts.type = 'other' AND custom_type IS NOT NULL AND custom_type <> '' THEN CONCAT('other:', custom_type) ELSE workouts.type END"
-)
+const customWorkoutTypePrefix = "other:"
+
+// workoutTypeExpressionFor resolves the type used for display and grouping: the
+// custom subtype when set, otherwise the workout's actual type. MySQL compares
+// text case-insensitively, so the label is cast to binary there; this keeps
+// grouping and filtering consistent with SQLite, PostgreSQL and Go.
+func workoutTypeExpressionFor(dialect string) string {
+	customType := "custom_type"
+	if dialect == "mysql" {
+		customType = "CAST(custom_type AS BINARY)"
+	}
+
+	return "CASE WHEN workouts.type = 'other' AND custom_type IS NOT NULL AND custom_type <> '' THEN CONCAT('other:', " + customType + ") ELSE workouts.type END"
+}
 
 const (
 	WorkoutTypeUnknown        WorkoutType = "unknown"
@@ -247,7 +257,7 @@ func (wt WorkoutType) CustomTypeName() string {
 
 // CustomWorkoutType creates the namespaced type key for a custom subtype.
 func CustomWorkoutType(name string) WorkoutType {
-	return WorkoutType(customWorkoutTypePrefix + strings.TrimSpace(name))
+	return WorkoutType(customWorkoutTypePrefix + name)
 }
 
 // FilterWorkoutTypes restricts the query to the given display types. The
@@ -258,11 +268,13 @@ func FilterWorkoutTypes(db *gorm.DB, types []WorkoutType) *gorm.DB {
 		return db
 	}
 
+	expression := workoutTypeExpressionFor(db.Dialector.Name())
+
 	if slices.Contains(types, WorkoutTypeOther) {
-		return db.Where("(workouts.type = ? OR "+workoutTypeExpression+" IN ?)", WorkoutTypeOther, types)
+		return db.Where("(workouts.type = ? OR "+expression+" IN ?)", WorkoutTypeOther, types)
 	}
 
-	return db.Where(workoutTypeExpression+" IN ?", types)
+	return db.Where(expression+" IN ?", types)
 }
 
 // FilterWorkoutType restricts the query to a single display type. The "other"
@@ -273,7 +285,7 @@ func FilterWorkoutType(db *gorm.DB, t WorkoutType) *gorm.DB {
 		return db.Where("workouts.type = ?", WorkoutTypeOther)
 	}
 
-	return db.Where(workoutTypeExpression+" = ?", t)
+	return db.Where(workoutTypeExpressionFor(db.Dialector.Name())+" = ?", t)
 }
 
 // config returns the configuration for the workout type. Custom types fall

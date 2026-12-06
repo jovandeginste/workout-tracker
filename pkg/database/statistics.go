@@ -160,7 +160,7 @@ func (u *User) GetStatistics(statConfig StatConfig, viewer *User) (*Statistics, 
 	q := u.statsBaseQueryFor(viewer, statConfig.userIDs, statConfig.allUsers).
 		Select(
 			"count(*) as workouts",
-			workoutTypeExpression+" as workout_type",
+			workoutTypeExpressionFor(u.db.Dialector.Name())+" as workout_type",
 			"sum(total_duration) as duration",
 			"sum(total_distance) as distance",
 			"sum(total_up) as up",
@@ -195,7 +195,7 @@ func (u *User) GetStatistics(statConfig StatConfig, viewer *User) (*Statistics, 
 	// used in the SELECT clause and to avoid potential mismatches caused by
 	// transformations or processing applied to `bucket`.
 	// The `bucket` field is provided for frontend rendering purposes only.
-	rows, err := q.Group("raw_bucket, " + workoutTypeExpression).Rows()
+	rows, err := q.Group("raw_bucket, " + workoutTypeExpressionFor(u.db.Dialector.Name())).Rows()
 	if err != nil {
 		return nil, err
 	}
@@ -242,7 +242,7 @@ func (u *User) GetDistancePacePoints(statConfig StatConfig, types []WorkoutType,
 	q := u.statsBaseQueryFor(viewer, statConfig.userIDs, statConfig.allUsers).
 		Select(
 			"workouts.date as date",
-			workoutTypeExpression+" as workout_type",
+			workoutTypeExpressionFor(u.db.Dialector.Name())+" as workout_type",
 			"map_data.total_distance as distance",
 			speedColumn+" as average_speed",
 		).
@@ -301,8 +301,8 @@ func GetWorkoutTypeCountsForUsers(db *gorm.DB, userIDs []uint64, viewer *User) (
 
 	query := VisibleWorkouts(db, viewer).
 		Table("workouts").
-		Select(workoutTypeExpression+" as workout_type", "count(*) as workout_count").
-		Group(workoutTypeExpression)
+		Select(workoutTypeExpressionFor(db.Dialector.Name())+" as workout_type", "count(*) as workout_count").
+		Group(workoutTypeExpressionFor(db.Dialector.Name()))
 
 	if len(userIDs) > 0 {
 		query = query.Where("workouts.user_id IN ?", userIDs)
@@ -325,12 +325,12 @@ func (u *User) GetHighestWorkoutType(viewer *User) (*WorkoutType, error) {
 
 	err := VisibleWorkouts(u.db, viewer).
 		Table("workouts").
-		Select(workoutTypeExpression).
+		Select(workoutTypeExpressionFor(u.db.Dialector.Name())).
 		Where("user_id = ?", u.ID).
-		Group(workoutTypeExpression).
+		Group(workoutTypeExpressionFor(u.db.Dialector.Name())).
 		Order("count(*) DESC").
 		Limit(1).
-		Pluck(workoutTypeExpression, &r).Error
+		Pluck(workoutTypeExpressionFor(u.db.Dialector.Name()), &r).Error
 	if err != nil {
 		return nil, err
 	}
@@ -450,7 +450,7 @@ func (u *User) GetTotalsFor(types WorkoutTypeList, viewer *User) ([]*Bucket, err
 	q := u.statsBaseQuery(viewer).
 		Select(
 			"count(*) as workouts",
-			workoutTypeExpression+" as workout_type",
+			workoutTypeExpressionFor(u.db.Dialector.Name())+" as workout_type",
 			"sum(total_duration) as duration",
 			"sum(total_distance) as distance",
 			"sum(total_up) as up",
@@ -458,7 +458,7 @@ func (u *User) GetTotalsFor(types WorkoutTypeList, viewer *User) ([]*Bucket, err
 		)
 	q = FilterWorkoutTypes(q, types)
 
-	if err := q.Group(workoutTypeExpression).Scan(&rows).Error; err != nil {
+	if err := q.Group(workoutTypeExpressionFor(u.db.Dialector.Name())).Scan(&rows).Error; err != nil {
 		return nil, err
 	}
 
@@ -488,10 +488,11 @@ func (u *User) GetTotals(t WorkoutType, viewer *User) (*Bucket, error) {
 
 	r := &Bucket{}
 
-	workoutTypeColumn := workoutTypeExpression
+	workoutTypeColumn := workoutTypeExpressionFor(u.db.Dialector.Name())
 	if t == WorkoutTypeOther {
 		// Aggregate all workouts stored as "other", including custom subtypes.
-		workoutTypeColumn = "workouts.type"
+		// PostgreSQL rejects a plain column next to aggregates without GROUP BY.
+		workoutTypeColumn = "max(workouts.type)"
 	}
 
 	q := FilterWorkoutType(u.statsBaseQuery(viewer).
@@ -505,7 +506,7 @@ func (u *User) GetTotals(t WorkoutType, viewer *User) (*Bucket, error) {
 		), t)
 
 	if t != WorkoutTypeOther {
-		q = q.Group(workoutTypeExpression)
+		q = q.Group(workoutTypeExpressionFor(u.db.Dialector.Name()))
 	}
 
 	if err := q.Scan(r).Error; err != nil {
@@ -523,9 +524,9 @@ func (u *User) UsedWorkoutTypes(viewer *User) ([]WorkoutType, error) {
 	err := VisibleWorkouts(u.db, viewer).
 		Table("workouts").
 		Where("workouts.user_id = ?", u.ID).
-		Distinct(workoutTypeExpression).
-		Order(workoutTypeExpression).
-		Pluck(workoutTypeExpression, &types).Error
+		Distinct(workoutTypeExpressionFor(u.db.Dialector.Name())).
+		Order(workoutTypeExpressionFor(u.db.Dialector.Name())).
+		Pluck(workoutTypeExpressionFor(u.db.Dialector.Name()), &types).Error
 	if err != nil {
 		return nil, err
 	}
@@ -545,55 +546,73 @@ type recordRow struct {
 	TotalDuration       time.Duration
 }
 
+func (r *WorkoutRecord) addRow(row recordRow) {
+	r.Workouts++
+	r.Distance.SetIfHigher(row.ID, row.Date, row.Distance)
+	r.MaxSpeed.SetIfHigher(row.ID, row.Date, row.MaxSpeed)
+	r.TotalUp.SetIfHigher(row.ID, row.Date, row.TotalUp)
+	r.AverageSpeed.SetIfHigher(row.ID, row.Date, row.AverageSpeed)
+	r.AverageSpeedNoPause.SetIfHigher(row.ID, row.Date, row.AverageSpeedNoPause)
+	r.Duration.SetIfHigher(row.ID, row.Date, row.TotalDuration)
+}
+
 func (u *User) GetAllRecords(viewer *User) ([]*WorkoutRecord, error) {
 	if u.IsAnonymous() {
 		return nil, ErrAnonymousUser
 	}
 
-	rows := []recordRow{}
+	query := FilterWorkoutTypes(u.statsBaseQuery(viewer).Select(
+		"workouts.id as id",
+		workoutTypeExpressionFor(u.db.Dialector.Name())+" as workout_type",
+		"workouts.date as date",
+		"map_data.total_distance as distance",
+		"map_data.max_speed as max_speed",
+		"map_data.total_up as total_up",
+		"map_data.average_speed as average_speed",
+		"map_data.average_speed_no_pause as average_speed_no_pause",
+		"map_data.total_duration as total_duration",
+	), DistanceWorkoutTypes())
 
-	err := u.statsBaseQuery(viewer).
-		Select(
-			"workouts.id as id",
-			workoutTypeExpression+" as workout_type",
-			"workouts.date as date",
-			"map_data.total_distance as distance",
-			"map_data.max_speed as max_speed",
-			"map_data.total_up as total_up",
-			"map_data.average_speed as average_speed",
-			"map_data.average_speed_no_pause as average_speed_no_pause",
-			"map_data.total_duration as total_duration",
-		).
-		Scan(&rows).Error
+	rows, err := query.Rows()
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 
 	byType := map[WorkoutType]*WorkoutRecord{}
 
-	for _, row := range rows {
+	for rows.Next() {
+		var row recordRow
+		if err := rows.Scan(
+			&row.ID,
+			&row.WorkoutType,
+			&row.Date,
+			&row.Distance,
+			&row.MaxSpeed,
+			&row.TotalUp,
+			&row.AverageSpeed,
+			&row.AverageSpeedNoPause,
+			&row.TotalDuration,
+		); err != nil {
+			return nil, err
+		}
+
 		r, ok := byType[row.WorkoutType]
 		if !ok {
 			r = &WorkoutRecord{WorkoutType: row.WorkoutType}
 			byType[row.WorkoutType] = r
 		}
 
-		r.Workouts++
-		r.Distance.SetIfHigher(row.ID, row.Date, row.Distance)
-		r.MaxSpeed.SetIfHigher(row.ID, row.Date, row.MaxSpeed)
-		r.TotalUp.SetIfHigher(row.ID, row.Date, row.TotalUp)
-		r.AverageSpeed.SetIfHigher(row.ID, row.Date, row.AverageSpeed)
-		r.AverageSpeedNoPause.SetIfHigher(row.ID, row.Date, row.AverageSpeedNoPause)
-		r.Duration.SetIfHigher(row.ID, row.Date, row.TotalDuration)
+		r.addRow(row)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 
 	rs := make([]*WorkoutRecord, 0, len(byType))
 
 	for _, r := range byType {
-		if !r.WorkoutType.IsDistance() {
-			continue
-		}
-
 		r.Active = r.Distance.Value > 0
 		rs = append(rs, r)
 	}
