@@ -79,7 +79,7 @@ func (u *User) I18n(message string, vars ...any) string {
 // are shown as they were entered by the user.
 func (u *User) WorkoutTypeName(wt WorkoutType) string {
 	if wt.IsCustom() {
-		return wt.String()
+		return wt.CustomTypeName()
 	}
 
 	return u.I18n(wt.StringT())

@@ -98,7 +98,7 @@ func (wf *WorkoutFilters) setTypeFilter() {
 		return
 	}
 
-	wf.db = wf.db.Where(workoutTypeExpression+" IN ?", wf.Types)
+	wf.db = FilterWorkoutTypes(wf.db, wf.Types)
 }
 
 func (wf *WorkoutFilters) setEquipmentFilter() {

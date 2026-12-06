@@ -61,7 +61,7 @@ templ Details(w *database.Workout) {
 				</td>
 				<td>
 					<span>
-						@helpers.IconFor(w.DisplayType().String())
+						@helpers.IconFor(helpers.WorkoutTypeIcon(w.DisplayType()))
 						{ helpers.WorkoutTypeName(ctx, w.DisplayType()) }
 					</span>
 				</td>
@@ -210,7 +210,7 @@ templ generalWorkoutDetails(w *database.Workout) {
 			</tr>
 			@partials.DetailRow("workout", "common.type", "") {
 				<span>
-					@helpers.IconFor(w.DisplayType().String())
+					@helpers.IconFor(helpers.WorkoutTypeIcon(w.DisplayType()))
 					{ helpers.WorkoutTypeName(ctx, w.DisplayType()) }
 				</span>
 			}

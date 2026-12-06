@@ -50,7 +50,7 @@ templ List(workouts []*database.Workout, filters *database.WorkoutFilters, worko
 							<tr>
 								<td class="text-center">
 									<div title={ helpers.WorkoutTypeName(ctx, w.DisplayType()) }>
-										@helpers.IconFor(w.DisplayType().String())
+										@helpers.IconFor(helpers.WorkoutTypeIcon(w.DisplayType()))
 										{ helpers.WorkoutTypeName(ctx, w.DisplayType()) }
 									</div>
 								</td>

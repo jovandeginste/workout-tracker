@@ -40,10 +40,20 @@ func WorkoutTypes() []database.WorkoutType {
 // are shown as they were entered by the user.
 func WorkoutTypeName(ctx context.Context, wt database.WorkoutType) string {
 	if wt.IsCustom() {
-		return wt.String()
+		return wt.CustomTypeName()
 	}
 
 	return i18n.T(ctx, wt.StringT())
+}
+
+// WorkoutTypeIcon returns the icon name for a workout type. Custom subtypes use
+// the "other" icon.
+func WorkoutTypeIcon(wt database.WorkoutType) string {
+	if wt.IsCustom() {
+		return database.WorkoutTypeOther.String()
+	}
+
+	return wt.String()
 }
 
 // WorkoutTypesByCount returns the workout types the user actually has

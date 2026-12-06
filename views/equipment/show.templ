@@ -111,7 +111,7 @@ templ Show(e *database.Equipment) {
 								<tr>
 									<td class="text-center">
 										<div title={ helpers.WorkoutTypeName(ctx, w.DisplayType()) }>
-											@helpers.IconFor(w.DisplayType().String())
+											@helpers.IconFor(helpers.WorkoutTypeIcon(w.DisplayType()))
 										</div>
 									</td>
 									<td>

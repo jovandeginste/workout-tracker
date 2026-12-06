@@ -65,10 +65,24 @@ func (w *Workout) HasCustomType() bool {
 // type or configuration.
 func (w *Workout) DisplayType() WorkoutType {
 	if w.HasCustomType() && w.CustomType != "" {
-		return AsWorkoutType(w.CustomType)
+		return CustomWorkoutType(w.CustomType)
 	}
 
 	return w.Type
+}
+
+// MatchesWorkoutTypes reports whether the workout is part of the given display
+// types. Selecting "other" includes workouts with a custom subtype.
+func (w *Workout) MatchesWorkoutTypes(types []WorkoutType) bool {
+	if len(types) == 0 {
+		return true
+	}
+
+	if slices.Contains(types, w.DisplayType()) {
+		return true
+	}
+
+	return w.Type == WorkoutTypeOther && slices.Contains(types, WorkoutTypeOther)
 }
 
 func (w *Workout) AfterFind(tx *gorm.DB) error {

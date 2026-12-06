@@ -66,7 +66,7 @@ func TestCustomWorkoutSubtypeIsStoredSeparately(t *testing.T) {
 		"custom_type": {"alpine climbing"},
 	})
 
-	custom := database.AsWorkoutType("alpine climbing")
+	custom := database.CustomWorkoutType("alpine climbing")
 	assert.Equal(t, database.WorkoutTypeOther, stored.Type)
 	assert.True(t, stored.HasCustomType())
 	assert.Equal(t, "alpine climbing", stored.CustomType)

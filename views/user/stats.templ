@@ -17,7 +17,7 @@ templ StatsRecordsTotal(user *database.User, viewer *database.User) {
 		{{ preferredUnits := helpers.CurrentUser(ctx).PreferredUnits() }}
 		for _, t := range totals {
 			<div class="md:flex md:flex-wrap">
-				@StatisticTile(t.WorkoutType.String(), helpers.WorkoutTypeName(ctx, t.WorkoutType), helpers.A2S(t.Workouts), "")
+				@StatisticTile(helpers.WorkoutTypeIcon(t.WorkoutType), helpers.WorkoutTypeName(ctx, t.WorkoutType), helpers.A2S(t.Workouts), "")
 				@StatisticTile("distance", i18n.T(ctx, "workout.distance"), templatehelpers.HumanDistanceFor(preferredUnits.Distance(&t.WorkoutType))(t.Distance), preferredUnits.Distance(&t.WorkoutType))
 				@StatisticTile("up", i18n.T(ctx, "workout.up"), helpers.HumanElevation(ctx, t.Up), preferredUnits.Elevation())
 				@StatisticTile("duration", i18n.T(ctx, "workout.duration"), helpers.HumanDuration(t.Duration), "")

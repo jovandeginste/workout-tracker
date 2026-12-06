@@ -93,7 +93,7 @@ templ DeleteModal(w *database.Workout) {
 		helpers.RouteFor(ctx, "workout-delete", w.ID),
 		"misc.workout",
 		w.Name,
-		w.DisplayType().String(),
+		helpers.WorkoutTypeIcon(w.DisplayType()),
 		helpers.WorkoutTypeName(ctx, w.DisplayType()),
 	)
 }

@@ -1,7 +1,6 @@
 package user
 
 import (
-	"slices"
 	"time"
 
 	"github.com/invopop/ctxi18n/i18n"
@@ -152,7 +151,7 @@ templ personalTrendCard(routeSegments []*database.RouteSegment, users []*databas
 						continue
 					}
 
-					if len(workoutTypes) > 0 && !slices.Contains(workoutTypes, m.Workout.DisplayType()) {
+					if !m.Workout.MatchesWorkoutTypes(workoutTypes) {
 						continue
 					}
 

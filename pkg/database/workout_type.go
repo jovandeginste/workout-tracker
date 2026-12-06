@@ -3,6 +3,9 @@ package database
 import (
 	"maps"
 	"slices"
+	"strings"
+
+	"gorm.io/gorm"
 )
 
 type (
@@ -12,9 +15,13 @@ type (
 	WorkoutTypeList []WorkoutType
 )
 
-// workoutTypeExpression resolves the type used for display and grouping: the
-// custom subtype when set, otherwise the workout's actual type.
-const workoutTypeExpression = "CASE WHEN workouts.type = 'other' AND custom_type IS NOT NULL AND custom_type <> '' THEN custom_type ELSE workouts.type END"
+// Custom subtypes are stored as free text in custom_type. Their display type
+// key is namespaced so a subtype called "sailing" cannot collide with the
+// built-in Sailing type. CONCAT works on SQLite, MySQL and PostgreSQL.
+const (
+	customWorkoutTypePrefix = "other:"
+	workoutTypeExpression   = "CASE WHEN workouts.type = 'other' AND custom_type IS NOT NULL AND custom_type <> '' THEN CONCAT('other:', custom_type) ELSE workouts.type END"
+)
 
 const (
 	WorkoutTypeUnknown        WorkoutType = "unknown"
@@ -224,10 +231,49 @@ func (wt WorkoutType) IsBuiltIn() bool {
 // IsCustom reports whether the type is a user-defined workout type. Custom
 // types use the configuration of the "other" workout type.
 func (wt WorkoutType) IsCustom() bool {
-	return wt != "" &&
-		wt != WorkoutTypeAutoDetect &&
-		wt != WorkoutTypeUnknown &&
-		!wt.IsBuiltIn()
+	return strings.HasPrefix(string(wt), customWorkoutTypePrefix) &&
+		len(wt) > len(customWorkoutTypePrefix)
+}
+
+// CustomTypeName returns the subtype label as entered by the user. It returns
+// an empty string for non-custom types.
+func (wt WorkoutType) CustomTypeName() string {
+	if !wt.IsCustom() {
+		return ""
+	}
+
+	return strings.TrimPrefix(string(wt), customWorkoutTypePrefix)
+}
+
+// CustomWorkoutType creates the namespaced type key for a custom subtype.
+func CustomWorkoutType(name string) WorkoutType {
+	return WorkoutType(customWorkoutTypePrefix + strings.TrimSpace(name))
+}
+
+// FilterWorkoutTypes restricts the query to the given display types. The
+// "other" type keeps its historical meaning: all workouts stored as other,
+// including those with a custom subtype.
+func FilterWorkoutTypes(db *gorm.DB, types []WorkoutType) *gorm.DB {
+	if len(types) == 0 {
+		return db
+	}
+
+	if slices.Contains(types, WorkoutTypeOther) {
+		return db.Where("(workouts.type = ? OR "+workoutTypeExpression+" IN ?)", WorkoutTypeOther, types)
+	}
+
+	return db.Where(workoutTypeExpression+" IN ?", types)
+}
+
+// FilterWorkoutType restricts the query to a single display type. The "other"
+// type keeps its historical meaning: all workouts stored as other, including
+// those with a custom subtype.
+func FilterWorkoutType(db *gorm.DB, t WorkoutType) *gorm.DB {
+	if t == WorkoutTypeOther {
+		return db.Where("workouts.type = ?", WorkoutTypeOther)
+	}
+
+	return db.Where(workoutTypeExpression+" = ?", t)
 }
 
 // config returns the configuration for the workout type. Custom types fall

@@ -59,7 +59,7 @@ func StatsRecordsTotal(user *database.User, viewer *database.User) templ.Compone
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = StatisticTile(t.WorkoutType.String(), helpers.WorkoutTypeName(ctx, t.WorkoutType), helpers.A2S(t.Workouts), "").Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = StatisticTile(helpers.WorkoutTypeIcon(t.WorkoutType), helpers.WorkoutTypeName(ctx, t.WorkoutType), helpers.A2S(t.Workouts), "").Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

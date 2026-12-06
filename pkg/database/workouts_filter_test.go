@@ -28,14 +28,58 @@ func TestWorkoutFilters_TypeSplitsCustomSubtype(t *testing.T) {
 	db := createMemoryDB(t)
 	u := createStatsUser(t, db)
 
-	custom := AsWorkoutType("alpine climbing")
+	custom := CustomWorkoutType("alpine climbing")
 	customWorkout := createStatsWorkout(t, db, u, WorkoutTypeOther, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
-	require.NoError(t, db.Model(customWorkout).Update("custom_type", custom.String()).Error)
+	require.NoError(t, db.Model(customWorkout).Update("custom_type", custom.CustomTypeName()).Error)
 	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 1, 2, 10, 0, 0, 0, time.UTC), 2000, 200)
 
 	filters := WorkoutFilters{Types: []WorkoutType{custom}}
 
 	workouts, err := GetWorkouts(filters.ToQuery(db))
+	require.NoError(t, err)
+	require.Len(t, workouts, 1)
+	assert.Equal(t, customWorkout.ID, workouts[0].ID)
+}
+
+func TestWorkoutFilters_TypeOtherIncludesCustomSubtypes(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	custom := CustomWorkoutType("alpine climbing")
+	customWorkout := createStatsWorkout(t, db, u, WorkoutTypeOther, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	require.NoError(t, db.Model(customWorkout).Update("custom_type", custom.CustomTypeName()).Error)
+	plainOther := createStatsWorkout(t, db, u, WorkoutTypeOther, time.Date(2025, 1, 2, 10, 0, 0, 0, time.UTC), 2000, 200)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 1, 3, 10, 0, 0, 0, time.UTC), 3000, 300)
+
+	filters := WorkoutFilters{Types: []WorkoutType{WorkoutTypeOther}}
+
+	workouts, err := GetWorkouts(filters.ToQuery(db))
+	require.NoError(t, err)
+	require.Len(t, workouts, 2)
+
+	ids := []uint64{workouts[0].ID, workouts[1].ID}
+	assert.ElementsMatch(t, []uint64{customWorkout.ID, plainOther.ID}, ids)
+}
+
+func TestWorkoutFilters_TypeCustomDoesNotCollideWithBuiltIn(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	custom := CustomWorkoutType("running")
+	customWorkout := createStatsWorkout(t, db, u, WorkoutTypeOther, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	require.NoError(t, db.Model(customWorkout).Update("custom_type", custom.CustomTypeName()).Error)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 1, 2, 10, 0, 0, 0, time.UTC), 2000, 200)
+
+	filters := WorkoutFilters{Types: []WorkoutType{WorkoutTypeRunning}}
+
+	workouts, err := GetWorkouts(filters.ToQuery(db))
+	require.NoError(t, err)
+	require.Len(t, workouts, 1)
+	assert.Equal(t, WorkoutTypeRunning, workouts[0].Type)
+
+	customFilters := WorkoutFilters{Types: []WorkoutType{custom}}
+
+	workouts, err = GetWorkouts(customFilters.ToQuery(db))
 	require.NoError(t, err)
 	require.Len(t, workouts, 1)
 	assert.Equal(t, customWorkout.ID, workouts[0].ID)
