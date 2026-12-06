@@ -3,6 +3,9 @@ package database
 import (
 	"maps"
 	"slices"
+	"strings"
+
+	"gorm.io/gorm"
 )
 
 type (
@@ -11,6 +14,24 @@ type (
 	// WorkoutTypeList is a list of workout types, stored as JSON in the database
 	WorkoutTypeList []WorkoutType
 )
+
+// Custom subtypes are stored as free text in custom_type. Their display type
+// key is namespaced so a subtype called "sailing" cannot collide with the
+// built-in Sailing type. CONCAT works on SQLite, MySQL and PostgreSQL.
+const customWorkoutTypePrefix = "other:"
+
+// workoutTypeExpressionFor resolves the type used for display and grouping: the
+// custom subtype when set, otherwise the workout's actual type. MySQL compares
+// text case-insensitively, so the label is cast to binary there; this keeps
+// grouping and filtering consistent with SQLite, PostgreSQL and Go.
+func workoutTypeExpressionFor(dialect string) string {
+	customType := "custom_type"
+	if dialect == "mysql" {
+		customType = "CAST(custom_type AS BINARY)"
+	}
+
+	return "CASE WHEN workouts.type = 'other' AND custom_type IS NOT NULL AND " + customType + " <> '' THEN CONCAT('other:', " + customType + ") ELSE workouts.type END"
+}
 
 const (
 	WorkoutTypeUnknown        WorkoutType = "unknown"
@@ -210,25 +231,95 @@ func (wt WorkoutType) String() string {
 	return string(wt)
 }
 
-func (wt WorkoutType) IsDistance() bool {
-	return workoutTypeConfigs[wt].Distance
-}
-
-func (wt WorkoutType) IsRepetition() bool {
-	return workoutTypeConfigs[wt].Repetition
-}
-
-func (wt WorkoutType) IsDuration() bool {
+// IsBuiltIn reports whether the type is one of the predefined workout types.
+func (wt WorkoutType) IsBuiltIn() bool {
 	_, ok := workoutTypeConfigs[wt]
+
 	return ok
 }
 
+// IsCustom reports whether the type is a user-defined workout type. Custom
+// types use the configuration of the "other" workout type.
+func (wt WorkoutType) IsCustom() bool {
+	return strings.HasPrefix(string(wt), customWorkoutTypePrefix) &&
+		len(wt) > len(customWorkoutTypePrefix)
+}
+
+// CustomTypeName returns the subtype label as entered by the user. It returns
+// an empty string for non-custom types.
+func (wt WorkoutType) CustomTypeName() string {
+	if !wt.IsCustom() {
+		return ""
+	}
+
+	return strings.TrimPrefix(string(wt), customWorkoutTypePrefix)
+}
+
+// CustomWorkoutType creates the namespaced type key for a custom subtype.
+func CustomWorkoutType(name string) WorkoutType {
+	return WorkoutType(customWorkoutTypePrefix + name)
+}
+
+// FilterWorkoutTypes restricts the query to the given display types. The
+// "other" type keeps its historical meaning: all workouts stored as other,
+// including those with a custom subtype.
+func FilterWorkoutTypes(db *gorm.DB, types []WorkoutType) *gorm.DB {
+	if len(types) == 0 {
+		return db
+	}
+
+	expression := workoutTypeExpressionFor(db.Dialector.Name())
+
+	if slices.Contains(types, WorkoutTypeOther) {
+		return db.Where("(workouts.type = ? OR "+expression+" IN ?)", WorkoutTypeOther, types)
+	}
+
+	return db.Where(expression+" IN ?", types)
+}
+
+// FilterWorkoutType restricts the query to a single display type. The "other"
+// type keeps its historical meaning: all workouts stored as other, including
+// those with a custom subtype.
+func FilterWorkoutType(db *gorm.DB, t WorkoutType) *gorm.DB {
+	if t == WorkoutTypeOther {
+		return db.Where("workouts.type = ?", WorkoutTypeOther)
+	}
+
+	return db.Where(workoutTypeExpressionFor(db.Dialector.Name())+" = ?", t)
+}
+
+// config returns the configuration for the workout type. Custom types fall
+// back to the configuration of the "other" workout type.
+func (wt WorkoutType) config() WorkoutTypeConfiguration {
+	if c, ok := workoutTypeConfigs[wt]; ok {
+		return c
+	}
+
+	if wt.IsCustom() {
+		return workoutTypeConfigs[WorkoutTypeOther]
+	}
+
+	return WorkoutTypeConfiguration{}
+}
+
+func (wt WorkoutType) IsDistance() bool {
+	return wt.config().Distance
+}
+
+func (wt WorkoutType) IsRepetition() bool {
+	return wt.config().Repetition
+}
+
+func (wt WorkoutType) IsDuration() bool {
+	return wt.IsBuiltIn() || wt.IsCustom()
+}
+
 func (wt WorkoutType) IsWeight() bool {
-	return workoutTypeConfigs[wt].Weight
+	return wt.config().Weight
 }
 
 func (wt WorkoutType) IsLocation() bool {
-	return workoutTypeConfigs[wt].Location
+	return wt.config().Location
 }
 
 func AsWorkoutType(s string) WorkoutType {
@@ -250,7 +341,7 @@ func (l *WorkoutTypeList) Sanitize() {
 	result := make(WorkoutTypeList, 0, len(*l))
 
 	for _, t := range *l {
-		if t != WorkoutTypeAutoDetect && !t.IsDuration() {
+		if t != WorkoutTypeAutoDetect && !t.IsBuiltIn() {
 			continue
 		}
 
@@ -268,21 +359,21 @@ func (l *WorkoutTypeList) Sanitize() {
 // MaxDeltaMeter is the maximum distance in meters that a point can be away from
 // the route segment for route segment matching
 func (wt WorkoutType) MaxDeltaMeter() float64 {
-	return workoutTypeConfigs[wt].MaxDeltaMeter
+	return wt.config().MaxDeltaMeter
 }
 
 func (wt WorkoutType) AreClimbsRelevant() bool {
-	return workoutTypeConfigs[wt].AreClimbsRelevant
+	return wt.config().AreClimbsRelevant
 }
 
 func (wt WorkoutType) AreDescentsRelevant() bool {
-	return workoutTypeConfigs[wt].AreDescentsRelevant
+	return wt.config().AreDescentsRelevant
 }
 
 func (wt WorkoutType) IsNautical() bool {
-	return workoutTypeConfigs[wt].Nautical
+	return wt.config().Nautical
 }
 
 func (wt WorkoutType) AutoDetectLifts() bool {
-	return workoutTypeConfigs[wt].AutoDetectLifts
+	return wt.config().AutoDetectLifts
 }

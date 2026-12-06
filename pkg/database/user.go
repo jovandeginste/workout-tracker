@@ -75,6 +75,16 @@ func (u *User) I18n(message string, vars ...any) string {
 	return u.GetTranslator().T(message, vars...)
 }
 
+// WorkoutTypeName returns the localized name of the workout type. Custom types
+// are shown as they were entered by the user.
+func (u *User) WorkoutTypeName(wt WorkoutType) string {
+	if wt.IsCustom() {
+		return wt.CustomTypeName()
+	}
+
+	return u.I18n(wt.StringT())
+}
+
 func (u *User) GetTranslator() *i18n.Locale {
 	return ctxi18n.Locale(u.context)
 }

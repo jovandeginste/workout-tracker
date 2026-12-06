@@ -27,7 +27,7 @@ func createStatsUser(t *testing.T, db *gorm.DB) *User {
 	return u
 }
 
-func createStatsWorkout(t *testing.T, db *gorm.DB, u *User, wt WorkoutType, date time.Time, distance, up float64) {
+func createStatsWorkout(t *testing.T, db *gorm.DB, u *User, wt WorkoutType, date time.Time, distance, up float64) *Workout {
 	t.Helper()
 
 	w := &Workout{
@@ -47,6 +47,15 @@ func createStatsWorkout(t *testing.T, db *gorm.DB, u *User, wt WorkoutType, date
 		},
 	}
 	require.NoError(t, db.Create(md).Error)
+
+	return w
+}
+
+func createCustomStatsWorkout(t *testing.T, db *gorm.DB, u *User, custom WorkoutType, date time.Time, distance, up float64) {
+	t.Helper()
+
+	w := createStatsWorkout(t, db, u, WorkoutTypeOther, date, distance, up)
+	require.NoError(t, db.Model(w).Update("custom_type", custom.CustomTypeName()).Error)
 }
 
 func TestUser_GetStatisticsForUsers(t *testing.T) {
@@ -240,6 +249,212 @@ func TestUser_GetAllRecords_SortsByWorkoutCount(t *testing.T) {
 	assert.Equal(t, 3, records[0].Workouts)
 	assert.Equal(t, 2, records[1].Workouts)
 	assert.Equal(t, 1, records[2].Workouts)
+}
+
+func TestUser_GetStatistics_CustomType(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	require.NoError(t, ctxi18n.LoadWithDefault(apptranslations.FS(), "en"))
+	ctx, err := ctxi18n.WithLocale(context.Background(), "en")
+	require.NoError(t, err)
+	u.SetContext(ctx)
+
+	custom := CustomWorkoutType("alpine climbing")
+	createCustomStatsWorkout(t, db, u, custom, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+
+	stats, err := u.GetStatistics(StatConfig{Since: "forever", Per: "month"}, u)
+	require.NoError(t, err)
+	require.Contains(t, stats.Buckets, custom)
+	assert.Equal(t, "alpine climbing", stats.Buckets[custom].LocalWorkoutType)
+	require.Len(t, stats.Buckets[custom].Buckets, 1)
+
+	for _, bucket := range stats.Buckets[custom].Buckets {
+		assert.Equal(t, 1, bucket.Workouts)
+		assert.Equal(t, 1000.0, bucket.Distance)
+	}
+}
+
+func TestUser_GetStatistics_CustomTypeKeepsStoredLabel(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	require.NoError(t, ctxi18n.LoadWithDefault(apptranslations.FS(), "en"))
+	ctx, err := ctxi18n.WithLocale(context.Background(), "en")
+	require.NoError(t, err)
+	u.SetContext(ctx)
+
+	custom := CustomWorkoutType(" alpine climbing ")
+	w := createDistancePaceWorkout(t, db, u, WorkoutTypeOther, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 3)
+	require.NoError(t, db.Model(w).Update("custom_type", custom.CustomTypeName()).Error)
+
+	stats, err := u.GetStatistics(StatConfig{Since: "forever", Per: "month"}, u)
+	require.NoError(t, err)
+	require.Contains(t, stats.Buckets, custom)
+	assert.Equal(t, " alpine climbing ", stats.Buckets[custom].LocalWorkoutType)
+
+	points, err := u.GetDistancePacePoints(StatConfig{Since: "forever"}, []WorkoutType{custom}, true, u)
+	require.NoError(t, err)
+	require.Len(t, points, 1)
+	assert.Equal(t, custom, points[0].WorkoutType)
+}
+
+func TestUser_GetAllRecords_CustomType(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	custom := CustomWorkoutType("alpine climbing")
+	createCustomStatsWorkout(t, db, u, custom, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	createCustomStatsWorkout(t, db, u, custom, time.Date(2025, 2, 1, 10, 0, 0, 0, time.UTC), 2000, 200)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 3, 1, 10, 0, 0, 0, time.UTC), 5000, 50)
+
+	records, err := u.GetAllRecords(u)
+	require.NoError(t, err)
+	require.Len(t, records, 2)
+
+	assert.Equal(t, custom, records[0].WorkoutType)
+	assert.Equal(t, 2, records[0].Workouts)
+	assert.Equal(t, WorkoutTypeRunning, records[1].WorkoutType)
+}
+
+func TestUser_GetDefaultTotals_OtherExpandsToCustomTypes(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	custom := CustomWorkoutType("alpine climbing")
+	createCustomStatsWorkout(t, db, u, custom, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	createCustomStatsWorkout(t, db, u, custom, time.Date(2025, 2, 1, 10, 0, 0, 0, time.UTC), 2000, 200)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 3, 1, 10, 0, 0, 0, time.UTC), 5000, 50)
+
+	u.Profile.TotalsShow = WorkoutTypeList{WorkoutTypeOther}
+
+	totals, err := u.GetDefaultTotals(u)
+	require.NoError(t, err)
+	require.Len(t, totals, 1)
+
+	assert.Equal(t, custom, totals[0].WorkoutType)
+	assert.Equal(t, 2, totals[0].Workouts)
+	assert.Equal(t, 3000.0, totals[0].Distance)
+}
+
+func TestUser_GetDefaultTotals_AutoDetectOtherStaysSingleType(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	custom := CustomWorkoutType("alpine climbing")
+	createCustomStatsWorkout(t, db, u, custom, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	createStatsWorkout(t, db, u, WorkoutTypeOther, time.Date(2025, 2, 1, 10, 0, 0, 0, time.UTC), 2000, 200)
+	createStatsWorkout(t, db, u, WorkoutTypeOther, time.Date(2025, 3, 1, 10, 0, 0, 0, time.UTC), 3000, 300)
+
+	// Auto-detect resolves to the most-used type; it must not expand to all
+	// subtypes of "other".
+	u.Profile.TotalsShow = nil
+
+	totals, err := u.GetDefaultTotals(u)
+	require.NoError(t, err)
+	require.Len(t, totals, 1)
+
+	assert.Equal(t, WorkoutTypeOther, totals[0].WorkoutType)
+	assert.Equal(t, 2, totals[0].Workouts)
+	assert.Equal(t, 5000.0, totals[0].Distance)
+}
+
+func TestUser_GetTotals_OtherIncludesCustomTypes(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	custom := CustomWorkoutType("alpine climbing")
+	createCustomStatsWorkout(t, db, u, custom, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	createStatsWorkout(t, db, u, WorkoutTypeOther, time.Date(2025, 2, 1, 10, 0, 0, 0, time.UTC), 2000, 200)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 3, 1, 10, 0, 0, 0, time.UTC), 5000, 50)
+
+	total, err := u.GetTotals(WorkoutTypeOther, u)
+	require.NoError(t, err)
+
+	assert.Equal(t, WorkoutTypeOther, total.WorkoutType)
+	assert.Equal(t, 2, total.Workouts)
+	assert.Equal(t, 3000.0, total.Distance)
+
+	total, err = u.GetTotals(custom, u)
+	require.NoError(t, err)
+
+	assert.Equal(t, custom, total.WorkoutType)
+	assert.Equal(t, 1, total.Workouts)
+	assert.Equal(t, 1000.0, total.Distance)
+}
+
+func TestUser_GetTotals_OtherWithoutWorkouts(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+
+	total, err := u.GetTotals(WorkoutTypeOther, u)
+	require.NoError(t, err)
+
+	assert.Equal(t, 0, total.Workouts)
+	assert.Equal(t, "all", total.Bucket)
+
+	total, err = u.GetTotals(WorkoutTypeSwimming, u)
+	require.NoError(t, err)
+
+	assert.Equal(t, 0, total.Workouts)
+	assert.Equal(t, "all", total.Bucket)
+}
+
+func TestUser_GetAllRecords_MissingMetric(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	w := createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 5000, 50)
+	require.NoError(t, db.Exec("UPDATE map_data SET average_speed_no_pause = NULL WHERE workout_id = ?", w.ID).Error)
+
+	records, err := u.GetAllRecords(u)
+	require.NoError(t, err)
+	require.Len(t, records, 1)
+
+	assert.Equal(t, 1, records[0].Workouts)
+	assert.Equal(t, 5000.0, records[0].Distance.Value)
+	assert.Zero(t, records[0].AverageSpeedNoPause.Value)
+}
+
+func TestUser_GetRecords_DefaultOtherUsesContainer(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	customA := CustomWorkoutType("alpine climbing")
+	customB := CustomWorkoutType("packrafting")
+	createCustomStatsWorkout(t, db, u, customA, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	createCustomStatsWorkout(t, db, u, customB, time.Date(2025, 2, 1, 10, 0, 0, 0, time.UTC), 2000, 200)
+
+	u.Profile.TotalsShow = WorkoutTypeList{WorkoutTypeOther}
+
+	r, err := u.GetRecords("", u)
+	require.NoError(t, err)
+
+	assert.Equal(t, WorkoutTypeOther, r.WorkoutType)
+	assert.Equal(t, 2, r.Workouts)
+	assert.Equal(t, 2000.0, r.Distance.Value)
+}
+
+func TestUser_GetAllRecords_CustomTypeDoesNotCollideWithBuiltIn(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	custom := CustomWorkoutType("running")
+	createCustomStatsWorkout(t, db, u, custom, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 2, 1, 10, 0, 0, 0, time.UTC), 5000, 50)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 3, 1, 10, 0, 0, 0, time.UTC), 6000, 60)
+
+	records, err := u.GetAllRecords(u)
+	require.NoError(t, err)
+	require.Len(t, records, 2)
+
+	assert.Equal(t, WorkoutTypeRunning, records[0].WorkoutType)
+	assert.Equal(t, 2, records[0].Workouts)
+	assert.Equal(t, custom, records[1].WorkoutType)
+	assert.Equal(t, 1, records[1].Workouts)
+	assert.Equal(t, 1000.0, records[1].Distance.Value)
 }
 
 func createDistancePaceWorkout(t *testing.T, db *gorm.DB, u *User, wt WorkoutType, date time.Time, distance, speed float64, speedNoPause ...float64) *Workout {

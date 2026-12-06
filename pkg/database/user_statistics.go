@@ -83,6 +83,24 @@ type (
 	}
 )
 
+// SetIfHigher keeps the record for the highest value seen so far.
+func (r *Float64Record) SetIfHigher(id uint64, date time.Time, value float64) {
+	if r.ID == 0 || value > r.Value {
+		r.ID = id
+		r.Date = date
+		r.Value = value
+	}
+}
+
+// SetIfHigher keeps the record for the highest value seen so far.
+func (r *DurationRecord) SetIfHigher(id uint64, date time.Time, value time.Duration) {
+	if r.ID == 0 || value > r.Value {
+		r.ID = id
+		r.Date = date
+		r.Value = value
+	}
+}
+
 func (b *Bucket) Localize(units *UserPreferredUnits, wt *WorkoutType) {
 	if wt == nil {
 		wt = &b.WorkoutType

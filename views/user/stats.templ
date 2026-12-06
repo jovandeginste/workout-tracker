@@ -17,7 +17,7 @@ templ StatsRecordsTotal(user *database.User, viewer *database.User) {
 		{{ preferredUnits := helpers.CurrentUser(ctx).PreferredUnits() }}
 		for _, t := range totals {
 			<div class="md:flex md:flex-wrap">
-				@StatisticTile(t.WorkoutType.String(), i18n.T(ctx, t.WorkoutType.StringT()), helpers.A2S(t.Workouts), "")
+				@StatisticTile(helpers.WorkoutTypeIcon(t.WorkoutType), helpers.WorkoutTypeName(ctx, t.WorkoutType), helpers.A2S(t.Workouts), "")
 				@StatisticTile("distance", i18n.T(ctx, "workout.distance"), templatehelpers.HumanDistanceFor(preferredUnits.Distance(&t.WorkoutType))(t.Distance), preferredUnits.Distance(&t.WorkoutType))
 				@StatisticTile("up", i18n.T(ctx, "workout.up"), helpers.HumanElevation(ctx, t.Up), preferredUnits.Elevation())
 				@StatisticTile("duration", i18n.T(ctx, "workout.duration"), helpers.HumanDuration(t.Duration), "")
@@ -74,93 +74,105 @@ templ StatsRecordsDistance(rec *database.WorkoutRecord, open bool) {
 					<span class="chevron-open">@helpers.IconFor("down")</span>
 				</span>
 				@helpers.IconFor(rec.WorkoutType.String())
-				{ i18n.T(ctx, "dashboard.records-for", i18n.T(ctx, rec.WorkoutType.StringT())) } ({ rec.Workouts })
+				{ i18n.T(ctx, "dashboard.records-for", helpers.WorkoutTypeName(ctx, rec.WorkoutType)) } ({ rec.Workouts })
 			</h3>
 		</summary>
 		<table class="workout-info table-auto">
 			<tbody>
-				<tr>
-					<th>
-						<span>
-							@helpers.IconFor("speed")
-							{ i18n.T(ctx, "workout.average-speed") }
-						</span>
-					</th>
-					<td class="font-mono whitespace-nowrap">
-						@partials.PreferredSpeedMetric(&rec.WorkoutType, rec.AverageSpeed.Value, preferredUnits)
-					</td>
-					<td>
-						@StatsRecordDate(rec.AverageSpeed.ID, rec.AverageSpeed.Date)
-					</td>
-				</tr>
-				<tr>
-					<th>
-						<span>
-							@helpers.IconFor("speed")
-							{ i18n.T(ctx, "workout.average-speed-no-pause") }
-						</span>
-					</th>
-					<td class="font-mono whitespace-nowrap">
-						@partials.PreferredSpeedMetric(&rec.WorkoutType, rec.AverageSpeedNoPause.Value, preferredUnits)
-					</td>
-					<td>
-						@StatsRecordDate(rec.AverageSpeedNoPause.ID, rec.AverageSpeedNoPause.Date)
-					</td>
-				</tr>
-				<tr>
-					<th>
-						<span>
-							@helpers.IconFor("max-speed")
-							{ i18n.T(ctx, "workout.max-speed") }
-						</span>
-					</th>
-					<td class="font-mono whitespace-nowrap">
-						@partials.PreferredSpeedMetric(&rec.WorkoutType, rec.MaxSpeed.Value, preferredUnits)
-					</td>
-					<td>
-						@StatsRecordDate(rec.MaxSpeed.ID, rec.MaxSpeed.Date)
-					</td>
-				</tr>
-				<tr>
-					<th>
-						<span>
-							@helpers.IconFor("distance")
-							{ i18n.T(ctx, "workout.total-distance") }
-						</span>
-					</th>
-					<td class="font-mono whitespace-nowrap">
-						{ templatehelpers.HumanDistanceFor(preferredUnits.Distance(&rec.WorkoutType))(rec.Distance.Value) } { preferredUnits.Distance(&rec.WorkoutType) }
-					</td>
-					<td>
-						@StatsRecordDate(rec.Distance.ID, rec.Distance.Date)
-					</td>
-				</tr>
-				<tr>
-					<th>
-						<span>
-							@helpers.IconFor("up")
-							{ i18n.T(ctx, "workout.total-up") }
-						</span>
-					</th>
-					<td class="font-mono whitespace-nowrap">
-						{ helpers.HumanElevation(ctx, rec.TotalUp.Value ) } { preferredUnits.Elevation() }
-					</td>
-					<td>
-						@StatsRecordDate(rec.TotalUp.ID, rec.TotalUp.Date)
-					</td>
-				</tr>
-				<tr>
-					<th>
-						<span>
-							@helpers.IconFor("duration")
-							{ i18n.T(ctx, "workout.total-duration") }
-						</span>
-					</th>
-					<td class="font-mono whitespace-nowrap">{ helpers.HumanDuration(rec.Duration.Value) }</td>
-					<td>
-						@StatsRecordDate(rec.Duration.ID, rec.Duration.Date)
-					</td>
-				</tr>
+				if rec.AverageSpeed.ID != 0 {
+					<tr>
+						<th>
+							<span>
+								@helpers.IconFor("speed")
+								{ i18n.T(ctx, "workout.average-speed") }
+							</span>
+						</th>
+						<td class="font-mono whitespace-nowrap">
+							@partials.PreferredSpeedMetric(&rec.WorkoutType, rec.AverageSpeed.Value, preferredUnits)
+						</td>
+						<td>
+							@StatsRecordDate(rec.AverageSpeed.ID, rec.AverageSpeed.Date)
+						</td>
+					</tr>
+				}
+				if rec.AverageSpeedNoPause.ID != 0 {
+					<tr>
+						<th>
+							<span>
+								@helpers.IconFor("speed")
+								{ i18n.T(ctx, "workout.average-speed-no-pause") }
+							</span>
+						</th>
+						<td class="font-mono whitespace-nowrap">
+							@partials.PreferredSpeedMetric(&rec.WorkoutType, rec.AverageSpeedNoPause.Value, preferredUnits)
+						</td>
+						<td>
+							@StatsRecordDate(rec.AverageSpeedNoPause.ID, rec.AverageSpeedNoPause.Date)
+						</td>
+					</tr>
+				}
+				if rec.MaxSpeed.ID != 0 {
+					<tr>
+						<th>
+							<span>
+								@helpers.IconFor("max-speed")
+								{ i18n.T(ctx, "workout.max-speed") }
+							</span>
+						</th>
+						<td class="font-mono whitespace-nowrap">
+							@partials.PreferredSpeedMetric(&rec.WorkoutType, rec.MaxSpeed.Value, preferredUnits)
+						</td>
+						<td>
+							@StatsRecordDate(rec.MaxSpeed.ID, rec.MaxSpeed.Date)
+						</td>
+					</tr>
+				}
+				if rec.Distance.ID != 0 {
+					<tr>
+						<th>
+							<span>
+								@helpers.IconFor("distance")
+								{ i18n.T(ctx, "workout.total-distance") }
+							</span>
+						</th>
+						<td class="font-mono whitespace-nowrap">
+							{ templatehelpers.HumanDistanceFor(preferredUnits.Distance(&rec.WorkoutType))(rec.Distance.Value) } { preferredUnits.Distance(&rec.WorkoutType) }
+						</td>
+						<td>
+							@StatsRecordDate(rec.Distance.ID, rec.Distance.Date)
+						</td>
+					</tr>
+				}
+				if rec.TotalUp.ID != 0 {
+					<tr>
+						<th>
+							<span>
+								@helpers.IconFor("up")
+								{ i18n.T(ctx, "workout.total-up") }
+							</span>
+						</th>
+						<td class="font-mono whitespace-nowrap">
+							{ helpers.HumanElevation(ctx, rec.TotalUp.Value ) } { preferredUnits.Elevation() }
+						</td>
+						<td>
+							@StatsRecordDate(rec.TotalUp.ID, rec.TotalUp.Date)
+						</td>
+					</tr>
+				}
+				if rec.Duration.ID != 0 {
+					<tr>
+						<th>
+							<span>
+								@helpers.IconFor("duration")
+								{ i18n.T(ctx, "workout.total-duration") }
+							</span>
+						</th>
+						<td class="font-mono whitespace-nowrap">{ helpers.HumanDuration(rec.Duration.Value) }</td>
+						<td>
+							@StatsRecordDate(rec.Duration.ID, rec.Duration.Date)
+						</td>
+					</tr>
+				}
 			</tbody>
 		</table>
 	</details>

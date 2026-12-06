@@ -24,7 +24,7 @@ func workoutDataTitle(ctx context.Context, w *database.Workout) string {
 	return i18n.T(
 		ctx,
 		`workout.social.completed`,
-		i18n.T(ctx, w.Type.StringT()),
+		helpers.WorkoutTypeName(ctx, w.DisplayType()),
 	) + " " + i18n.T(
 		ctx,
 		`workout.social.summary`,
@@ -36,7 +36,7 @@ func workoutDataTitle(ctx context.Context, w *database.Workout) string {
 func workoutDataTags(ctx context.Context, w *database.Workout) string {
 	tags := []string{
 		"workout",
-		i18n.T(ctx, w.Type.StringT()),
+		helpers.WorkoutTypeName(ctx, w.DisplayType()),
 	}
 
 	if c := w.City(); c != "" {

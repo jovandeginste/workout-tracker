@@ -81,6 +81,30 @@ func apiWorkoutRequest(t *testing.T, ts *httptest.Server, method, path, body str
 	return res.StatusCode, b
 }
 
+func TestAPI_WorkoutRejectsCustomDisplayType(t *testing.T) {
+	a := configuredApp(t)
+	u := defaultAPIUser(a.db)
+	w := createAPIWorkout(t, a, u, "Existing", database.WorkoutTypeOther, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC))
+
+	ts := httptest.NewServer(a.echo)
+	defer ts.Close()
+
+	t.Run("create", func(t *testing.T) {
+		status, _ := apiWorkoutRequest(t, ts, http.MethodPost, a.Reverse("api-workout-add"), `{"name":"New workout","date":"2025-01-02T10:00","type":"other:climbing"}`)
+		assert.Equal(t, http.StatusBadRequest, status)
+	})
+
+	t.Run("update", func(t *testing.T) {
+		status, _ := apiWorkoutRequest(t, ts, http.MethodPatch, a.Reverse("api-workout-update", w.ID), `{"type":"other:climbing"}`)
+		assert.Equal(t, http.StatusBadRequest, status)
+
+		var stored database.Workout
+		require.NoError(t, a.db.First(&stored, w.ID).Error)
+		assert.Equal(t, database.WorkoutTypeOther, stored.Type)
+		assert.Empty(t, stored.CustomType)
+	})
+}
+
 func TestAPI_WorkoutResponsesDoNotLeakUserSecrets(t *testing.T) {
 	a := configuredApp(t)
 	u := defaultAPIUser(a.db)

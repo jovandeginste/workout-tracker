@@ -116,8 +116,8 @@ templ WorkoutTypeFilter(types []database.WorkoutType, selected []database.Workou
 		<span class="px-2">{ i18n.T(ctx, "common.type") }</span>
 		<div class="flex flex-wrap items-center">
 			@SelectablePill("type_all", "type", "", i18n.T(ctx, "common.all"), "pill-compact", "", len(selected) == 0)
-			for _, wt := range types {
-				@SelectablePill("type_"+wt.String(), "type", wt.String(), i18n.T(ctx, wt.StringT()), "pill-compact", "", slices.Contains(selected, wt))
+			for i, wt := range types {
+				@SelectablePill(fmt.Sprintf("type_%d", i), "type", wt.String(), helpers.WorkoutTypeFilterName(ctx, wt), "pill-compact", "", slices.Contains(selected, wt))
 			}
 		</div>
 	</div>
