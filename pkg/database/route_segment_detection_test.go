@@ -273,6 +273,24 @@ func TestDetectRouteSegments_FindsSharedTrack(t *testing.T) {
 	assert.Equal(t, WorkoutTypeRunning, suggestion.WorkoutType)
 }
 
+func TestDetectRouteSegments_UsesCustomSubtype(t *testing.T) {
+	workouts := []*Workout{
+		detectionTestWorkout(1, "first", 0, 12),
+		detectionTestWorkout(2, "second", 0.00005, 12),
+		detectionTestWorkout(3, "third", -0.00005, 12),
+	}
+
+	for _, w := range workouts {
+		w.Type = WorkoutTypeOther
+		w.CustomType = "alpine climbing"
+	}
+
+	suggestions := DetectRouteSegments(workouts)
+	require.NotEmpty(t, suggestions)
+
+	assert.Equal(t, CustomWorkoutType("alpine climbing"), suggestions[0].WorkoutType)
+}
+
 func TestDetectRouteSegments_DeduplicatesRepeatedTracks(t *testing.T) {
 	workouts := []*Workout{
 		detectionTestWorkout(1, "first", 0, 12),
