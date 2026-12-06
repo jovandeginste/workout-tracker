@@ -2,6 +2,7 @@ package database
 
 import (
 	"cmp"
+	"database/sql"
 	"errors"
 	"fmt"
 	"slices"
@@ -402,6 +403,24 @@ func (u *User) defaultTotalsTypes(viewer *User) (WorkoutTypeList, error) {
 	return result, nil
 }
 
+// defaultRecordType returns the type used by the records endpoint when no type
+// is given. It resolves the profile selection without expanding the Other
+// container into its subtypes.
+func (u *User) defaultRecordType(viewer *User) (WorkoutType, error) {
+	types := slices.Clone(u.Profile.TotalsShow)
+	types.Sanitize()
+
+	if len(types) == 0 {
+		types = WorkoutTypeList{WorkoutTypeAutoDetect}
+	}
+
+	if types[0] == WorkoutTypeAutoDetect {
+		return u.highestTotalsType(viewer)
+	}
+
+	return types[0], nil
+}
+
 // highestTotalsType returns the type used by the auto-detect totals option.
 func (u *User) highestTotalsType(viewer *User) (WorkoutType, error) {
 	ht, err := u.GetHighestWorkoutType(viewer)
@@ -488,28 +507,19 @@ func (u *User) GetTotals(t WorkoutType, viewer *User) (*Bucket, error) {
 
 	r := &Bucket{}
 
-	workoutTypeColumn := workoutTypeExpressionFor(u.db.Dialector.Name())
-	if t == WorkoutTypeOther {
-		// Aggregate all workouts stored as "other", including custom subtypes.
-		// PostgreSQL rejects a plain column next to aggregates without GROUP BY.
-		workoutTypeColumn = "max(workouts.type)"
-	}
-
-	q := FilterWorkoutType(u.statsBaseQuery(viewer).
+	// Aggregate the display type so the query also returns the all-time bucket
+	// when there are no matching workouts.
+	err := FilterWorkoutType(u.statsBaseQuery(viewer).
 		Select(
 			"count(*) as workouts",
-			workoutTypeColumn+" as workout_type",
+			"max("+workoutTypeExpressionFor(u.db.Dialector.Name())+") as workout_type",
 			"sum(total_duration) as duration",
 			"sum(total_distance) as distance",
 			"sum(total_up) as up",
 			"'all' as bucket",
-		), t)
-
-	if t != WorkoutTypeOther {
-		q = q.Group(workoutTypeExpressionFor(u.db.Dialector.Name()))
-	}
-
-	if err := q.Scan(r).Error; err != nil {
+		), t).
+		Scan(r).Error
+	if err != nil {
 		return nil, err
 	}
 
@@ -538,22 +548,40 @@ type recordRow struct {
 	ID                  uint64
 	WorkoutType         WorkoutType
 	Date                time.Time
-	Distance            float64
-	MaxSpeed            float64
-	TotalUp             float64
-	AverageSpeed        float64
-	AverageSpeedNoPause float64
-	TotalDuration       time.Duration
+	Distance            sql.NullFloat64
+	MaxSpeed            sql.NullFloat64
+	TotalUp             sql.NullFloat64
+	AverageSpeed        sql.NullFloat64
+	AverageSpeedNoPause sql.NullFloat64
+	TotalDuration       sql.NullInt64
 }
 
 func (r *WorkoutRecord) addRow(row recordRow) {
 	r.Workouts++
-	r.Distance.SetIfHigher(row.ID, row.Date, row.Distance)
-	r.MaxSpeed.SetIfHigher(row.ID, row.Date, row.MaxSpeed)
-	r.TotalUp.SetIfHigher(row.ID, row.Date, row.TotalUp)
-	r.AverageSpeed.SetIfHigher(row.ID, row.Date, row.AverageSpeed)
-	r.AverageSpeedNoPause.SetIfHigher(row.ID, row.Date, row.AverageSpeedNoPause)
-	r.Duration.SetIfHigher(row.ID, row.Date, row.TotalDuration)
+
+	if row.Distance.Valid {
+		r.Distance.SetIfHigher(row.ID, row.Date, row.Distance.Float64)
+	}
+
+	if row.MaxSpeed.Valid {
+		r.MaxSpeed.SetIfHigher(row.ID, row.Date, row.MaxSpeed.Float64)
+	}
+
+	if row.TotalUp.Valid {
+		r.TotalUp.SetIfHigher(row.ID, row.Date, row.TotalUp.Float64)
+	}
+
+	if row.AverageSpeed.Valid {
+		r.AverageSpeed.SetIfHigher(row.ID, row.Date, row.AverageSpeed.Float64)
+	}
+
+	if row.AverageSpeedNoPause.Valid {
+		r.AverageSpeedNoPause.SetIfHigher(row.ID, row.Date, row.AverageSpeedNoPause.Float64)
+	}
+
+	if row.TotalDuration.Valid {
+		r.Duration.SetIfHigher(row.ID, row.Date, time.Duration(row.TotalDuration.Int64))
+	}
 }
 
 func (u *User) GetAllRecords(viewer *User) ([]*WorkoutRecord, error) {
@@ -631,13 +659,11 @@ func (u *User) GetAllRecords(viewer *User) ([]*WorkoutRecord, error) {
 
 func (u *User) GetRecords(t WorkoutType, viewer *User) (*WorkoutRecord, error) {
 	if t == "" {
-		types, err := u.defaultTotalsTypes(viewer)
+		var err error
+
+		t, err = u.defaultRecordType(viewer)
 		if err != nil {
 			return nil, err
-		}
-
-		if len(types) > 0 {
-			t = types[0]
 		}
 	}
 

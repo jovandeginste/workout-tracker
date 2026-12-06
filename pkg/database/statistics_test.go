@@ -385,6 +385,48 @@ func TestUser_GetTotals_OtherWithoutWorkouts(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, 0, total.Workouts)
+	assert.Equal(t, "all", total.Bucket)
+
+	total, err = u.GetTotals(WorkoutTypeSwimming, u)
+	require.NoError(t, err)
+
+	assert.Equal(t, 0, total.Workouts)
+	assert.Equal(t, "all", total.Bucket)
+}
+
+func TestUser_GetAllRecords_MissingMetric(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	w := createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 5000, 50)
+	require.NoError(t, db.Exec("UPDATE map_data SET average_speed_no_pause = NULL WHERE workout_id = ?", w.ID).Error)
+
+	records, err := u.GetAllRecords(u)
+	require.NoError(t, err)
+	require.Len(t, records, 1)
+
+	assert.Equal(t, 1, records[0].Workouts)
+	assert.Equal(t, 5000.0, records[0].Distance.Value)
+	assert.Zero(t, records[0].AverageSpeedNoPause.Value)
+}
+
+func TestUser_GetRecords_DefaultOtherUsesContainer(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+
+	customA := CustomWorkoutType("alpine climbing")
+	customB := CustomWorkoutType("packrafting")
+	createCustomStatsWorkout(t, db, u, customA, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+	createCustomStatsWorkout(t, db, u, customB, time.Date(2025, 2, 1, 10, 0, 0, 0, time.UTC), 2000, 200)
+
+	u.Profile.TotalsShow = WorkoutTypeList{WorkoutTypeOther}
+
+	r, err := u.GetRecords("", u)
+	require.NoError(t, err)
+
+	assert.Equal(t, WorkoutTypeOther, r.WorkoutType)
+	assert.Equal(t, 2, r.Workouts)
+	assert.Equal(t, 2000.0, r.Distance.Value)
 }
 
 func TestUser_GetAllRecords_CustomTypeDoesNotCollideWithBuiltIn(t *testing.T) {
