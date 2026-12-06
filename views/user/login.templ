@@ -19,7 +19,7 @@ templ Login() {
 						</h2>
 						@templ.Raw(helpers.MarkdownToHTML(i18n.T(ctx, "help.translating")))
 					</div>
-					<img class="p-3" src={ helpers.RouteFor(ctx, "assets") + "/logo.png" } alt="Workout Tracker"/>
+					<img class="p-3" src={ helpers.RouteFor(ctx, "assets") + "/logo.svg" } alt="Workout Tracker"/>
 				</div>
 				if ac.LoginCustomText != "" {
 					<div class="inner-form">

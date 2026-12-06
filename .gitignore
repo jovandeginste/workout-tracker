@@ -17,8 +17,7 @@ vendor/
 
 # Generated assets
 /assets/*
-!/assets/logo.png
-!/assets/logo-small.png
+!/assets/logo.svg
 !/assets/*.go
 *_templ.txt
 /frontend/src/generated
