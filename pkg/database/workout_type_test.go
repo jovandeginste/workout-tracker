@@ -91,6 +91,7 @@ func TestWorkoutTypeExpressionFor(t *testing.T) {
 
 	mysql := workoutTypeExpressionFor("mysql")
 	assert.Contains(t, mysql, "CONCAT('other:', CAST(custom_type AS BINARY))")
+	assert.Contains(t, mysql, "CAST(custom_type AS BINARY) <> ''")
 
 	postgres := workoutTypeExpressionFor(postgresDialect)
 	assert.Equal(t, sqlite, postgres)

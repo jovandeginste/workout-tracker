@@ -30,7 +30,7 @@ func workoutTypeExpressionFor(dialect string) string {
 		customType = "CAST(custom_type AS BINARY)"
 	}
 
-	return "CASE WHEN workouts.type = 'other' AND custom_type IS NOT NULL AND custom_type <> '' THEN CONCAT('other:', " + customType + ") ELSE workouts.type END"
+	return "CASE WHEN workouts.type = 'other' AND custom_type IS NOT NULL AND " + customType + " <> '' THEN CONCAT('other:', " + customType + ") ELSE workouts.type END"
 }
 
 const (
