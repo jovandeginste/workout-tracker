@@ -46,6 +46,17 @@ func WorkoutTypeName(ctx context.Context, wt database.WorkoutType) string {
 	return i18n.T(ctx, wt.StringT())
 }
 
+// WorkoutTypeFilterName is the label shown in workout type filters. Custom
+// subtypes are prefixed with the localized Other label so a subtype named
+// "running" cannot be confused with the built-in Running type.
+func WorkoutTypeFilterName(ctx context.Context, wt database.WorkoutType) string {
+	if wt.IsCustom() {
+		return i18n.T(ctx, database.WorkoutTypeOther.StringT()) + ": " + wt.CustomTypeName()
+	}
+
+	return WorkoutTypeName(ctx, wt)
+}
+
 // WorkoutTypeIcon returns the icon name for a workout type. Custom subtypes use
 // the "other" icon.
 func WorkoutTypeIcon(wt database.WorkoutType) string {
@@ -58,18 +69,41 @@ func WorkoutTypeIcon(wt database.WorkoutType) string {
 
 // WorkoutTypesByCount returns the workout types the user actually has
 // workouts for, ordered by count and then by name. This includes user-defined
-// types.
+// types and keeps the umbrella Other type whenever any Other workout exists.
 func WorkoutTypesByCount(counts map[database.WorkoutType]int) []database.WorkoutType {
 	types := make([]database.WorkoutType, 0, len(counts))
+	otherCount := 0
 
 	for wt, count := range counts {
-		if count > 0 && wt != "" && wt != database.WorkoutTypeAutoDetect && wt != database.WorkoutTypeUnknown {
-			types = append(types, wt)
+		if count <= 0 {
+			continue
 		}
+
+		if wt == database.WorkoutTypeOther || wt.IsCustom() {
+			otherCount += count
+		}
+
+		if wt == "" || wt == database.WorkoutTypeAutoDetect || wt == database.WorkoutTypeUnknown {
+			continue
+		}
+
+		types = append(types, wt)
+	}
+
+	if otherCount > 0 && !slices.Contains(types, database.WorkoutTypeOther) {
+		types = append(types, database.WorkoutTypeOther)
+	}
+
+	countFor := func(wt database.WorkoutType) int {
+		if wt == database.WorkoutTypeOther {
+			return otherCount
+		}
+
+		return counts[wt]
 	}
 
 	slices.SortFunc(types, func(a, b database.WorkoutType) int {
-		if c := cmp.Compare(counts[b], counts[a]); c != 0 {
+		if c := cmp.Compare(countFor(b), countFor(a)); c != 0 {
 			return c
 		}
 

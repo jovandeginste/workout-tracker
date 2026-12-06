@@ -776,7 +776,7 @@ func WorkoutTypeFilter(types []database.WorkoutType, selected []database.Workout
 			return templ_7745c5c3_Err
 		}
 		for i, wt := range types {
-			templ_7745c5c3_Err = SelectablePill(fmt.Sprintf("type_%d", i), "type", wt.String(), helpers.WorkoutTypeName(ctx, wt), "pill-compact", "", slices.Contains(selected, wt)).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = SelectablePill(fmt.Sprintf("type_%d", i), "type", wt.String(), helpers.WorkoutTypeFilterName(ctx, wt), "pill-compact", "", slices.Contains(selected, wt)).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
