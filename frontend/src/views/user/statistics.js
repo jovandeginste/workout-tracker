@@ -1,7 +1,12 @@
 import ApexCharts from "apexcharts";
 import { chartTheme, saveConfig } from "../../chart";
 import { formatDuration } from "../../helpers.js";
-import { colorForType, trendCutoffFromSince, trendSegments } from "../../trend";
+import {
+  colorForType,
+  matchesWorkoutTypes,
+  trendCutoffFromSince,
+  trendSegments,
+} from "../../trend";
 
 class WtStatistic extends HTMLElement {
   constructor() {
@@ -156,9 +161,8 @@ class WtStatistic extends HTMLElement {
   }
 
   getSeriesData() {
-    const entries = Object.entries(this.stats.buckets).filter(
-      ([type]) =>
-        this.workoutTypes.length === 0 || this.workoutTypes.includes(type),
+    const entries = Object.entries(this.stats.buckets).filter(([type]) =>
+      matchesWorkoutTypes(this.workoutTypes, type),
     );
 
     return entries
@@ -343,7 +347,7 @@ class RouteSegmentTrendStatistic extends HTMLElement {
             : "";
 
           return `<div style="padding:8px;font-size:12px;line-height:1.5">
-            <div style="font-weight:600">${series.name}</div>
+            <div style="font-weight:600">${this.escapeHtml(series.name)}</div>
             ${segment}
             <div>${this.translations.date || "Date"}: ${new Date(point.x).toLocaleDateString()}</div>
             <div>${Number(point.y).toFixed(1)} ${this.speedUnit}</div>
@@ -388,9 +392,8 @@ class RouteSegmentTrendStatistic extends HTMLElement {
   }
 
   getSeriesData() {
-    const entries = Object.entries(this.pointsByType()).filter(
-      ([type]) =>
-        this.workoutTypes.length === 0 || this.workoutTypes.includes(type),
+    const entries = Object.entries(this.pointsByType()).filter(([type]) =>
+      matchesWorkoutTypes(this.workoutTypes, type),
     );
 
     return entries.flatMap(([type, points]) => {
@@ -400,7 +403,12 @@ class RouteSegmentTrendStatistic extends HTMLElement {
         (point) => cutoff === null || point.x >= cutoff,
       );
       const segments = trendSegments(visiblePoints, this.trendBreakDetection);
-      const typeLabel = this.translations[type] || type;
+      const typeLabel = Object.prototype.hasOwnProperty.call(
+        this.translations,
+        type,
+      )
+        ? this.translations[type]
+        : type;
       const color = colorForType(type);
 
       const series = [
@@ -448,7 +456,7 @@ class RouteSegmentTrendStatistic extends HTMLElement {
       });
 
       return result;
-    }, {});
+    }, Object.create(null));
   }
 }
 
@@ -520,8 +528,8 @@ class WtDistancePaceStat extends HTMLElement {
       const type = point.type || "unknown";
       const name = point.localType || type;
 
-      if (!series.has(name)) {
-        series.set(name, {
+      if (!series.has(type)) {
+        series.set(type, {
           name,
           color: colorForType(type),
           data: [],
@@ -530,7 +538,7 @@ class WtDistancePaceStat extends HTMLElement {
 
       const localDistance = distance / factor;
 
-      series.get(name).data.push({
+      series.get(type).data.push({
         x: localDistance,
         y: factor / speed,
         date: point.date,
@@ -583,7 +591,7 @@ class WtDistancePaceStat extends HTMLElement {
           const date = new Date(point.date).toLocaleDateString();
 
           return `<div style="padding:8px;font-size:12px;line-height:1.5">
-            <div style="font-weight:600">${name}</div>
+            <div style="font-weight:600">${this.escapeHtml(name)}</div>
             <div>${this.translations.date || "Date"}: ${date}</div>
             <div>${this.translations.distance || "Distance"}: ${point.distance.toFixed(1)} ${this.distanceUnit()}</div>
             <div>${this.translations.pace || "Pace"}: ${this.formatPace(point.y)} ${this.tempoUnit()}</div>
