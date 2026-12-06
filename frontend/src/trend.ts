@@ -39,6 +39,20 @@ export function colorForType(type: string): string {
   return PALETTE[hash];
 }
 
+// matchesWorkoutTypes reports whether a display type is part of the selected
+// filter types. Selecting "other" includes custom subtypes ("other:<label>").
+export function matchesWorkoutTypes(types: string[], type: string): boolean {
+  if (!types || types.length === 0) {
+    return true;
+  }
+
+  if (types.includes(type)) {
+    return true;
+  }
+
+  return types.includes("other") && type.startsWith("other:");
+}
+
 export function average(points: ChartPoint[]): number {
   return points.reduce((sum, point) => sum + point.y, 0) / points.length;
 }
