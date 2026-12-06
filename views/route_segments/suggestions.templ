@@ -135,9 +135,9 @@ templ Suggestions(suggestions []*database.RouteSegmentSuggestion, steps []float6
 										</a>
 									</td>
 									<td>
-										<div title={ i18n.T(ctx, suggestion.WorkoutType.StringT()) }>
+										<div title={ helpers.WorkoutTypeName(ctx, suggestion.WorkoutType) }>
 											@helpers.IconFor(suggestion.WorkoutType.String())
-											{ i18n.T(ctx, suggestion.WorkoutType.StringT()) }
+											{ helpers.WorkoutTypeName(ctx, suggestion.WorkoutType) }
 										</div>
 									</td>
 									<td>@templ.Raw(helpers.BoolToHTML(suggestion.Circular))</td>
