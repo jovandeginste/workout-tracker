@@ -19,12 +19,12 @@
     "totalDistance": 6787.64,
     "totalDistance2D": 6787.64,
     "totalDuration": "1h44m2s",
-    "pauseDuration": "25m48s",
+    "pauseDuration": "1h20m44s",
     "maxSpeed": 7.154,
     "maxCadence": 0,
     "maxPower": 0,
     "averageSpeed": 1.087414,
-    "averageSpeedNoPause": 1.446025,
+    "averageSpeedNoPause": 4.85525,
     "averageCadence": 0,
     "averagePower": 0,
     "minElevation": -49.304073,
@@ -41,7 +41,7 @@
       "temperature"
     ],
     "pointsCount": 1408,
-    "pointsDigest": "6aa5de323f30e9e71cb28bb520ab53e8fc4812e9ad56e277ee879e12951972a3",
+    "pointsDigest": "a5aac38891de996ff16e709d3f612de45e36277dce00e4dd02a03f8c788e51c9",
     "firstPoint": {
       "time": "2025-09-15T08:00:21Z",
       "lat": 0,
@@ -66,8 +66,8 @@
       "elevation": -7,
       "distance": 6.39,
       "distance2D": 6.39,
-      "totalDistance": 6787.64,
-      "totalDistance2D": 6787.64,
+      "totalDistance": 6774.86,
+      "totalDistance2D": 6774.86,
       "duration": "1s",
       "totalDuration": "1h44m2s",
       "slopeGrade": -0.008322,
@@ -80,6 +80,6 @@
     },
     "climbs": [],
     "heatmapPointsCount": 130,
-    "heatmapPointsDigest": "9d196baa7bbaa5e9851d24600159fa353c79af7ba860545b97d89e42c01b5b7b"
+    "heatmapPointsDigest": "f709d3c96d56fbdecddfa57132772b7be0ff053d91b4e7e19e3b73c459b5439b"
   }
 }

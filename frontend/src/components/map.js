@@ -47,6 +47,7 @@ class WtMap extends HTMLElement {
       slopeName: mapConfig.SlopeName,
       liftName: mapConfig.LiftName,
       climbsName: mapConfig.ClimbsName,
+      pauseName: mapConfig.PauseName,
       labels: mapConfig.Labels || {},
       streetsName: mapConfig.StreetsName,
       aerialName: mapConfig.AerialName,
@@ -56,6 +57,9 @@ class WtMap extends HTMLElement {
     this.segmentLayerGroup = L.featureGroup();
     this.workout = JSON.parse(
       document.getElementById(this.getAttribute("data-el")).textContent,
+    );
+    this.pauseSegments = (this.workout?.segments?.Data || []).filter(
+      (segment) => segment.kind === "pause",
     );
     this.preferredUnits = JSON.parse(
       document.getElementById(this.getAttribute("preferred-units-el"))
@@ -89,6 +93,7 @@ class WtMap extends HTMLElement {
     this.segmentHighlightLayer = L.featureGroup().addTo(map);
 
     let prevPoint;
+    let prevIndex;
     const hasSpeed = !!this.workout.speed?.Data?.length;
     // Add points with tooltip to map.
     let speedLayerGroup;
@@ -125,16 +130,19 @@ class WtMap extends HTMLElement {
         );
 
         // Elevation
-        polyLineProperties["color"] = this.getColor(
-          (elevation - this.config.minElevation) /
-            (this.config.maxElevation - this.config.minElevation),
-        );
-        L.polyline([prevPoint, p], polyLineProperties).addTo(
-          elevationLayerGroup,
-        );
+        if (!this.connectionPaused(prevIndex, i)) {
+          polyLineProperties["color"] = this.getColor(
+            (elevation - this.config.minElevation) /
+              (this.config.maxElevation - this.config.minElevation),
+          );
+          L.polyline([prevPoint, p], polyLineProperties).addTo(
+            elevationLayerGroup,
+          );
+        }
       }
 
       prevPoint = p;
+      prevIndex = i;
     });
 
     this.trackLayers = {
@@ -161,6 +169,7 @@ class WtMap extends HTMLElement {
 
     annotations.startEnd.addTo(map);
     annotations.climbs.addTo(map);
+    annotations.pauses.addTo(map);
     liftsOverlay.addTo(map);
 
     if (positions.length > 0) {
@@ -185,6 +194,10 @@ class WtMap extends HTMLElement {
       (liftHaloGroup || annotations.lifts.getLayers().length > 0)
     ) {
       overlays[this.config.liftName] = liftsOverlay;
+    }
+
+    if (this.config.pauseName && annotations.pauses.getLayers().length > 0) {
+      overlays[this.config.pauseName] = annotations.pauses;
     }
 
     L.control.scale().addTo(map);
@@ -294,20 +307,34 @@ class WtMap extends HTMLElement {
     const group = new L.featureGroup();
 
     let prevPoint;
+    let prevIndex;
     positions.forEach((p, i) => {
       if (p === null) {
         return;
       }
 
-      if (prevPoint) {
+      if (prevPoint && !this.connectionPaused(prevIndex, i)) {
         polyLineProperties.color = colorFor(i);
         group.addLayer(L.polyline([prevPoint, p], polyLineProperties));
       }
 
       prevPoint = p;
+      prevIndex = i;
     });
 
     return group;
+  }
+
+  // connectionPaused reports whether the line between two positions is part of
+  // a pause. Those lines are drawn separately as a dotted pause overlay.
+  connectionPaused(prevIndex, index) {
+    if (prevIndex === undefined || prevIndex === null) {
+      return false;
+    }
+
+    return this.pauseSegments.some(
+      (segment) => prevIndex >= segment.startIdx && index <= segment.endIdx,
+    );
   }
 
   getLiftHaloLayerGroup() {
@@ -334,6 +361,7 @@ class WtMap extends HTMLElement {
     const startEnd = new L.featureGroup();
     const climbs = new L.featureGroup();
     const lifts = new L.featureGroup();
+    const pauses = new L.featureGroup();
 
     const allPositions = this.workout.position.Data;
     const positions = allPositions.filter((x) => x !== null);
@@ -361,6 +389,11 @@ class WtMap extends HTMLElement {
     }
 
     for (const segment of this.workout.segments?.Data || []) {
+      if (segment.kind === "pause") {
+        this.addPauseAnnotation(pauses, segment);
+        continue;
+      }
+
       const group = segment.kind === "lift" ? lifts : climbs;
       const markers = [
         this.getSegmentAnnotation(segment, "start"),
@@ -378,7 +411,68 @@ class WtMap extends HTMLElement {
       }
     }
 
-    return { startEnd, climbs, lifts };
+    return { startEnd, climbs, lifts, pauses };
+  }
+
+  addPauseAnnotation(group, segment) {
+    const positions = this.workout.position.Data.slice(
+      segment.startIdx,
+      segment.endIdx + 1,
+    ).filter((p) => p !== null);
+
+    const markers = [
+      this.getPauseAnnotation(segment, "start"),
+      this.getPauseAnnotation(segment, "end"),
+    ];
+
+    if (positions.length >= 2) {
+      const label = this.label("pause", "Pause");
+      const line = L.polyline(positions, {
+        color: "#4b5563",
+        weight: 5,
+        opacity: 0.9,
+        dashArray: "6 8",
+        interactive: true,
+      })
+        .bindTooltip(`<b>${label}</b> — ${formatDuration(segment.duration)}`, {
+          sticky: true,
+        })
+        .addTo(group);
+
+      line.on("mouseover", () => this.highlightSegment(segment, markers));
+      line.on("mouseout", () => {
+        this.clearSegmentHighlight();
+        this.restoreSegmentHighlight();
+      });
+      line.on("click", () => this.toggleSegmentSelection(segment, markers));
+    }
+
+    for (const marker of markers) {
+      marker.on("mouseover", () => this.highlightSegment(segment, markers));
+      marker.on("mouseout", () => {
+        this.clearSegmentHighlight();
+        this.restoreSegmentHighlight();
+      });
+      marker.on("click", () => this.toggleSegmentSelection(segment, markers));
+      group.addLayer(marker);
+    }
+  }
+
+  getPauseAnnotation(segment, which) {
+    const glyph = "❚❚";
+    const name = this.label("pause", "Pause");
+    const html = `<span class="wt-map-badge wt-map-badge-pause wt-map-badge-${which}">${glyph}<b>${segment.index}</b></span>`;
+    const when = this.label(which, which);
+    const tooltip = `<b>${name} ${segment.index}</b> — ${when}<br>${formatDuration(segment.duration)}`;
+
+    return L.marker(segment[which], {
+      icon: this.getAnnotationIcon(html),
+      keyboard: false,
+    }).bindTooltip(tooltip, {
+      direction: "top",
+      offset: [0, -10],
+      opacity: 0.95,
+    });
   }
 
   getAnnotationIcon(html) {
@@ -447,12 +541,13 @@ class WtMap extends HTMLElement {
 
     if (positions.length > 1) {
       const isLift = segment.kind === "lift";
+      const isPause = segment.kind === "pause";
 
       L.polyline(positions, {
         pane: "segmentHighlight",
-        color: isLift ? "#fbbf24" : "#fff",
-        weight: isLift ? 10 : 9,
-        opacity: isLift ? 1 : 0.9,
+        color: isLift ? "#fbbf24" : isPause ? "#4b5563" : "#fff",
+        weight: isLift || isPause ? 10 : 9,
+        opacity: isLift || isPause ? 1 : 0.9,
         interactive: false,
       }).addTo(this.segmentHighlightLayer);
     }
@@ -640,6 +735,10 @@ class WtMap extends HTMLElement {
   }
 
   fitSegmentBounds() {
+    if (this.segmentLayerGroup.getLayers().length === 0) {
+      return;
+    }
+
     this.map.fitBounds(this.segmentLayerGroup.getBounds(), {
       animate: false,
       padding: [20, 20],

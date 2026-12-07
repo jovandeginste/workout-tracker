@@ -1,6 +1,7 @@
 package database
 
 import (
+	"math"
 	"time"
 
 	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
@@ -63,7 +64,7 @@ func applyExtensionValue(g *gpx.GPX, key string, dst *float64) {
 // applyDevicePause derives the pause duration from the device timer time.
 func applyDevicePause(g *gpx.GPX, data *MapData) {
 	timer, ok := gpxExtensionValue(g, converters.ExtensionTotalTimerTime)
-	if !ok || timer <= 0 {
+	if !ok || timer <= 0 || math.IsNaN(timer) || math.IsInf(timer, 0) {
 		return
 	}
 

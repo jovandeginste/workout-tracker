@@ -385,6 +385,11 @@ definitions:
         type: array
       id:
         type: integer
+      lifts:
+        description: Auto-detected lift/uplift segments
+        items:
+          $ref: '#/definitions/database.Segment'
+        type: array
       maxCadence:
         description: The maximum cadence of the workout
         type: number
@@ -406,6 +411,11 @@ definitions:
       pauseDuration:
         description: The total pause duration of the workout
         type: integer
+      pauses:
+        description: Detected pauses in the track
+        items:
+          $ref: '#/definitions/database.Segment'
+        type: array
       start:
         description: The start time of the workout
         type: string
@@ -486,6 +496,9 @@ definitions:
       lng:
         description: The longitude of the point
         type: number
+      paused:
+        description: Whether the timer was paused on this point
+        type: boolean
       slopeGrade:
         description: The grade of the slope at this point
         type: number
@@ -711,10 +724,14 @@ definitions:
     enum:
     - climb
     - descent
+    - lift
+    - pause
     type: string
     x-enum-varnames:
     - SlopeKindClimb
     - SlopeKindDescent
+    - SlopeKindLift
+    - SlopeKindPause
   database.Statistics:
     properties:
       bucketFormat:
@@ -780,7 +797,7 @@ definitions:
       createdAt:
         type: string
       custom_type:
-        description: The type of the workout, custom
+        description: The custom subtype of the workout, used for display and grouping
         type: string
       data:
         allOf:

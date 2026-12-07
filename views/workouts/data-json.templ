@@ -116,6 +116,10 @@ func addDetails(ctx context.Context, data map[string]*helpers.Dataset, w *databa
 	for _, lift := range w.Data.Lifts {
 		data["segments"].Data = append(data["segments"].Data, segmentToMap(lift))
 	}
+
+	for _, pause := range w.Data.Pauses {
+		data["segments"].Data = append(data["segments"].Data, segmentToMap(pause))
+	}
 }
 
 // mapSegment is the map representation of a climb, descent or lift.

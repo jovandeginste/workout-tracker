@@ -77,6 +77,7 @@ type MapData struct {
 	WorkoutID     uint64    `gorm:"not null;uniqueIndex" json:"workoutID"` // The workout this data belongs to
 	Climbs        []Segment `gorm:"serializer:json" json:"climbs"`         // Auto-detected climbs
 	Lifts         []Segment `gorm:"serializer:json" json:"lifts"`          // Auto-detected lift/uplift segments
+	Pauses        []Segment `gorm:"serializer:json" json:"pauses"`         // Detected pauses in the track
 	converters.WorkoutData
 }
 
@@ -102,17 +103,18 @@ type MapCenter struct {
 type MapPoint struct {
 	Time time.Time `json:"time"` // The time the point was recorded
 
-	ExtraMetrics    ExtraMetrics  `json:"extraMetrics"`    // Extra metrics at this point
-	Lat             float64       `json:"lat"`             // The latitude of the point
-	Lng             float64       `json:"lng"`             // The longitude of the point
-	Elevation       float64       `json:"elevation"`       // The elevation of the point
-	Distance        float64       `json:"distance"`        // The distance from the previous point
-	Distance2D      float64       `json:"distance2D"`      // The 2D distance from the previous point
-	TotalDistance   float64       `json:"totalDistance"`   // The total distance of the workout up to this point
-	TotalDistance2D float64       `json:"totalDistance2D"` // The total 2D distance of the workout up to this point
-	Duration        time.Duration `json:"duration"`        // The duration from the previous point
-	TotalDuration   time.Duration `json:"totalDuration"`   // The total duration of the workout up to this point
-	SlopeGrade      float64       `json:"slopeGrade"`      // The grade of the slope at this point
+	ExtraMetrics    ExtraMetrics  `json:"extraMetrics"`     // Extra metrics at this point
+	Lat             float64       `json:"lat"`              // The latitude of the point
+	Lng             float64       `json:"lng"`              // The longitude of the point
+	Elevation       float64       `json:"elevation"`        // The elevation of the point
+	Distance        float64       `json:"distance"`         // The distance from the previous point
+	Distance2D      float64       `json:"distance2D"`       // The 2D distance from the previous point
+	TotalDistance   float64       `json:"totalDistance"`    // The total distance of the workout up to this point
+	TotalDistance2D float64       `json:"totalDistance2D"`  // The total 2D distance of the workout up to this point
+	Duration        time.Duration `json:"duration"`         // The duration from the previous point
+	TotalDuration   time.Duration `json:"totalDuration"`    // The total duration of the workout up to this point
+	SlopeGrade      float64       `json:"slopeGrade"`       // The grade of the slope at this point
+	Paused          bool          `json:"paused,omitempty"` // Whether the timer was paused on this point
 }
 
 func (m *MapCenter) ToOrbPoint() *orb.Point {
@@ -252,6 +254,10 @@ const stoppedSpeedThreshold = 1.0
 // IsMoving reports whether the athlete was moving between the previous point
 // and this point.
 func (m *MapPoint) IsMoving() bool {
+	if m.Paused {
+		return false
+	}
+
 	return m.AverageSpeed()*3.6 > stoppedSpeedThreshold
 }
 
@@ -655,7 +661,7 @@ func (t *distanceTracker) step(prev, pt *gpx.GPXPoint) (float64, float64) {
 func gpxAsMapData(gpxContent *gpx.GPX, workoutType WorkoutType, ignoreElevation, ignoreDeviceValues bool) *MapData {
 	data := createMapData(gpxContent, ignoreElevation)
 
-	points := allGPXPoints(gpxContent)
+	points := gpxPointsBySegment(gpxContent)
 	if len(points) < 2 {
 		return data
 	}
@@ -664,16 +670,72 @@ func gpxAsMapData(gpxContent *gpx.GPX, workoutType WorkoutType, ignoreElevation,
 		ignoreElevation:    ignoreElevation,
 		ignoreDeviceValues: ignoreDeviceValues,
 	}
-	tracker.observe(&points[0])
 
-	var (
-		totalTime time.Duration
-		prevPt    *gpx.GPXPoint
-	)
+	built := buildGPXMapPoints(gpxContent, tracker, points)
 
-	data.Details = &MapDataDetails{}
+	data.Details = &MapDataDetails{Points: built.points}
+	data.Pauses = buildPauses(built.points)
 
-	for _, pt := range points {
+	if paused := totalPauseDuration(data.Pauses); paused > 0 {
+		if built.hasEventPauses {
+			data.PauseDuration = paused
+		} else {
+			data.PauseDuration += paused
+		}
+	}
+
+	data.TotalDistance = built.totalDistance
+	data.TotalDistance2D = built.totalDistance2D
+	data.TotalDuration = built.totalTime
+
+	applyDeviceValues(gpxContent, data, ignoreElevation, ignoreDeviceValues)
+
+	if workoutType.AutoDetectLifts() {
+		data.Lifts = DetectLiftSegments(data.Details.Points)
+	}
+
+	if len(data.Lifts) > 0 {
+		applyLiftExclusions(data, workoutType)
+	} else {
+		data.updateMaxSpeed(gpxContent, workoutType, ignoreDeviceValues)
+	}
+
+	if data.TotalDuration > 0 {
+		data.AverageSpeed = data.TotalDistance / data.TotalDuration.Seconds()
+
+		pdDiff := data.TotalDuration - data.PauseDuration
+		if pdDiff > 0 {
+			data.AverageSpeedNoPause = data.TotalDistance / pdDiff.Seconds()
+		}
+	}
+
+	data.correctNaN()
+	data.UpdateExtraMetrics()
+	data.Details.UpdateHeatmapPoints()
+
+	return data
+}
+
+type gpxMapPointData struct {
+	points          []MapPoint
+	totalTime       time.Duration
+	totalDistance   float64
+	totalDistance2D float64
+	hasEventPauses  bool
+}
+
+// buildGPXMapPoints turns the GPX track points into workout points. Segment
+// boundaries and device pause flags break the distance chain without breaking
+// the elapsed time.
+func buildGPXMapPoints(gpxContent *gpx.GPX, tracker *distanceTracker, refs []gpxPointWithSegment) gpxMapPointData {
+	result := gpxMapPointData{}
+
+	tracker.observe(&refs[0].Point)
+
+	var prevPt *gpx.GPXPoint
+
+	for _, ref := range refs {
+		pt := ref.Point
 		newPoint := MapPoint{
 			Elevation: pt.Elevation.Value(),
 			Time:      pt.Timestamp,
@@ -686,17 +748,37 @@ func gpxAsMapData(gpxContent *gpx.GPX, workoutType WorkoutType, ignoreElevation,
 			newPoint.Lng = pt.Point.Longitude
 		}
 
+		pausedByDevice := pointPauseFlag(&pt)
+		if pausedByDevice {
+			result.hasEventPauses = true
+		}
+
+		boundary := prevPt != nil && ref.NewSegment
+		paused := pausedByDevice
+		if boundary && pt.Timestamp.Sub(prevPt.Timestamp) >= pauseMinDuration {
+			paused = true
+		}
+
 		if prevPt != nil {
 			newPoint.Distance, newPoint.Distance2D = tracker.step(prevPt, &pt)
 			newPoint.Duration = pt.Timestamp.Sub(prevPt.Timestamp)
 
-			tracker.add(newPoint.Distance, newPoint.Distance2D)
-			totalTime += newPoint.Duration
+			// The distance between two GPX segments was not recorded, and a
+			// paused point should not add distance to the workout either.
+			if paused || boundary {
+				newPoint.Distance = 0
+				newPoint.Distance2D = 0
+			} else {
+				tracker.add(newPoint.Distance, newPoint.Distance2D)
+			}
+
+			result.totalTime += newPoint.Duration
 		}
 
+		newPoint.Paused = paused
 		newPoint.TotalDistance = tracker.totalDistance
 		newPoint.TotalDistance2D = tracker.totalDistance2D
-		newPoint.TotalDuration = totalTime
+		newPoint.TotalDuration = result.totalTime
 
 		extraMetrics := ExtraMetrics{}
 
@@ -705,44 +787,18 @@ func gpxAsMapData(gpxContent *gpx.GPX, workoutType WorkoutType, ignoreElevation,
 		}
 
 		extraMetrics.ParseGPXExtensions(pt.Extensions)
+		delete(extraMetrics, "paused")
 
 		newPoint.ExtraMetrics = extraMetrics
 		prevPt = &pt
 
-		data.Details.Points = append(data.Details.Points, newPoint)
+		result.points = append(result.points, newPoint)
 	}
 
-	data.TotalDistance = tracker.totalDistance
-	data.TotalDistance2D = tracker.totalDistance2D
-	data.TotalDuration = totalTime
+	result.totalDistance = tracker.totalDistance
+	result.totalDistance2D = tracker.totalDistance2D
 
-	applyDeviceValues(gpxContent, data, ignoreElevation, ignoreDeviceValues)
-
-	if workoutType.AutoDetectLifts() {
-		data.Lifts = DetectLiftSegments(data.Details.Points)
-	}
-
-	if len(data.Lifts) > 0 {
-		applyLiftExclusions(data, workoutType)
-		totalTime = data.TotalDuration
-	} else {
-		data.updateMaxSpeed(gpxContent, workoutType, ignoreDeviceValues)
-	}
-
-	if totalTime > 0 {
-		data.AverageSpeed = data.TotalDistance / totalTime.Seconds()
-
-		pdDiff := totalTime - data.PauseDuration
-		if pdDiff > 0 {
-			data.AverageSpeedNoPause = data.TotalDistance / pdDiff.Seconds()
-		}
-	}
-
-	data.correctNaN()
-	data.UpdateExtraMetrics()
-	data.Details.UpdateHeatmapPoints()
-
-	return data
+	return result
 }
 
 func applyLiftExclusions(data *MapData, workoutType WorkoutType) {

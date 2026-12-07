@@ -129,6 +129,7 @@ type MapConfig struct {
 	SlopeName     string
 	LiftName      string
 	ClimbsName    string
+	PauseName     string
 	Labels        map[string]string
 	StreetsName   string
 	AerialName    string
