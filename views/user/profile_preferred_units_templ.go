@@ -167,7 +167,7 @@ func profileTotalsShow(types database.WorkoutTypeList) templ.Component {
 		}
 		for _, wt := range helpers.WorkoutTypes() {
 			if wt.IsDistance() {
-				templ_7745c5c3_Err = partials.SelectablePill("totals_show_"+wt.String(), "totals_show", wt.String(), i18n.T(ctx, wt.StringT()), "", "", types.Has(wt)).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = partials.SelectablePill("totals_show_"+wt.String(), "totals_show", wt.String(), helpers.WorkoutTypeName(ctx, wt), "", "", types.Has(wt)).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -188,7 +188,7 @@ func totalsShowSummary(ctx context.Context, types database.WorkoutTypeList) stri
 
 	names := make([]string, 0, len(types))
 	for _, wt := range types {
-		names = append(names, i18n.T(ctx, wt.StringT()))
+		names = append(names, helpers.WorkoutTypeName(ctx, wt))
 	}
 
 	return strings.Join(names, ", ")

@@ -105,7 +105,7 @@ func GetHeatmapPointsForUsers(db *gorm.DB, userIDs []uint64, types []WorkoutType
 	}
 
 	if len(types) > 0 {
-		query = query.Where("workouts.type IN ?", types)
+		query = FilterWorkoutTypes(query, types)
 	}
 
 	if len(equipment) > 0 {

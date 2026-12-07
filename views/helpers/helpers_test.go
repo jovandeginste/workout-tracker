@@ -7,7 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/invopop/ctxi18n"
 	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
+	apptranslations "github.com/jovandeginste/workout-tracker/v2/translations"
 	"github.com/labstack/echo/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -29,6 +31,38 @@ func userLinkContext() context.Context {
 	})
 
 	return context.WithValue(context.Background(), "echo", e)
+}
+
+func TestWorkoutTypesByCount_KeepsOtherUmbrella(t *testing.T) {
+	custom := database.CustomWorkoutType("alpine climbing")
+	types := WorkoutTypesByCount(map[database.WorkoutType]int{
+		database.WorkoutTypeRunning: 3,
+		custom:                      2,
+	})
+
+	assert.Equal(t, []database.WorkoutType{
+		database.WorkoutTypeRunning,
+		database.WorkoutTypeOther,
+		custom,
+	}, types)
+}
+
+func TestWorkoutTypesByCount_OmitsOtherWithoutWorkouts(t *testing.T) {
+	types := WorkoutTypesByCount(map[database.WorkoutType]int{
+		database.WorkoutTypeRunning: 1,
+	})
+
+	assert.Equal(t, []database.WorkoutType{database.WorkoutTypeRunning}, types)
+}
+
+func TestWorkoutTypeFilterName(t *testing.T) {
+	require.NoError(t, ctxi18n.LoadWithDefault(apptranslations.FS(), "en"))
+
+	ctx, err := ctxi18n.WithLocale(context.Background(), "en")
+	require.NoError(t, err)
+
+	assert.Equal(t, "other: alpine climbing", WorkoutTypeFilterName(ctx, database.CustomWorkoutType("alpine climbing")))
+	assert.Equal(t, "running", WorkoutTypeFilterName(ctx, database.WorkoutTypeRunning))
 }
 
 func TestUserLink(t *testing.T) {
