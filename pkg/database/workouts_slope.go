@@ -22,10 +22,11 @@ const (
 	StateInSegment       SlopeState = "IN_SEGMENT"
 	StateEvaluatingPause SlopeState = "EVALUATING_PAUSE"
 
-	// Kindes of slope
+	// Kinds of detected segments
 	SlopeKindClimb   SlopeKind = "climb"
 	SlopeKindDescent SlopeKind = "descent"
 	SlopeKindLift    SlopeKind = "lift"
+	SlopeKindPause   SlopeKind = "pause"
 
 	// Climb categories
 	CategoryHorsCategorie Category = "Hors Catégorie"

@@ -682,6 +682,10 @@
   --badge-color: #f59e0b;
 }
 
+.wt-map-badge-pause {
+  --badge-color: #4b5563;
+}
+
 .dark .wt-map-badge {
   background: #171717;
 }

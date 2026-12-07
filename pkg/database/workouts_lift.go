@@ -134,6 +134,12 @@ func liftPointMoves(point MapPoint) bool {
 }
 
 func newLiftSegment(points []MapPoint, start, end int) (Segment, bool) {
+	for i := start; i <= end; i++ {
+		if points[i].Paused {
+			return Segment{}, false
+		}
+	}
+
 	startPoint := points[start]
 	endPoint := points[end]
 	duration := endPoint.TotalDuration - startPoint.TotalDuration

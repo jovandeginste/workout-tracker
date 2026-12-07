@@ -1374,6 +1374,13 @@ const docTemplate = `{
                 "id": {
                     "type": "integer"
                 },
+                "lifts": {
+                    "description": "Auto-detected lift/uplift segments",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/database.Segment"
+                    }
+                },
                 "maxCadence": {
                     "description": "The maximum cadence of the workout",
                     "type": "number"
@@ -1401,6 +1408,13 @@ const docTemplate = `{
                 "pauseDuration": {
                     "description": "The total pause duration of the workout",
                     "type": "integer"
+                },
+                "pauses": {
+                    "description": "Detected pauses in the track",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/database.Segment"
+                    }
                 },
                 "start": {
                     "description": "The start time of the workout",
@@ -1514,6 +1528,10 @@ const docTemplate = `{
                 "lng": {
                     "description": "The longitude of the point",
                     "type": "number"
+                },
+                "paused": {
+                    "description": "Whether the timer was paused on this point",
+                    "type": "boolean"
                 },
                 "slopeGrade": {
                     "description": "The grade of the slope at this point",
@@ -1840,11 +1858,15 @@ const docTemplate = `{
             "type": "string",
             "enum": [
                 "climb",
-                "descent"
+                "descent",
+                "lift",
+                "pause"
             ],
             "x-enum-varnames": [
                 "SlopeKindClimb",
-                "SlopeKindDescent"
+                "SlopeKindDescent",
+                "SlopeKindLift",
+                "SlopeKindPause"
             ]
         },
         "database.Statistics": {
@@ -1941,7 +1963,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "custom_type": {
-                    "description": "The type of the workout, custom",
+                    "description": "The custom subtype of the workout, used for display and grouping",
                     "type": "string"
                 },
                 "data": {

@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/muktihari/fit/decoder"
@@ -67,14 +68,132 @@ func ParseFit(content []byte) (*gpx.GPX, error) {
 	})
 
 	fc := newFitConverter(act)
+	pauseIntervals := fitPauseIntervals(act)
+
+	var prev time.Time
 
 	for _, r := range act.Records {
 		p := fc.fitRecToGPXPt(r)
 
+		var paused bool
+		if prev.IsZero() {
+			paused = pauseIntervalContains(pauseIntervals, r.Timestamp)
+		} else {
+			paused = pauseIntervalOverlaps(pauseIntervals, prev, r.Timestamp)
+		}
+
+		if paused {
+			p.Extensions.Nodes = append(p.Extensions.Nodes, gpx.ExtensionNode{
+				XMLName: xml.Name{Local: "paused"},
+				Data:    "1",
+			})
+		}
+
+		prev = r.Timestamp
 		gpxFile.AppendPoint(p)
 	}
 
 	return gpxFile, nil
+}
+
+// pauseInterval is a period during which the recording device had its timer
+// stopped.
+type pauseInterval struct {
+	start, end time.Time
+}
+
+// fitPauseIntervals extracts the timer stop/start periods from the FIT events
+// and clamps them to the recorded track. Events outside the records (some
+// devices keep logging them for the rest of the day) are ignored.
+func fitPauseIntervals(act *filedef.Activity) []pauseInterval {
+	if len(act.Records) == 0 || len(act.Events) == 0 {
+		return nil
+	}
+
+	first := act.Records[0].Timestamp
+	last := act.Records[len(act.Records)-1].Timestamp
+
+	events := slices.Clone(act.Events)
+	slices.SortStableFunc(events, func(a, b *mesgdef.Event) int {
+		return a.Timestamp.Compare(b.Timestamp)
+	})
+
+	var (
+		intervals []pauseInterval
+		open      *time.Time
+	)
+
+	for _, event := range events {
+		if event.Event != typedef.EventTimer {
+			continue
+		}
+
+		switch event.EventType {
+		case typedef.EventTypeStop, typedef.EventTypeStopAll:
+			// A device can emit several stop events for one pause; keep the
+			// first one so the pause starts at the earliest timestamp.
+			if open == nil {
+				start := event.Timestamp
+				open = &start
+			}
+		case typedef.EventTypeStart:
+			if open != nil {
+				intervals = append(intervals, pauseInterval{start: *open, end: event.Timestamp})
+				open = nil
+			}
+		}
+	}
+
+	if open != nil {
+		intervals = append(intervals, pauseInterval{start: *open, end: last})
+	}
+
+	result := intervals[:0]
+
+	for _, interval := range intervals {
+		if !interval.end.After(first) || !interval.start.Before(last) {
+			continue
+		}
+
+		if interval.start.Before(first) {
+			interval.start = first
+		}
+
+		if interval.end.After(last) {
+			interval.end = last
+		}
+
+		if interval.end.After(interval.start) {
+			result = append(result, interval)
+		}
+	}
+
+	return result
+}
+
+// pauseIntervalContains reports whether the timestamp is inside a paused
+// period.
+func pauseIntervalContains(intervals []pauseInterval, timestamp time.Time) bool {
+	for _, interval := range intervals {
+		if !timestamp.Before(interval.start) && timestamp.Before(interval.end) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// pauseIntervalOverlaps reports whether the period between two records
+// overlaps a paused period. This deliberately also marks the first record
+// after a pause, so its duration carries the paused time.
+func pauseIntervalOverlaps(intervals []pauseInterval, prev, current time.Time) bool {
+	for _, interval := range intervals {
+		if interval.start.Before(current) && interval.end.After(prev) {
+			return true
+		}
+	}
+
+	return false
 }
 
 func newFitConverter(act *filedef.Activity) *fitConverter {
