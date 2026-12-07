@@ -46,7 +46,7 @@ func TestRouteSegment_FindMatches(t *testing.T) {
 	rs, err := NewRouteSegment("", "finsepiste.gpx", []byte(finsepiste))
 	assert.NoError(t, err)
 
-	w1, err := NewWorkout(AnonymousUser(), WorkoutTypeAutoDetect, "", "match.gpx", []byte(track))
+	w1, err := NewWorkout(AnonymousUser(), WorkoutTypeAutoDetect, "", "match.gpx", []byte(trackGPX))
 	assert.NoError(t, err)
 	assert.Len(t, w1, 1)
 
@@ -110,7 +110,7 @@ func TestRouteSegment_StartingPoints_Match(t *testing.T) {
 	rs, err := NewRouteSegment("", "finsepiste.gpx", []byte(finsepiste))
 	assert.NoError(t, err)
 
-	w, err := NewWorkout(AnonymousUser(), WorkoutTypeAutoDetect, "", "match.gpx", []byte(track))
+	w, err := NewWorkout(AnonymousUser(), WorkoutTypeAutoDetect, "", "match.gpx", []byte(trackGPX))
 	assert.NoError(t, err)
 	assert.Len(t, w, 1)
 
@@ -128,7 +128,7 @@ func TestRouteSegment_StartingPoints_MatchSegment(t *testing.T) {
 	rs, err := NewRouteSegment("", "finsepiste.gpx", []byte(finsepiste))
 	assert.NoError(t, err)
 
-	w, err := NewWorkout(AnonymousUser(), WorkoutTypeAutoDetect, "", "match.gpx", []byte(track))
+	w, err := NewWorkout(AnonymousUser(), WorkoutTypeAutoDetect, "", "match.gpx", []byte(trackGPX))
 	assert.NoError(t, err)
 	assert.Len(t, w, 1)
 
@@ -153,7 +153,7 @@ func TestRouteSegment_Match(t *testing.T) {
 	rs, err := NewRouteSegment("", "finsepiste.gpx", []byte(finsepiste))
 	assert.NoError(t, err)
 
-	w, err := NewWorkout(AnonymousUser(), WorkoutTypeAutoDetect, "", "match.gpx", []byte(track))
+	w, err := NewWorkout(AnonymousUser(), WorkoutTypeAutoDetect, "", "match.gpx", []byte(trackGPX))
 	assert.NoError(t, err)
 	assert.Len(t, w, 1)
 

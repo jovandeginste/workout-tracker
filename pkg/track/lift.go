@@ -1,10 +1,8 @@
-package database
+package track
 
 import (
 	"math"
 	"time"
-
-	"github.com/tkrajina/gpxgo/gpx"
 )
 
 const (
@@ -37,9 +35,9 @@ const (
 	liftMaxGainConcentration = 0.35
 )
 
-// DetectLiftSegments finds likely lift/uplift sections: a sustained,
-// mostly straight ascent or descent at a mechanical pace.
-func DetectLiftSegments(points []MapPoint) []Segment {
+// DetectLifts finds likely lift/uplift sections: a sustained, mostly
+// straight ascent or descent at a mechanical pace.
+func DetectLifts(points []Point) []Segment {
 	lifts := []Segment{}
 
 	for start := 0; start < len(points)-1; {
@@ -70,7 +68,7 @@ type pointRange struct {
 // liftRun returns the next stretch of points that moves in one direction. The
 // run ends at the furthest point in that direction once the elevation reverses
 // by more than liftMaxReverse.
-func liftRun(points []MapPoint, start int) (pointRange, bool) {
+func liftRun(points []Point, start int) (pointRange, bool) {
 	direction := 0
 	extreme := start
 	startTime := points[start].TotalDuration
@@ -113,7 +111,7 @@ func liftRun(points []MapPoint, start int) (pointRange, bool) {
 
 // trimLiftRun drops the standing still parts at both ends of a run. Waiting at
 // the bottom station or stopping at the top is not part of the ride.
-func trimLiftRun(points []MapPoint, run pointRange) pointRange {
+func trimLiftRun(points []Point, run pointRange) pointRange {
 	for run.start < run.end && !liftPointMoves(points[run.start+1]) {
 		run.start++
 	}
@@ -125,7 +123,7 @@ func trimLiftRun(points []MapPoint, run pointRange) pointRange {
 	return run
 }
 
-func liftPointMoves(point MapPoint) bool {
+func liftPointMoves(point Point) bool {
 	if point.Duration <= 0 {
 		return false
 	}
@@ -133,7 +131,7 @@ func liftPointMoves(point MapPoint) bool {
 	return point.Distance2D/point.Duration.Seconds() > liftMovingSpeed
 }
 
-func newLiftSegment(points []MapPoint, start, end int) (Segment, bool) {
+func newLiftSegment(points []Point, start, end int) (Segment, bool) {
 	for i := start; i <= end; i++ {
 		if points[i].Paused {
 			return Segment{}, false
@@ -164,7 +162,7 @@ func newLiftSegment(points []MapPoint, start, end int) (Segment, bool) {
 		return Segment{}, false
 	}
 
-	beeline := beelineDistance(startPoint, endPoint)
+	beeline := startPoint.DistanceTo(&endPoint)
 	if beeline == 0 || length/beeline > liftMaxStraightness {
 		return Segment{}, false
 	}
@@ -195,7 +193,7 @@ func newLiftSegment(points []MapPoint, start, end int) (Segment, bool) {
 // liftMovementStats returns how much of the segment was spent moving and how
 // much the moving speed varied. Lifts move almost continuously at a steady
 // pace; skiing up or down does not.
-func liftMovementStats(points []MapPoint) (float64, float64) {
+func liftMovementStats(points []Point) (float64, float64) {
 	var (
 		moving     int
 		count      int
@@ -232,7 +230,7 @@ func liftMovementStats(points []MapPoint) (float64, float64) {
 // liftGainConcentration returns the largest share of the segment's total gain
 // that happens within liftGainWindow. A lift climbs continuously, so this
 // stays small; a stuck altitude that jumps does not.
-func liftGainConcentration(points []MapPoint, start, end int) float64 {
+func liftGainConcentration(points []Point, start, end int) float64 {
 	totalGain := math.Abs(points[end].Elevation - points[start].Elevation)
 	if totalGain == 0 {
 		return 0
@@ -259,7 +257,8 @@ func liftGainConcentration(points []MapPoint, start, end int) float64 {
 	return maxWindowGain / totalGain
 }
 
-func liftPointMask(points []MapPoint, lifts []Segment) []bool {
+// LiftMask reports which points are part of a detected lift.
+func LiftMask(points []Point, lifts []Segment) []bool {
 	mask := make([]bool, len(points))
 
 	for _, lift := range lifts {
@@ -269,11 +268,4 @@ func liftPointMask(points []MapPoint, lifts []Segment) []bool {
 	}
 
 	return mask
-}
-
-func beelineDistance(a, b MapPoint) float64 {
-	return distance2DBetween(
-		gpx.GPXPoint{Point: gpx.Point{Latitude: a.Lat, Longitude: a.Lng}},
-		gpx.GPXPoint{Point: gpx.Point{Latitude: b.Lat, Longitude: b.Lng}},
-	)
 }

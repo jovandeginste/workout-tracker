@@ -44,6 +44,8 @@ information for AI agents to work effectively on this codebase.
 - `pkg/`: Core application logic.
 - `pkg/app/`: HTTP handlers, routes, and application state.
 - `pkg/database/`: GORM models and database interactions.
+- `pkg/track/`: Workout calculations (statistics, climbs, descents, lifts,
+  pauses) on track points.
 - `pkg/converters/`: GPX/FIT/TCX parsing logic.
 - `views/`: UI components using **a-h/templ**.
 - `frontend/`: Frontend source code (Lit components, TypeScript, Tailwind CSS).

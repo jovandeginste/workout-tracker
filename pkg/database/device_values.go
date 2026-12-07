@@ -5,29 +5,10 @@ import (
 	"time"
 
 	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
+	"github.com/jovandeginste/workout-tracker/v2/pkg/track"
 	"github.com/spf13/cast"
 	"github.com/tkrajina/gpxgo/gpx"
 )
-
-// extensionValue returns the numeric value of the first matching extension
-// node, including one level of nested nodes.
-func extensionValue(ext gpx.Extension, key string) (float64, bool) {
-	for i := range ext.Nodes {
-		node := &ext.Nodes[i]
-
-		if name, value := getGPXExtensionKeyValue(node); name == key {
-			return value, true
-		}
-
-		for j := range node.Nodes {
-			if name, value := getGPXExtensionKeyValue(&node.Nodes[j]); name == key {
-				return value, true
-			}
-		}
-	}
-
-	return 0, false
-}
 
 // gpxExtensionValue returns a value from the GPX root extensions.
 func gpxExtensionValue(g *gpx.GPX, key string) (float64, bool) {
@@ -50,7 +31,7 @@ func gpxExtensionValue(g *gpx.GPX, key string) (float64, bool) {
 
 // deviceDistance returns the cumulative distance recorded by the device.
 func deviceDistance(p *gpx.GPXPoint) (float64, bool) {
-	return extensionValue(p.Extensions, "distance")
+	return track.ExtensionValue(p.Extensions, "distance")
 }
 
 // applyExtensionValue overwrites dst with the value of a GPX extension when

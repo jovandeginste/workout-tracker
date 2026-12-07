@@ -9,6 +9,7 @@ import (
 	"github.com/codingsince1985/geo-golang"
 	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
 	"github.com/jovandeginste/workout-tracker/v2/pkg/geocoder"
+	"github.com/jovandeginste/workout-tracker/v2/pkg/track"
 	"github.com/labstack/gommon/log"
 	"github.com/paulmach/orb"
 	"github.com/spf13/cast"
@@ -100,33 +101,8 @@ type MapCenter struct {
 	Lng float64 `json:"lng"` // Longitude
 }
 
-type MapPoint struct {
-	Time time.Time `json:"time"` // The time the point was recorded
-
-	ExtraMetrics    ExtraMetrics  `json:"extraMetrics"`     // Extra metrics at this point
-	Lat             float64       `json:"lat"`              // The latitude of the point
-	Lng             float64       `json:"lng"`              // The longitude of the point
-	Elevation       float64       `json:"elevation"`        // The elevation of the point
-	Distance        float64       `json:"distance"`         // The distance from the previous point
-	Distance2D      float64       `json:"distance2D"`       // The 2D distance from the previous point
-	TotalDistance   float64       `json:"totalDistance"`    // The total distance of the workout up to this point
-	TotalDistance2D float64       `json:"totalDistance2D"`  // The total 2D distance of the workout up to this point
-	Duration        time.Duration `json:"duration"`         // The duration from the previous point
-	TotalDuration   time.Duration `json:"totalDuration"`    // The total duration of the workout up to this point
-	SlopeGrade      float64       `json:"slopeGrade"`       // The grade of the slope at this point
-	Paused          bool          `json:"paused,omitempty"` // Whether the timer was paused on this point
-}
-
 func (m *MapCenter) ToOrbPoint() *orb.Point {
 	return &orb.Point{m.Lng, m.Lat}
-}
-
-func (m *MapPoint) ToOrbPoint() *orb.Point {
-	return &orb.Point{m.Lng, m.Lat}
-}
-
-func (m *MapPoint) IsZero() bool {
-	return m.Lat == 0 && m.Lng == 0
 }
 
 func (m *MapData) UpdateExtraMetrics() {
@@ -135,33 +111,7 @@ func (m *MapData) UpdateExtraMetrics() {
 		return
 	}
 
-	metrics := []string{}
-	found := map[string]bool{}
-
-	// Only list a metric when at least one point has a non-zero value. A metric
-	// that is zero for the whole workout was not recorded by the device.
-	for _, d := range m.Details.Points {
-		for k, v := range d.ExtraMetrics {
-			if !extraMetricValueIsMeaningful(k, v) {
-				// Older workouts can still contain these values; drop them so
-				// the metric is not counted.
-				delete(d.ExtraMetrics, k)
-
-				continue
-			}
-
-			if v == 0 || found[k] {
-				continue
-			}
-
-			metrics = append(metrics, k)
-			found[k] = true
-		}
-	}
-
-	slices.Sort(metrics)
-
-	m.ExtraMetrics = metrics
+	m.ExtraMetrics = track.ExtraMetricNames(m.Details.Points)
 }
 
 func addressIsUnset(a *geo.Address) bool {
@@ -236,43 +186,6 @@ func (m *MapData) Save(db *gorm.DB) error {
 	}
 
 	return db.Save(m).Error
-}
-
-func (m *MapPoint) AverageSpeed() float64 {
-	if m.Duration.Seconds() == 0 {
-		return 0
-	}
-
-	return m.Distance / m.Duration.Seconds()
-}
-
-// stoppedSpeedThreshold is the speed (in km/h) at or below which the athlete is
-// considered to be standing still. It matches the threshold gpxgo uses to
-// calculate the stopped time.
-const stoppedSpeedThreshold = 1.0
-
-// IsMoving reports whether the athlete was moving between the previous point
-// and this point.
-func (m *MapPoint) IsMoving() bool {
-	if m.Paused {
-		return false
-	}
-
-	return m.AverageSpeed()*3.6 > stoppedSpeedThreshold
-}
-
-func (m *MapPoint) DistanceTo(m2 *MapPoint) float64 {
-	if m == nil || m2 == nil {
-		return math.Inf(1)
-	}
-
-	return m.AsGPXPoint().Distance2D(m2.AsGPXPoint())
-}
-
-func (m *MapPoint) AsGPXPoint() *gpx.Point {
-	ele := gpx.NewNullableFloat64(m.Elevation)
-
-	return &gpx.Point{Latitude: m.Lat, Longitude: m.Lng, Elevation: *ele}
 }
 
 // center returns the center point (lat, lng) of gpx points
@@ -351,8 +264,8 @@ func allGPXPoints(gpxContent *gpx.GPX) []gpx.GPXPoint {
 
 	var points []gpx.GPXPoint
 
-	for _, track := range gpxContent.Tracks {
-		for _, segment := range track.Segments {
+	for _, trk := range gpxContent.Tracks {
+		for _, segment := range trk.Segments {
 			for _, p := range segment.Points {
 				points = append(points, p)
 			}
@@ -433,7 +346,7 @@ func stoppedDuration2D(segment gpx.GPXTrackSegment) float64 {
 	for i, pt := range segment.Points[1:] {
 		prev := &segment.Points[i]
 
-		if speed := pt.SpeedBetween(prev, false) * 3.6; speed <= stoppedSpeedThreshold {
+		if speed := pt.SpeedBetween(prev, false) * 3.6; speed <= track.StoppedSpeedThreshold {
 			stopped += pt.TimeDiff(prev)
 		}
 	}
@@ -453,8 +366,8 @@ func createMapData(gpxContent *gpx.GPX, ignoreElevation bool) *MapData {
 
 	minElevation := 100000.0 // This should be high enough for Earthly workouts
 
-	for _, track := range gpxContent.Tracks {
-		for _, segment := range track.Segments {
+	for _, trk := range gpxContent.Tracks {
+		for _, segment := range trk.Segments {
 			if len(segment.Points) == 0 {
 				continue
 			}
@@ -674,9 +587,9 @@ func gpxAsMapData(gpxContent *gpx.GPX, workoutType WorkoutType, ignoreElevation,
 	built := buildGPXMapPoints(gpxContent, tracker, points)
 
 	data.Details = &MapDataDetails{Points: built.points}
-	data.Pauses = buildPauses(built.points)
+	data.Pauses = track.DetectPauses(built.points)
 
-	if paused := totalPauseDuration(data.Pauses); paused > 0 {
+	if paused := track.TotalPauseDuration(data.Pauses); paused > 0 {
 		if built.hasEventPauses {
 			data.PauseDuration = paused
 		} else {
@@ -691,7 +604,7 @@ func gpxAsMapData(gpxContent *gpx.GPX, workoutType WorkoutType, ignoreElevation,
 	applyDeviceValues(gpxContent, data, ignoreElevation, ignoreDeviceValues)
 
 	if workoutType.AutoDetectLifts() {
-		data.Lifts = DetectLiftSegments(data.Details.Points)
+		data.Lifts = track.DetectLifts(data.Details.Points)
 	}
 
 	if len(data.Lifts) > 0 {
@@ -755,7 +668,7 @@ func buildGPXMapPoints(gpxContent *gpx.GPX, tracker *distanceTracker, refs []gpx
 
 		boundary := prevPt != nil && ref.NewSegment
 		paused := pausedByDevice
-		if boundary && pt.Timestamp.Sub(prevPt.Timestamp) >= pauseMinDuration {
+		if boundary && pt.Timestamp.Sub(prevPt.Timestamp) >= track.MinPauseDuration {
 			paused = true
 		}
 
@@ -802,7 +715,7 @@ func buildGPXMapPoints(gpxContent *gpx.GPX, tracker *distanceTracker, refs []gpx
 }
 
 func applyLiftExclusions(data *MapData, workoutType WorkoutType) {
-	liftMask := liftPointMask(data.Details.Points, data.Lifts)
+	liftMask := track.LiftMask(data.Details.Points, data.Lifts)
 
 	for i := 1; i < len(data.Details.Points); i++ {
 		if !liftMask[i] && !liftMask[i-1] {

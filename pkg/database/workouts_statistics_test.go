@@ -7,30 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestStatisticsItem_CalcultateSpeed(t *testing.T) {
-	si := &BreakdownItem{
-		Distance: 1000,
-		Duration: 60 * time.Second,
-	}
-
-	assert.Zero(t, si.Speed)
-	si.CalcultateSpeed()
-
-	assert.InDelta(t, 16.67, si.Speed, 0.01)
-}
-
-func TestStatisticsItem_CanHave(t *testing.T) {
-	si := &BreakdownItem{
-		TotalDistance: 1800,
-		Counter:       2,
-	}
-
-	assert.True(t, si.canHaveDistance(100, 2000))
-	assert.True(t, si.canHaveDistance(199, 2000))
-	assert.False(t, si.canHaveDistance(200, 2000))
-	assert.False(t, si.canHaveDistance(203, 2000))
-}
-
 func TestStatisticsItem_StatisticsPerKilometer(t *testing.T) {
 	w := defaultWorkout(t)
 	assert.NotNil(t, w)
