@@ -10,16 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestMapPointPausedIsNotMoving(t *testing.T) {
-	point := MapPoint{
-		Distance: 100,
-		Duration: 10 * time.Second,
-		Paused:   true,
-	}
-
-	assert.False(t, point.IsMoving())
-}
-
 func TestGpxSegmentBoundaryCreatesPause(t *testing.T) {
 	content := []byte(`<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1">

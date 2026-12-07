@@ -1,6 +1,7 @@
-package database
+package track
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/spf13/cast"
@@ -38,6 +39,56 @@ func (em ExtraMetrics) ParseGPXExtensions(extension gpx.Extension) {
 			}
 		}
 	}
+}
+
+// ExtensionValue returns the named value from the GPX extension.
+func ExtensionValue(ext gpx.Extension, key string) (float64, bool) {
+	for i := range ext.Nodes {
+		node := &ext.Nodes[i]
+
+		if name, value := getGPXExtensionKeyValue(node); name == key {
+			return value, true
+		}
+
+		for j := range node.Nodes {
+			if name, value := getGPXExtensionKeyValue(&node.Nodes[j]); name == key {
+				return value, true
+			}
+		}
+	}
+
+	return 0, false
+}
+
+// ExtraMetricNames returns the metrics that were recorded by at least one point,
+// dropping values that are not a real reading along the way. A metric that is
+// zero for the whole workout was not recorded by the device.
+func ExtraMetricNames(points []Point) []string {
+	metrics := []string{}
+	found := map[string]bool{}
+
+	for _, point := range points {
+		for k, v := range point.ExtraMetrics {
+			if !extraMetricValueIsMeaningful(k, v) {
+				// Older workouts can still contain these values; drop them so
+				// the metric is not counted.
+				delete(point.ExtraMetrics, k)
+
+				continue
+			}
+
+			if v == 0 || found[k] {
+				continue
+			}
+
+			metrics = append(metrics, k)
+			found[k] = true
+		}
+	}
+
+	slices.Sort(metrics)
+
+	return metrics
 }
 
 func extraMetricValueIsMeaningful(key string, value float64) bool {
