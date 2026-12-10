@@ -29,6 +29,9 @@ func (a *App) addEquipment(c *echo.Context) error {
 		return a.redirectWithError(c, a.Reverse("equipment-add"), err)
 	}
 
+	// This endpoint only creates: never let the body turn the insert into an
+	// update of another user's row. See #957.
+	p.ID = 0
 	p.UserID = u.ID
 
 	if err := p.Save(a.db); err != nil {
@@ -100,9 +103,15 @@ func (a *App) equipmentUpdateHandler(c *echo.Context) error {
 	e.DefaultFor = nil
 	e.Active = (c.FormValue("active") == "true")
 
+	// Keep the loaded identity: binding must never move the equipment (or its
+	// ownership) to another row. See #957.
+	id, userID := e.ID, e.UserID
+
 	if err := c.Bind(e); err != nil {
 		return a.redirectWithError(c, a.Reverse("equipment-edit", c.Param("id")), err)
 	}
+
+	e.ID, e.UserID = id, userID
 
 	if err := e.Save(a.db); err != nil {
 		return a.redirectWithError(c, a.Reverse("equipment-edit", c.Param("id")), err)

@@ -61,11 +61,15 @@ func (a *App) userProfileUpdateHandler(c *echo.Context) error {
 	p.ResetBools()
 	p.TotalsShow = nil
 
+	// Keep the loaded identity: binding must never move the update to another
+	// user's profile row. See #957.
+	id := p.ID
+
 	if err := c.Bind(p); err != nil {
 		return a.redirectWithError(c, a.Reverse("user-profile"), err)
 	}
 
-	p.UserID = u.ID
+	p.ID, p.UserID = id, u.ID
 
 	if err := u.Profile.Save(a.db); err != nil {
 		return a.redirectWithError(c, a.Reverse("user-profile"), err)
