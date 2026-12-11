@@ -37,6 +37,22 @@ func (a *App) ReadConfiguration() error {
 	viper.SetDefault("ldap_default_active", true)
 	viper.SetDefault("ldap_timeout_seconds", 10)
 
+	viper.SetDefault("oidc_enabled", false)
+	viper.SetDefault("oidc_name", "Single sign-on")
+	viper.SetDefault("oidc_scopes", "openid profile email")
+	viper.SetDefault("oidc_username_claim", "preferred_username")
+	viper.SetDefault("oidc_name_claim", "name")
+	viper.SetDefault("oidc_groups_claim", "groups")
+	viper.SetDefault("oidc_auto_create", false)
+	viper.SetDefault("oidc_default_active", true)
+
+	viper.SetDefault("auth_proxy_enabled", false)
+	viper.SetDefault("auth_proxy_header", "Remote-User")
+	viper.SetDefault("auth_proxy_name_header", "Remote-Name")
+	viper.SetDefault("auth_proxy_groups_header", "Remote-Groups")
+	viper.SetDefault("auth_proxy_auto_create", true)
+	viper.SetDefault("auth_proxy_default_active", true)
+
 	for _, envVar := range []string{
 		"bind",
 		"web_root",
@@ -71,6 +87,32 @@ func (a *App) ReadConfiguration() error {
 		"ldap_auto_create",
 		"ldap_default_active",
 		"ldap_timeout_seconds",
+		"oidc_enabled",
+		"oidc_name",
+		"oidc_issuer",
+		"oidc_client_id",
+		"oidc_client_secret",
+		"oidc_client_secret_file",
+		"oidc_scopes",
+		"oidc_redirect_url",
+		"oidc_username_claim",
+		"oidc_name_claim",
+		"oidc_groups_claim",
+		"oidc_required_group",
+		"oidc_admin_group",
+		"oidc_auto_create",
+		"oidc_default_active",
+		"oidc_logout_url",
+		"auth_proxy_enabled",
+		"auth_proxy_header",
+		"auth_proxy_name_header",
+		"auth_proxy_groups_header",
+		"auth_proxy_trusted_proxies",
+		"auth_proxy_required_group",
+		"auth_proxy_admin_group",
+		"auth_proxy_auto_create",
+		"auth_proxy_default_active",
+		"auth_proxy_logout_url",
 	} {
 		if err := viper.BindEnv(envVar); err != nil {
 			return err

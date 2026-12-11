@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -14,19 +15,30 @@ import (
 	"gorm.io/gorm"
 )
 
+const externalNameMaximumLength = 64
+
+// ConfigureAuthentication sets up the optional external authentication
+// providers: LDAP, OpenID Connect and a trusted reverse proxy.
 func (a *App) ConfigureAuthentication() error {
+	if err := a.configureLDAP(); err != nil {
+		return err
+	}
+
+	if err := a.configureOIDC(); err != nil {
+		return err
+	}
+
+	return a.configureAuthProxy()
+}
+
+func (a *App) configureLDAP() error {
 	if !a.Config.LDAPEnabled {
 		return nil
 	}
 
-	password := a.Config.LDAPBindPassword
-	if password == "" && a.Config.LDAPBindPasswordFile != "" {
-		content, err := os.ReadFile(a.Config.LDAPBindPasswordFile)
-		if err != nil {
-			return fmt.Errorf("read ldap_bind_password_file: %w", err)
-		}
-
-		password = strings.TrimRight(string(content), "\r\n")
+	password, err := readSecret(a.Config.LDAPBindPassword, a.Config.LDAPBindPasswordFile)
+	if err != nil {
+		return fmt.Errorf("read ldap_bind_password_file: %w", err)
 	}
 
 	authenticator, err := auth.NewLDAP(auth.LDAPConfig{
@@ -68,6 +80,44 @@ func (a *App) ConfigureAuthentication() error {
 	return nil
 }
 
+// readSecret returns the inline value, or reads the file when no inline value
+// is configured.
+func readSecret(value, filename string) (string, error) {
+	if value != "" || filename == "" {
+		return value, nil
+	}
+
+	content, err := os.ReadFile(filename)
+	if err != nil {
+		return "", err
+	}
+
+	return strings.TrimRight(string(content), "\r\n"), nil
+}
+
+// validateAbsoluteURL checks an optional redirect target, so a typo cannot turn
+// a sign-out into an unexpected redirect.
+func validateAbsoluteURL(raw string) error {
+	if raw == "" {
+		return nil
+	}
+
+	u, err := url.Parse(raw)
+	if err != nil {
+		return err
+	}
+
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return errors.New("must be an absolute http(s) URL")
+	}
+
+	if u.Host == "" {
+		return errors.New("must be an absolute URL")
+	}
+
+	return nil
+}
+
 func (a *App) loginWithLDAP(c *echo.Context, username, password string) (*database.User, error) {
 	if a.ldapAuth == nil {
 		return nil, ErrLoginFailed
@@ -76,38 +126,68 @@ func (a *App) loginWithLDAP(c *echo.Context, username, password string) (*databa
 	identity, err := a.ldapAuth.Authenticate(c.Request().Context(), username, password)
 	if err != nil {
 		a.logger.Warn("LDAP authentication failed", "username", username, "error", err)
+
 		return nil, ErrLoginFailed
 	}
 
+	return a.loginExternalUser(identity, externalLoginConfig{
+		Source:        database.AuthSourceLDAP,
+		AutoCreate:    a.Config.LDAPAutoCreate,
+		DefaultActive: a.Config.LDAPDefaultActive,
+		SyncAdmin:     a.Config.LDAPAdminGroup != "",
+	})
+}
+
+// externalLoginConfig describes how an identity from a trusted external source
+// maps onto an app user.
+type externalLoginConfig struct {
+	Source        string
+	AutoCreate    bool
+	DefaultActive bool
+	SyncAdmin     bool
+}
+
+// loginExternalUser logs in the identity, creating the app user when allowed.
+// It never links an existing account from another auth source.
+func (a *App) loginExternalUser(identity *auth.Identity, cfg externalLoginConfig) (*database.User, error) {
+	identity.Name = truncateName(identity.Name)
+
+	u, err := a.findExternalUser(identity, cfg.Source)
+	if err == nil {
+		return a.updateExternalUser(u, identity, cfg)
+	}
+
+	if !errors.Is(err, gorm.ErrRecordNotFound) {
+		a.logger.Error("external login: lookup user", "source", cfg.Source, "error", err)
+
+		return nil, ErrLoginFailed
+	}
+
+	if !cfg.AutoCreate {
+		a.logger.Warn("external login for unknown user; auto-create is disabled", "source", cfg.Source, "username", identity.Username)
+
+		return nil, ErrLoginFailed
+	}
+
+	return a.createExternalUser(identity, cfg)
+}
+
+func (a *App) findExternalUser(identity *auth.Identity, source string) (*database.User, error) {
 	u, err := database.GetUser(a.db, identity.Username)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, gorm.ErrRecordNotFound) && source == database.AuthSourceLDAP {
 		u, err = database.GetUserFold(a.db, identity.Username)
 	}
 
-	if err != nil {
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			a.logger.Error("LDAP login: lookup user", "error", err)
-			return nil, ErrLoginFailed
-		}
-
-		return a.createLDAPUser(identity)
-	}
-
-	return a.updateLDAPUser(u, identity)
+	return u, err
 }
 
-func (a *App) createLDAPUser(identity *auth.Identity) (*database.User, error) {
-	if !a.Config.LDAPAutoCreate {
-		a.logger.Warn("LDAP login for unknown user; auto-create is disabled", "username", identity.Username)
-		return nil, ErrLoginFailed
-	}
-
+func (a *App) createExternalUser(identity *auth.Identity, cfg externalLoginConfig) (*database.User, error) {
 	u := &database.User{
 		UserData: database.UserData{
 			Username:   identity.Username,
 			Name:       identity.Name,
-			AuthSource: database.AuthSourceLDAP,
-			Active:     a.Config.LDAPDefaultActive,
+			AuthSource: cfg.Source,
+			Active:     cfg.DefaultActive,
 			Admin:      identity.Admin,
 		},
 	}
@@ -117,21 +197,19 @@ func (a *App) createLDAPUser(identity *auth.Identity) (*database.User, error) {
 
 	if err := u.Create(a.db); err != nil {
 		if !errors.Is(err, gorm.ErrDuplicatedKey) {
-			a.logger.Error("LDAP login: create user", "error", err)
+			a.logger.Error("external login: create user", "source", cfg.Source, "error", err)
+
 			return nil, ErrLoginFailed
 		}
 
-		u, err = database.GetUser(a.db, identity.Username)
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			u, err = database.GetUserFold(a.db, identity.Username)
-		}
-
+		u, err = a.findExternalUser(identity, cfg.Source)
 		if err != nil {
-			a.logger.Error("LDAP login: reload user after duplicate", "error", err)
+			a.logger.Error("external login: reload user after duplicate", "source", cfg.Source, "error", err)
+
 			return nil, ErrLoginFailed
 		}
 
-		return a.updateLDAPUser(u, identity)
+		return a.updateExternalUser(u, identity, cfg)
 	}
 
 	if !u.IsActive() {
@@ -141,9 +219,10 @@ func (a *App) createLDAPUser(identity *auth.Identity) (*database.User, error) {
 	return u, nil
 }
 
-func (a *App) updateLDAPUser(u *database.User, identity *auth.Identity) (*database.User, error) {
-	if u.AuthSource != database.AuthSourceLDAP {
-		a.logger.Warn("LDAP login refused for local account", "username", u.Username)
+func (a *App) updateExternalUser(u *database.User, identity *auth.Identity, cfg externalLoginConfig) (*database.User, error) {
+	if u.AuthSource != cfg.Source {
+		a.logger.Warn("external login refused for account with another auth source", "source", cfg.Source, "auth_source", u.AuthSource, "username", u.Username)
+
 		return nil, ErrLoginFailed
 	}
 
@@ -158,19 +237,28 @@ func (a *App) updateLDAPUser(u *database.User, identity *auth.Identity) (*databa
 		changed = true
 	}
 
-	if a.Config.LDAPAdminGroup != "" && u.Admin != identity.Admin {
+	if cfg.SyncAdmin && u.Admin != identity.Admin {
 		u.Admin = identity.Admin
 		changed = true
 	}
 
 	if changed {
 		if err := u.Save(a.db); err != nil {
-			a.logger.Error("LDAP login: update user", "error", err)
+			a.logger.Error("external login: update user", "source", cfg.Source, "error", err)
+
 			return nil, ErrLoginFailed
 		}
 	}
 
 	return u, nil
+}
+
+func truncateName(name string) string {
+	if len([]rune(name)) <= externalNameMaximumLength {
+		return name
+	}
+
+	return string([]rune(name)[:externalNameMaximumLength])
 }
 
 func (a *App) finishLogin(c *echo.Context, u *database.User) error {

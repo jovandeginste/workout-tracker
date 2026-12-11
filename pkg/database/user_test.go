@@ -105,6 +105,26 @@ func TestUser_LDAPWithoutPassword(t *testing.T) {
 	require.ErrorIs(t, u.SetPassword("my-password"), ErrPasswordManagedExternally)
 }
 
+func TestUser_ExternalSourcesWithoutPassword(t *testing.T) {
+	for _, source := range []string{AuthSourceOIDC, AuthSourceProxy} {
+		t.Run(source, func(t *testing.T) {
+			u := &User{
+				UserData: UserData{
+					Username:   "external-user",
+					AuthSource: source,
+					Active:     true,
+				},
+			}
+
+			require.NoError(t, u.IsValid())
+			assert.True(t, u.IsExternal())
+			assert.True(t, u.IsActive())
+			assert.False(t, u.ValidLogin("anything"))
+			require.ErrorIs(t, u.SetPassword("my-password"), ErrPasswordManagedExternally)
+		})
+	}
+}
+
 func TestUser_AuthSourceDefaultsToLocal(t *testing.T) {
 	db := createMemoryDB(t)
 	u := defaultUser()

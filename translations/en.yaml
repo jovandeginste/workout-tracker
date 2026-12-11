@@ -2,10 +2,14 @@
 en:
   admin:
     auth-source: Authentication
-    auth-source-help: Local accounts use the password below. LDAP accounts use the directory password; the password field is ignored for them.
+    auth-source-help: Local accounts use the password below. LDAP, OpenID Connect and reverse-proxy accounts use their own provider; the password field is ignored for them.
     auth-source-ldap: LDAP
     auth-source-local: Local
+    auth-source-oidc: OpenID Connect
+    auth-source-proxy: Reverse proxy
     create-user: Create user
+    external-admin-help: When an external admin group is configured, this is synced on the next login.
+    external-managed: Managed by the external provider. The password field is only used when switching to local.
     keep-local-admin: Keep at least one local admin, so you can still sign in when the directory is unavailable.
     ldap-admin-help: When an LDAP admin group is configured, this is synced on the next login.
     ldap-disabled: LDAP is not enabled in the server configuration; an LDAP user cannot sign in until it is.
@@ -13,8 +17,10 @@ en:
     manage: Manage
     manage-user: Manage user '%s'
     manage-users: Manage users
-    password-help: Leave blank to keep the current password. Switching to LDAP clears it.
+    oidc-disabled: OpenID Connect is not enabled in the server configuration; this user cannot sign in through the provider until it is.
+    password-help: Leave blank to keep the current password. Switching to an external source clears it.
     password-required-local: Required for local accounts.
+    proxy-disabled: Reverse-proxy authentication is not enabled; this user cannot sign in through the proxy until it is.
     role: Admin
   alerts:
     route-segments-added:
@@ -258,6 +264,10 @@ en:
       activation-needed: Your account has been created, but needs to be activated.
       create-account: Create a new account
       ldap-hint: Directory accounts can sign in with their LDAP password.
+      oidc-button: Log in with %s
+      oidc-hint: You will be redirected to the identity provider.
+      oidc-sign-in: Single sign-on
+      proxy-hint: This instance signs you in through a reverse proxy.
       register: Register
       sign-in: Sign in
       username-email: Username (email)

@@ -25,6 +25,8 @@ const (
 
 	AuthSourceLocal = "local"
 	AuthSourceLDAP  = "ldap"
+	AuthSourceOIDC  = "oidc"
+	AuthSourceProxy = "proxy"
 )
 
 var (
@@ -156,6 +158,17 @@ func (u *User) authSource() string {
 	}
 
 	return u.AuthSource
+}
+
+// IsExternal reports whether the user's password is checked elsewhere: LDAP,
+// OpenID Connect or a trusted reverse proxy.
+func (u *User) IsExternal() bool {
+	switch u.authSource() {
+	case AuthSourceLDAP, AuthSourceOIDC, AuthSourceProxy:
+		return true
+	default:
+		return false
+	}
 }
 
 func (u *User) BeforeSave(_ *gorm.DB) error {
@@ -291,7 +304,7 @@ func (u *User) IsValid() error {
 		if u.Password == "" {
 			return ErrPasswordInvalidLength
 		}
-	case AuthSourceLDAP:
+	case AuthSourceLDAP, AuthSourceOIDC, AuthSourceProxy:
 	default:
 		return ErrInvalidAuthSource
 	}
@@ -312,7 +325,7 @@ func (u *User) IsValid() error {
 }
 
 func (u *User) SetPassword(password string) error {
-	if u.authSource() == AuthSourceLDAP {
+	if u.authSource() != AuthSourceLocal {
 		return ErrPasswordManagedExternally
 	}
 

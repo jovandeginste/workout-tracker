@@ -1,3 +1,4 @@
+---
 # This is the key that signs JWT tokens
 jwt_encryption_key: some_long_random_string
 # or read the JWT encryption key from a file
@@ -29,3 +30,32 @@ web_root: /my-workout-tracker
 # ldap_required_group: cn=workout-tracker-users,ou=groups,dc=example,dc=com
 # ldap_admin_group: cn=workout-tracker-admins,ou=groups,dc=example,dc=com
 # ldap_auto_create: false
+
+# OpenID Connect / OAuth2 (Authelia, Keycloak, ...; disabled by default)
+# oidc_enabled: true
+# oidc_name: Authelia
+# oidc_issuer: https://auth.example.com
+# oidc_client_id: workout-tracker
+# oidc_client_secret_file: /run/secrets/oidc-client-secret
+# oidc_redirect_url: https://workout.example.com/user/oauth/callback
+# oidc_scopes: openid profile email groups
+# oidc_username_claim: preferred_username
+# oidc_name_claim: name
+# oidc_groups_claim: groups
+# oidc_required_group: workout-tracker-users
+# oidc_admin_group: workout-tracker-admins
+# oidc_auto_create: false
+# oidc_default_active: true
+# oidc_logout_url: https://auth.example.com/logout
+
+# Trusted reverse-proxy authentication (Authelia + Traefik forward-auth)
+# auth_proxy_enabled: true
+# auth_proxy_header: Remote-User
+# auth_proxy_name_header: Remote-Name
+# auth_proxy_groups_header: Remote-Groups
+# auth_proxy_trusted_proxies: 172.16.0.0/12,10.0.0.0/8
+# auth_proxy_required_group: workout-tracker-users
+# auth_proxy_admin_group: workout-tracker-admins
+# auth_proxy_auto_create: true
+# auth_proxy_default_active: true
+# auth_proxy_logout_url: https://auth.example.com/logout

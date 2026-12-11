@@ -40,6 +40,8 @@ type App struct {
 	workerPoolGeo     pond.Pool
 	workerPoolHeatmap pond.Pool
 	ldapAuth          auth.Authenticator
+	oidcAuth          oidcProvider
+	authProxy         *proxyAuthConfig
 }
 
 func (a *App) jwtSecret() []byte {
