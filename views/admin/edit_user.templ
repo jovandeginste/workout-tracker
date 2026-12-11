@@ -60,12 +60,22 @@ templ userForm(u *database.User, action, submitLabel string) {
 					<td>{ i18n.T(ctx, "admin.auth-source") }</td>
 					<td>
 						@partials.RadioPillGroup("admin.auth-source", "auth_source", "pill-compact", []partials.RadioPillOption{
-							{Value: database.AuthSourceLocal, LabelKey: "admin.auth-source-local", Checked: u.AuthSource != database.AuthSourceLDAP},
+							{Value: database.AuthSourceLocal, LabelKey: "admin.auth-source-local", Checked: u.AuthSource == "" || u.AuthSource == database.AuthSourceLocal},
 							{Value: database.AuthSourceLDAP, LabelKey: "admin.auth-source-ldap", Checked: u.AuthSource == database.AuthSourceLDAP},
+							{Value: database.AuthSourceOIDC, LabelKey: "admin.auth-source-oidc", Checked: u.AuthSource == database.AuthSourceOIDC},
+							{Value: database.AuthSourceProxy, LabelKey: "admin.auth-source-proxy", Checked: u.AuthSource == database.AuthSourceProxy},
 						})
 						<p class="note">{ i18n.T(ctx, "admin.auth-source-help") }</p>
-						if ac := helpers.AppConfig(ctx); ac != nil && !ac.LDAPEnabled {
-							<p class="note">{ i18n.T(ctx, "admin.ldap-disabled") }</p>
+						if ac := helpers.AppConfig(ctx); ac != nil {
+							if u.AuthSource == database.AuthSourceLDAP && !ac.LDAPEnabled {
+								<p class="note">{ i18n.T(ctx, "admin.ldap-disabled") }</p>
+							}
+							if u.AuthSource == database.AuthSourceOIDC && !ac.OIDCEnabled {
+								<p class="note">{ i18n.T(ctx, "admin.oidc-disabled") }</p>
+							}
+							if u.AuthSource == database.AuthSourceProxy && !ac.AuthProxyEnabled {
+								<p class="note">{ i18n.T(ctx, "admin.proxy-disabled") }</p>
+							}
 						}
 						<p class="note">{ i18n.T(ctx, "admin.keep-local-admin") }</p>
 					</td>
@@ -84,8 +94,8 @@ templ userForm(u *database.User, action, submitLabel string) {
 						/>
 						if u.ID == 0 {
 							<p class="note">{ i18n.T(ctx, "admin.password-required-local") }</p>
-						} else if u.AuthSource == database.AuthSourceLDAP {
-							<p class="note">{ i18n.T(ctx, "admin.ldap-managed") }</p>
+						} else if u.IsExternal() {
+							<p class="note">{ i18n.T(ctx, "admin.external-managed") }</p>
 						} else {
 							<p class="note">{ i18n.T(ctx, "admin.password-help") }</p>
 						}
@@ -117,7 +127,7 @@ templ userForm(u *database.User, action, submitLabel string) {
 							size="40"
 							checked?={ u.Admin }
 						/>
-						<p class="note">{ i18n.T(ctx, "admin.ldap-admin-help") }</p>
+						<p class="note">{ i18n.T(ctx, "admin.external-admin-help") }</p>
 					</td>
 				</tr>
 				<tr>

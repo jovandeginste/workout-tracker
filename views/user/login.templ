@@ -71,6 +71,24 @@ templ Login() {
 						<p class="note">{ i18n.T(ctx, "user.auth.ldap-hint") }</p>
 					}
 				</div>
+				if ac.OIDCEnabled {
+					<div class="inner-form">
+						<h3>
+							@helpers.IconFor("user-signin")
+							{ i18n.T(ctx, "user.auth.oidc-sign-in") }
+						</h3>
+						<a
+							class="button action"
+							href={ templ.SafeURL(helpers.RouteFor(ctx, "user-oauth-login")) }
+						>
+							{ i18n.T(ctx, "user.auth.oidc-button", ac.OIDCName) }
+						</a>
+						<p class="note">{ i18n.T(ctx, "user.auth.oidc-hint") }</p>
+					</div>
+				}
+				if ac.AuthProxyEnabled {
+					<p class="note">{ i18n.T(ctx, "user.auth.proxy-hint") }</p>
+				}
 				if !ac.RegistrationDisabled {
 					<div class="inner-form">
 						<h3>

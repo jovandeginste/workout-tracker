@@ -136,8 +136,10 @@ func (a *App) ConfigureWebserver() error {
 	userGroup := publicGroup.Group("/user")
 	a.GET(userGroup, "/signin", a.userLoginHandler, "user-login")
 	a.POST(userGroup, "/signin", a.userSigninHandler, "user-signin")
+	a.GET(userGroup, "/oauth/login", a.userOAuthLoginHandler, "user-oauth-login")
+	a.GET(userGroup, "/oauth/callback", a.userOAuthCallbackHandler, "user-oauth-callback")
 	a.POST(userGroup, "/register", a.userRegisterHandler, "user-register")
-	a.GET(userGroup, "/signout", a.userSignoutHandler, "user-signout")
+	a.GET(userGroup, "/signout", a.userSignoutHandler, "user-signout", a.OptionalUserMiddleware)
 
 	sec := a.addRoutesSecure(publicGroup)
 	a.adminRoutes(sec)
