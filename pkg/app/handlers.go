@@ -290,6 +290,18 @@ func (a *App) dashboardHandler(c *echo.Context) error {
 }
 
 func (a *App) userLoginHandler(c *echo.Context) error {
+	if a.authProxy != nil {
+		u, err := a.loginWithProxy(c)
+		if err == nil {
+			return a.finishLogin(c, u)
+		}
+
+		if !errors.Is(err, errNoProxyIdentity) {
+			a.logger.Warn("proxy authentication failed", "error", err)
+			a.addErrorT(c, "alerts.something-wrong", i18n.M{"message": err.Error()})
+		}
+	}
+
 	return Render(c, http.StatusOK, user.Login())
 }
 

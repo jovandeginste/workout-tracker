@@ -2,10 +2,14 @@
 nl:
   admin:
     auth-source: Authenticatie
-    auth-source-help: Lokale accounts gebruiken het wachtwoord hieronder. LDAP-accounts gebruiken het wachtwoord van de directory; het wachtwoordveld wordt voor hen genegeerd.
+    auth-source-help: Lokale accounts gebruiken het wachtwoord hieronder. LDAP-, OpenID Connect- en reverse-proxyaccounts gebruiken hun eigen provider; het wachtwoordveld wordt voor hen genegeerd.
     auth-source-ldap: LDAP
     auth-source-local: Lokaal
+    auth-source-oidc: OpenID Connect
+    auth-source-proxy: Reverse proxy
     create-user: Gebruiker aanmaken
+    external-admin-help: Als er een externe beheerdersgroep is ingesteld, wordt dit bij de volgende aanmelding overschreven.
+    external-managed: Beheerd door de externe provider. Het wachtwoordveld wordt enkel gebruikt bij overschakelen naar lokaal.
     keep-local-admin: Houd minstens één lokale beheerder, zodat je nog kunt aanmelden als de directory niet beschikbaar is.
     ldap-admin-help: Als er een LDAP-beheerdersgroep is ingesteld, wordt dit bij de volgende aanmelding overschreven.
     ldap-disabled: LDAP is niet ingeschakeld in de serverconfiguratie; een LDAP-gebruiker kan pas aanmelden als dat wel zo is.
@@ -13,8 +17,10 @@ nl:
     manage: Beheer
     manage-user: Beheer gebruiker '%s'
     manage-users: Gebruikersbeheer
-    password-help: Laat leeg om het huidige wachtwoord te behouden. Bij overschakelen naar LDAP wordt het gewist.
+    oidc-disabled: OpenID Connect is niet ingeschakeld in de serverconfiguratie; deze gebruiker kan pas aanmelden via de provider als dat wel zo is.
+    password-help: Laat leeg om het huidige wachtwoord te behouden. Bij overschakelen naar een externe bron wordt het gewist.
     password-required-local: Verplicht voor lokale accounts.
+    proxy-disabled: Authenticatie via reverse proxy is niet ingeschakeld; deze gebruiker kan pas aanmelden via de proxy als dat wel zo is.
     role: Beheerder
   alerts:
     route-segments-added:
@@ -259,6 +265,10 @@ nl:
       activation-needed: Jouw account is aangemaakt, maar moet nog worden geactiveerd.
       create-account: Maak een nieuwe account
       ldap-hint: Accounts uit de directory kunnen aanmelden met hun LDAP-wachtwoord.
+      oidc-button: Aanmelden met %s
+      oidc-hint: Je wordt doorgestuurd naar de identiteitsprovider.
+      oidc-sign-in: Single sign-on
+      proxy-hint: Deze installatie meldt je aan via een reverse proxy.
       register: Registreren
       sign-in: Aanmelden
       username-email: Gebruikersnaam (e-mailadres)

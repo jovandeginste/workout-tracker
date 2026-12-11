@@ -69,6 +69,34 @@ type EnvConfig struct {
 	LDAPAutoCreate         bool   `mapstructure:"ldap_auto_create" gorm:"-"`          // Create unknown LDAP users on login
 	LDAPDefaultActive      bool   `mapstructure:"ldap_default_active" gorm:"-"`       // Active value for newly created LDAP users
 	LDAPTimeoutSeconds     int    `mapstructure:"ldap_timeout_seconds" gorm:"-"`      // LDAP dial and operation timeout
+
+	OIDCEnabled          bool   `mapstructure:"oidc_enabled" gorm:"-"`            // Enable OpenID Connect login
+	OIDCName             string `mapstructure:"oidc_name" gorm:"-"`               // Display name of the provider on the login page
+	OIDCIssuer           string `mapstructure:"oidc_issuer" gorm:"-"`             // Provider issuer URL
+	OIDCClientID         string `mapstructure:"oidc_client_id" gorm:"-"`          // OAuth client ID
+	OIDCClientSecret     string `mapstructure:"oidc_client_secret" gorm:"-"`      // OAuth client secret
+	OIDCClientSecretFile string `mapstructure:"oidc_client_secret_file" gorm:"-"` // File with the OAuth client secret
+	OIDCScopes           string `mapstructure:"oidc_scopes" gorm:"-"`             // Space- or comma-separated scopes
+	OIDCRedirectURL      string `mapstructure:"oidc_redirect_url" gorm:"-"`       // Absolute callback URL
+	OIDCUsernameClaim    string `mapstructure:"oidc_username_claim" gorm:"-"`     // Claim used as the app username
+	OIDCNameClaim        string `mapstructure:"oidc_name_claim" gorm:"-"`         // Claim used as the display name
+	OIDCGroupsClaim      string `mapstructure:"oidc_groups_claim" gorm:"-"`       // Claim with the user's groups
+	OIDCRequiredGroup    string `mapstructure:"oidc_required_group" gorm:"-"`     // Group the user must be a member of
+	OIDCAdminGroup       string `mapstructure:"oidc_admin_group" gorm:"-"`        // Group whose members become admins
+	OIDCAutoCreate       bool   `mapstructure:"oidc_auto_create" gorm:"-"`        // Create unknown OIDC users on login
+	OIDCDefaultActive    bool   `mapstructure:"oidc_default_active" gorm:"-"`     // Active value for newly created OIDC users
+	OIDCLogoutURL        string `mapstructure:"oidc_logout_url" gorm:"-"`         // Provider logout page to send the user to
+
+	AuthProxyEnabled        bool   `mapstructure:"auth_proxy_enabled" gorm:"-"`         // Trust an authenticating reverse proxy
+	AuthProxyHeader         string `mapstructure:"auth_proxy_header" gorm:"-"`          // Header with the username
+	AuthProxyNameHeader     string `mapstructure:"auth_proxy_name_header" gorm:"-"`     // Header with the display name
+	AuthProxyGroupsHeader   string `mapstructure:"auth_proxy_groups_header" gorm:"-"`   // Header with the groups
+	AuthProxyTrustedProxies string `mapstructure:"auth_proxy_trusted_proxies" gorm:"-"` // Comma-separated CIDRs or IPs
+	AuthProxyRequiredGroup  string `mapstructure:"auth_proxy_required_group" gorm:"-"`  // Group the user must be a member of
+	AuthProxyAdminGroup     string `mapstructure:"auth_proxy_admin_group" gorm:"-"`     // Group whose members become admins
+	AuthProxyAutoCreate     bool   `mapstructure:"auth_proxy_auto_create" gorm:"-"`     // Create unknown users on login
+	AuthProxyDefaultActive  bool   `mapstructure:"auth_proxy_default_active" gorm:"-"`  // Active value for newly created users
+	AuthProxyLogoutURL      string `mapstructure:"auth_proxy_logout_url" gorm:"-"`      // Provider logout page to send the user to
 }
 
 func GetConfig(db *gorm.DB) (*Config, error) {

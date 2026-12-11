@@ -425,6 +425,113 @@ Security notes:
 - There is currently no rate limiting on the login form. Direct binds can
   trigger account lockout policies in Active Directory.
 
+### OpenID Connect (Authelia, Keycloak, ...)
+
+Any provider with OpenID Connect discovery works: Authelia, Keycloak, Authentik,
+Pocket ID, and so on. When enabled, the login page shows a "Log in with <name>"
+button next to the local sign-in form.
+
+Register an OAuth/OIDC client at the provider first. The redirect URI must be
+`<web_root>/user/oauth/callback`, for example
+`https://workout.example.com/user/oauth/callback`.
+
+Authelia example:
+
+```yaml
+oidc_enabled: true
+oidc_name: Authelia
+oidc_issuer: https://auth.example.com
+oidc_client_id: workout-tracker
+oidc_client_secret_file: /run/secrets/oidc-client-secret
+oidc_redirect_url: https://workout.example.com/user/oauth/callback
+oidc_scopes: openid profile email groups
+oidc_username_claim: preferred_username
+oidc_name_claim: name
+oidc_groups_claim: groups
+oidc_required_group: workout-tracker-users
+oidc_admin_group: workout-tracker-admins
+oidc_auto_create: false
+```
+
+Keycloak example:
+
+```yaml
+oidc_enabled: true
+oidc_name: Keycloak
+oidc_issuer: https://keycloak.example.com/realms/home
+oidc_client_id: workout-tracker
+oidc_client_secret_file: /run/secrets/oidc-client-secret
+oidc_redirect_url: https://workout.example.com/user/oauth/callback
+oidc_scopes: openid profile email groups
+oidc_username_claim: preferred_username
+oidc_groups_claim: groups
+oidc_admin_group: workout-tracker-admins
+oidc_auto_create: false
+```
+
+- `oidc_redirect_url` must exactly match the URI registered at the provider.
+- Prefer `oidc_client_secret_file` over `oidc_client_secret`, so the secret is
+  not in the configuration file.
+- `oidc_username_claim` defaults to `preferred_username`, then falls back to
+  `email` and `sub`. The app username must still be a valid email address or
+  local part, at most 32 characters.
+- `oidc_groups_claim` defaults to `groups`. Keycloak needs a group membership
+  mapper that puts the groups in that claim.
+- With `oidc_auto_create: false` (default), create the user first in
+  _Admin -> Users -> New user_ and select OpenID Connect; the username must
+  match the claim. Existing local accounts are never linked automatically.
+- Group changes (including the admin group) are applied on the next login.
+- Signing out clears the app session. Set `oidc_logout_url` (for example
+  Keycloak's `https://keycloak.example.com/realms/home/protocol/openid-connect/logout`,
+  or Authelia's `https://auth.example.com/logout`) to send the user to the
+  provider's logout page; otherwise the provider session keeps you signed in.
+
+### Reverse-proxy authentication (Authelia + Traefik)
+
+Authelia can also sit in front of the app as a Traefik forward-auth middleware.
+It then authenticates the request and passes the identity in headers. The app
+accepts those headers only from the proxy addresses in
+`auth_proxy_trusted_proxies`.
+
+```yaml
+auth_proxy_enabled: true
+auth_proxy_header: Remote-User
+auth_proxy_name_header: Remote-Name
+auth_proxy_groups_header: Remote-Groups
+auth_proxy_trusted_proxies: 172.16.0.0/12,10.0.0.0/8
+auth_proxy_required_group: workout-tracker-users
+auth_proxy_admin_group: workout-tracker-admins
+auth_proxy_auto_create: true
+auth_proxy_default_active: true
+auth_proxy_logout_url: https://auth.example.com/logout
+```
+
+Traefik labels for the app:
+
+```yaml
+traefik.http.middlewares.authelia.forwardauth.address: http://authelia:9091/api/verify?rd=https://auth.example.com
+traefik.http.middlewares.authelia.forwardauth.authresponseheaders: Remote-User,Remote-Name,Remote-Groups
+traefik.http.routers.workout-tracker.middlewares: authelia@docker
+```
+
+- The header names in the app configuration must match the
+  `authresponseheaders` of the forward-auth middleware.
+- Never expose the app directly to clients while proxy authentication is
+  enabled; the header is only trustworthy when it comes from a listed proxy.
+- **The proxy must strip incoming `Remote-*` (or configured) headers from
+  clients** and only set them itself after authentication; the app trusts
+  whatever a listed proxy sends.
+- `Remote-User` must be a valid app username: an email address or its local
+  part, at most 32 characters. Active Directory values like `DOMAIN\user` are
+  rejected, so configure Authelia to send the plain username.
+- Group names in `Remote-Groups` are matched exactly, including case.
+- Set `auth_proxy_auto_create: false` and pre-create users when you want to
+  control access; `true` creates a user on their first request.
+- Signing out clears the app session, but Authelia keeps its own session, so the
+  next request signs you in again. Set `auth_proxy_logout_url` to your provider's
+  logout page (Authelia: `https://auth.example.com/logout`) so signing out
+  ends the provider session too.
+
 ## API usage
 
 The API is documented using

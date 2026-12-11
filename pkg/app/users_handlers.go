@@ -88,6 +88,9 @@ func (a *App) authenticateUser(c *echo.Context, username, password string) (*dat
 	switch {
 	case storedUser != nil && storedUser.AuthSource == database.AuthSourceLDAP:
 		return a.loginWithLDAP(c, storedUser.Username, password)
+	case storedUser != nil && storedUser.IsExternal():
+		// OpenID Connect and proxy accounts have no local password.
+		return nil, ErrLoginFailed
 	case storedUser != nil:
 		if !storedUser.ValidLogin(password) {
 			return nil, ErrLoginFailed
@@ -124,13 +127,29 @@ func (a *App) loginUnknownLDAPUser(c *echo.Context, username, password string) (
 
 // userSignoutHandler will log a user out
 func (a *App) userSignoutHandler(c *echo.Context) error {
+	u := a.getCurrentUser(c)
+
 	a.clearTokenCookie(c)
 
 	if err := a.sessionManager.Destroy(c.Request().Context()); err != nil {
 		return a.redirectWithError(c, a.Reverse("user-login"), err)
 	}
 
-	return c.Redirect(http.StatusFound, a.Reverse("user-login"))
+	// Only hand the logout to the provider the user actually signed in with.
+	target := a.Reverse("user-login")
+
+	switch u.AuthSource {
+	case database.AuthSourceProxy:
+		if a.Config.AuthProxyLogoutURL != "" {
+			target = a.Config.AuthProxyLogoutURL
+		}
+	case database.AuthSourceOIDC:
+		if a.Config.OIDCLogoutURL != "" {
+			target = a.Config.OIDCLogoutURL
+		}
+	}
+
+	return c.Redirect(http.StatusFound, target)
 }
 
 // userRegisterHandler will be executed after registration submission.
