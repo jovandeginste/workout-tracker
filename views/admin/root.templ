@@ -17,11 +17,19 @@ templ Root(users []*database.User) {
 			<h3>
 				{ i18n.T(ctx, "admin.manage-users") } ({ helpers.A2S(len(users)) })
 			</h3>
+			<a
+				class="button action"
+				href={ templ.SafeURL(helpers.RouteFor(ctx, "admin-user-new")) }
+			>
+				@helpers.IconFor("user-register")
+				{ i18n.T(ctx, "admin.create-user") }
+			</a>
 			<table>
 				<thead>
 					<tr>
 						<th>{ i18n.T(ctx, "user.username") }</th>
 						<th>{ i18n.T(ctx, "common.name") }</th>
+						<th>{ i18n.T(ctx, "admin.auth-source") }</th>
 						<th>{ i18n.T(ctx, "common.active") }</th>
 						<th>{ i18n.T(ctx, "admin.role") }</th>
 						<th></th>
@@ -34,6 +42,13 @@ templ Root(users []*database.User) {
 								<a href={ templ.SafeURL(helpers.RouteFor(ctx, "user-show", u.ID)) }>{ u.Username }</a>
 							</th>
 							<td>{ u.Name }</td>
+							<td>
+								if u.AuthSource == database.AuthSourceLDAP {
+									{ i18n.T(ctx, "admin.auth-source-ldap") }
+								} else {
+									{ i18n.T(ctx, "admin.auth-source-local") }
+								}
+							</td>
 							<td>
 								@templ.Raw(helpers.BoolToHTML(u.Active))
 							</td>
