@@ -353,9 +353,9 @@ Auto-creation is off by default. Create the user first in _Admin -> Users -> New
 user_ and select LDAP, or open an existing user and switch the authentication
 pills to LDAP. A user with the LDAP source can only sign in through the
 directory. A user with the local source keeps using the local password; an
-existing local account is never linked to LDAP automatically. With
-auto-creation off, a username that does not match an existing app account is
-rejected without contacting the directory.
+existing local account is never linked to LDAP automatically. With auto-creation
+off, a username that does not match an existing app account is rejected without
+contacting the directory.
 
 OpenLDAP example:
 
