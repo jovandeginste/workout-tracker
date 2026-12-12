@@ -94,10 +94,10 @@ func TestOIDCExchangeVerifiesSignedToken(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	identity, err := provider.Exchange(context.Background(), "code", "nonce-1")
+	identity, err := provider.Exchange(context.Background(), "code", "nonce-1", "verifier-1")
 	require.NoError(t, err)
 	assert.Equal(t, &Identity{Username: "jo", Name: "Jo"}, identity)
 
-	_, err = provider.Exchange(context.Background(), "code", "wrong-nonce")
+	_, err = provider.Exchange(context.Background(), "code", "wrong-nonce", "verifier-1")
 	require.Error(t, err, "the nonce must match")
 }

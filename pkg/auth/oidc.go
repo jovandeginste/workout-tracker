@@ -134,15 +134,19 @@ func normalizeOIDCConfig(cfg OIDCConfig) OIDCConfig {
 	return cfg
 }
 
-// LoginURL returns the provider URL the browser must visit to sign in.
-func (o *OIDC) LoginURL(state, nonce string) string {
-	return o.oauth.AuthCodeURL(state, oidc.Nonce(nonce), oauth2.AccessTypeOnline)
+// LoginURL returns the provider URL the browser must visit to sign in, and the
+// PKCE verifier that Exchange needs.
+func (o *OIDC) LoginURL(state, nonce string) (string, string) {
+	verifier := oauth2.GenerateVerifier()
+
+	return o.oauth.AuthCodeURL(state, oidc.Nonce(nonce), oauth2.AccessTypeOnline,
+		oauth2.S256ChallengeOption(verifier)), verifier
 }
 
 // Exchange trades the authorization code for an identity, verifying the ID
 // token and the nonce.
-func (o *OIDC) Exchange(ctx context.Context, code, nonce string) (*Identity, error) {
-	token, err := o.oauth.Exchange(ctx, code)
+func (o *OIDC) Exchange(ctx context.Context, code, nonce, verifier string) (*Identity, error) {
+	token, err := o.oauth.Exchange(ctx, code, oauth2.VerifierOption(verifier))
 	if err != nil {
 		return nil, fmt.Errorf("oidc code exchange: %w", err)
 	}

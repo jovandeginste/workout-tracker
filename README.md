@@ -469,6 +469,8 @@ oidc_admin_group: workout-tracker-admins
 oidc_auto_create: false
 ```
 
+- The authorization-code flow uses PKCE and verifies `state` and the ID-token
+  `nonce` on the callback.
 - `oidc_redirect_url` must exactly match the URI registered at the provider.
 - Prefer `oidc_client_secret_file` over `oidc_client_secret`, so the secret is
   not in the configuration file.
@@ -477,13 +479,14 @@ oidc_auto_create: false
   local part, at most 32 characters.
 - `oidc_groups_claim` defaults to `groups`. Keycloak needs a group membership
   mapper that puts the groups in that claim.
-- With `oidc_auto_create: false` (default), create the user first in
-  _Admin -> Users -> New user_ and select OpenID Connect; the username must
-  match the claim. Existing local accounts are never linked automatically.
+- With `oidc_auto_create: false` (default), create the user first in _Admin ->
+  Users -> New user_ and select OpenID Connect; the username must match the
+  claim. Existing local accounts are never linked automatically.
 - Group changes (including the admin group) are applied on the next login.
 - Signing out clears the app session. Set `oidc_logout_url` (for example
-  Keycloak's `https://keycloak.example.com/realms/home/protocol/openid-connect/logout`,
-  or Authelia's `https://auth.example.com/logout`) to send the user to the
+  Keycloak's
+  `https://keycloak.example.com/realms/home/protocol/openid-connect/logout`, or
+  Authelia's `https://auth.example.com/logout`) to send the user to the
   provider's logout page; otherwise the provider session keeps you signed in.
 
 ### Reverse-proxy authentication (Authelia + Traefik)
@@ -514,8 +517,8 @@ traefik.http.middlewares.authelia.forwardauth.authresponseheaders: Remote-User,R
 traefik.http.routers.workout-tracker.middlewares: authelia@docker
 ```
 
-- The header names in the app configuration must match the
-  `authresponseheaders` of the forward-auth middleware.
+- The header names in the app configuration must match the `authresponseheaders`
+  of the forward-auth middleware.
 - Never expose the app directly to clients while proxy authentication is
   enabled; the header is only trustworthy when it comes from a listed proxy.
 - **The proxy must strip incoming `Remote-*` (or configured) headers from
@@ -528,9 +531,9 @@ traefik.http.routers.workout-tracker.middlewares: authelia@docker
 - Set `auth_proxy_auto_create: false` and pre-create users when you want to
   control access; `true` creates a user on their first request.
 - Signing out clears the app session, but Authelia keeps its own session, so the
-  next request signs you in again. Set `auth_proxy_logout_url` to your provider's
-  logout page (Authelia: `https://auth.example.com/logout`) so signing out
-  ends the provider session too.
+  next request signs you in again. Set `auth_proxy_logout_url` to your
+  provider's logout page (Authelia: `https://auth.example.com/logout`) so
+  signing out ends the provider session too.
 
 ## API usage
 

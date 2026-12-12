@@ -18,16 +18,18 @@ import (
 type fakeOIDC struct {
 	loginURL string
 	identity *auth.Identity
+	verifier string
 	err      error
 	calls    int
 }
 
-func (f *fakeOIDC) LoginURL(_ context.Context, state, nonce string) (string, error) {
-	return f.loginURL + "?state=" + url.QueryEscape(state) + "&nonce=" + url.QueryEscape(nonce), nil
+func (f *fakeOIDC) LoginURL(_ context.Context, state, nonce string) (string, string, error) {
+	return f.loginURL + "?state=" + url.QueryEscape(state) + "&nonce=" + url.QueryEscape(nonce), "verifier-1", nil
 }
 
-func (f *fakeOIDC) Exchange(context.Context, string, string) (*auth.Identity, error) {
+func (f *fakeOIDC) Exchange(_ context.Context, _, _, verifier string) (*auth.Identity, error) {
 	f.calls++
+	f.verifier = verifier
 
 	return f.identity, f.err
 }
@@ -109,6 +111,7 @@ func TestOAuthCallbackCreatesUser(t *testing.T) {
 	require.Equal(t, http.StatusFound, rec.Code)
 	assert.Equal(t, a.Reverse("dashboard"), rec.Header().Get("Location"))
 	assert.Equal(t, 1, fake.calls)
+	assert.Equal(t, "verifier-1", fake.verifier, "the PKCE verifier from the login must reach the exchange")
 	require.NotEmpty(t, responseCookies(rec))
 
 	u, err := database.GetUser(a.db, "oidc-user")

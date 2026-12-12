@@ -37,7 +37,7 @@ func TestOIDCLazyDiscoversOnFirstUse(t *testing.T) {
 	o, err := NewOIDCLazy(testOIDCLazyConfig(server.URL))
 	require.NoError(t, err)
 
-	url, err := o.LoginURL(context.Background(), "state-1", "nonce-1")
+	url, _, err := o.LoginURL(context.Background(), "state-1", "nonce-1")
 	require.NoError(t, err)
 	assert.Contains(t, url, server.URL+"/auth")
 	assert.Contains(t, url, "client_id=test-client")
@@ -80,12 +80,12 @@ func TestOIDCLazyRetriesAfterDiscoveryFailure(t *testing.T) {
 	require.NoError(t, err)
 	o.retryInterval = 0
 
-	_, err = o.LoginURL(context.Background(), "state-1", "nonce-1")
+	_, _, err = o.LoginURL(context.Background(), "state-1", "nonce-1")
 	require.Error(t, err, "construction succeeds, discovery failure surfaces on first use")
 
 	fail.Store(false)
 
-	url, err := o.LoginURL(context.Background(), "state-1", "nonce-1")
+	url, _, err := o.LoginURL(context.Background(), "state-1", "nonce-1")
 	require.NoError(t, err, "a later attempt retries discovery")
 	assert.Contains(t, url, server.URL+"/auth")
 }
@@ -108,10 +108,10 @@ func TestOIDCLazyCachesDiscoveryFailure(t *testing.T) {
 	require.NoError(t, err)
 	o.retryInterval = time.Hour
 
-	_, err = o.LoginURL(context.Background(), "state-1", "nonce-1")
+	_, _, err = o.LoginURL(context.Background(), "state-1", "nonce-1")
 	require.Error(t, err)
 
-	_, err = o.LoginURL(context.Background(), "state-1", "nonce-1")
+	_, _, err = o.LoginURL(context.Background(), "state-1", "nonce-1")
 	require.Error(t, err)
 
 	mu.Lock()

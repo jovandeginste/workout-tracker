@@ -19,12 +19,13 @@ const (
 	oidcRequestTimeout = 15 * time.Second
 	oidcStateKey       = "oidc_state"
 	oidcNonceKey       = "oidc_nonce"
+	oidcVerifierKey    = "oidc_verifier"
 )
 
 // oidcProvider is the part of auth.OIDC the app needs. Tests can substitute it.
 type oidcProvider interface {
-	LoginURL(ctx context.Context, state, nonce string) (string, error)
-	Exchange(ctx context.Context, code, nonce string) (*auth.Identity, error)
+	LoginURL(ctx context.Context, state, nonce string) (string, string, error)
+	Exchange(ctx context.Context, code, nonce, verifier string) (*auth.Identity, error)
 }
 
 func (a *App) configureOIDC() error {
@@ -84,17 +85,19 @@ func (a *App) userOAuthLoginHandler(c *echo.Context) error {
 	nonce := rand.String(32, rand.GetAlphaNumericPool())
 
 	ctx := c.Request().Context()
-	a.sessionManager.Put(ctx, oidcStateKey, state)
-	a.sessionManager.Put(ctx, oidcNonceKey, nonce)
 
 	loginCtx, cancel := context.WithTimeout(ctx, oidcRequestTimeout)
 	defer cancel()
 
-	loginURL, err := a.oidcAuth.LoginURL(loginCtx, state, nonce)
+	loginURL, verifier, err := a.oidcAuth.LoginURL(loginCtx, state, nonce)
 	if err != nil {
 		a.logger.Error("OIDC login failed", "error", err)
 		return a.redirectWithError(c, a.Reverse("user-login"), ErrLoginFailed)
 	}
+
+	a.sessionManager.Put(ctx, oidcStateKey, state)
+	a.sessionManager.Put(ctx, oidcNonceKey, nonce)
+	a.sessionManager.Put(ctx, oidcVerifierKey, verifier)
 
 	return c.Redirect(http.StatusFound, loginURL)
 }
@@ -108,6 +111,7 @@ func (a *App) userOAuthCallbackHandler(c *echo.Context) error {
 	ctx := c.Request().Context()
 	expected := a.sessionManager.PopString(ctx, oidcStateKey)
 	nonce := a.sessionManager.PopString(ctx, oidcNonceKey)
+	verifier := a.sessionManager.PopString(ctx, oidcVerifierKey)
 
 	if expected == "" || subtle.ConstantTimeCompare([]byte(c.QueryParam("state")), []byte(expected)) != 1 {
 		return a.redirectWithError(c, a.Reverse("user-login"), errors.New("oauth: invalid or expired state"))
@@ -124,7 +128,7 @@ func (a *App) userOAuthCallbackHandler(c *echo.Context) error {
 	exchangeCtx, cancel := context.WithTimeout(ctx, oidcRequestTimeout)
 	defer cancel()
 
-	identity, err := a.oidcAuth.Exchange(exchangeCtx, c.QueryParam("code"), nonce)
+	identity, err := a.oidcAuth.Exchange(exchangeCtx, c.QueryParam("code"), nonce, verifier)
 	if err != nil {
 		a.logger.Error("OIDC login failed", "error", err)
 		return a.redirectWithError(c, a.Reverse("user-login"), ErrLoginFailed)

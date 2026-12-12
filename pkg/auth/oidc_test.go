@@ -63,7 +63,7 @@ func TestOIDCLoginURL(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	url := o.LoginURL("state-1", "nonce-1")
+	url, verifier := o.LoginURL("state-1", "nonce-1")
 	assert.Contains(t, url, server.URL+"/auth")
 	assert.Contains(t, url, "client_id=test-client")
 	assert.Contains(t, url, "redirect_uri=https%3A%2F%2Fapp.example.com%2Fuser%2Foauth%2Fcallback")
@@ -71,6 +71,9 @@ func TestOIDCLoginURL(t *testing.T) {
 	assert.Contains(t, url, "state=state-1")
 	assert.Contains(t, url, "nonce=nonce-1")
 	assert.Contains(t, url, "scope=openid+profile+email")
+	assert.Contains(t, url, "code_challenge="+oauth2.S256ChallengeFromVerifier(verifier))
+	assert.Contains(t, url, "code_challenge_method=S256")
+	assert.NotEmpty(t, verifier)
 }
 
 func TestOIDCIdentity(t *testing.T) {
@@ -174,9 +177,31 @@ func TestOIDCExchange(t *testing.T) {
 		return "nonce-1", map[string]any{"preferred_username": "jo", "name": "Jo"}, nil
 	})
 
-	identity, err := o.Exchange(context.Background(), "code-1", "nonce-1")
+	identity, err := o.Exchange(context.Background(), "code-1", "nonce-1", "verifier-1")
 	require.NoError(t, err)
 	assert.Equal(t, &Identity{Username: "jo", Name: "Jo"}, identity)
+}
+
+func TestOIDCExchangeSendsPKCEVerifier(t *testing.T) {
+	var gotVerifier string
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
+
+		gotVerifier = r.PostForm.Get("code_verifier")
+
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"access_token":"access","token_type":"Bearer","id_token":"raw-token"}`)
+	}))
+	t.Cleanup(server.Close)
+
+	o := testOIDC(server, func(context.Context, string) (string, map[string]any, error) {
+		return "nonce-1", map[string]any{"preferred_username": "jo"}, nil
+	})
+
+	_, err := o.Exchange(context.Background(), "code-1", "nonce-1", "verifier-1")
+	require.NoError(t, err)
+	assert.Equal(t, "verifier-1", gotVerifier, "the PKCE verifier must be sent in the token request")
 }
 
 func TestOIDCExchangeNonceMismatch(t *testing.T) {
@@ -186,7 +211,7 @@ func TestOIDCExchangeNonceMismatch(t *testing.T) {
 		return "other-nonce", map[string]any{"preferred_username": "jo"}, nil
 	})
 
-	_, err := o.Exchange(context.Background(), "code-1", "nonce-1")
+	_, err := o.Exchange(context.Background(), "code-1", "nonce-1", "verifier-1")
 	require.Error(t, err)
 }
 
@@ -197,6 +222,6 @@ func TestOIDCExchangeWithoutIDToken(t *testing.T) {
 		return "nonce-1", map[string]any{"preferred_username": "jo"}, nil
 	})
 
-	_, err := o.Exchange(context.Background(), "code-1", "nonce-1")
+	_, err := o.Exchange(context.Background(), "code-1", "nonce-1", "verifier-1")
 	require.Error(t, err)
 }

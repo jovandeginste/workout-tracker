@@ -4,8 +4,6 @@ import (
 	"context"
 	"sync"
 	"time"
-
-	"golang.org/x/sync/singleflight"
 )
 
 const (
@@ -19,7 +17,6 @@ const (
 type OIDCLazy struct {
 	cfg OIDCConfig
 
-	group         singleflight.Group
 	mu            sync.RWMutex
 	provider      *OIDC
 	lastErr       error
@@ -40,96 +37,61 @@ func NewOIDCLazy(cfg OIDCConfig) (*OIDCLazy, error) {
 	}, nil
 }
 
-func (l *OIDCLazy) cachedProvider() *OIDC {
-	l.mu.RLock()
-	defer l.mu.RUnlock()
-
-	return l.provider
-}
-
-// recentFailure returns the last discovery error while the retry interval has
-// not elapsed, so a down provider is not hit on every login attempt.
-func (l *OIDCLazy) recentFailure() error {
-	l.mu.RLock()
-	defer l.mu.RUnlock()
-
-	if l.lastErr != nil && time.Since(l.lastErrAt) < l.retryInterval {
-		return l.lastErr
-	}
-
-	return nil
-}
-
-// get returns the discovered provider. Concurrent callers share one discovery
-// attempt, and a caller whose request is canceled stops waiting without
-// aborting the shared attempt.
+// get returns the discovered provider, or discovers it now. A failure is
+// cached for the retry interval, so a down provider is not hit on every login
+// attempt.
 func (l *OIDCLazy) get(ctx context.Context) (*OIDC, error) {
-	if provider := l.cachedProvider(); provider != nil {
+	l.mu.RLock()
+	provider, lastErr, lastErrAt := l.provider, l.lastErr, l.lastErrAt
+	l.mu.RUnlock()
+
+	if provider != nil {
 		return provider, nil
 	}
 
-	if err := l.recentFailure(); err != nil {
+	if lastErr != nil && time.Since(lastErrAt) < l.retryInterval {
+		return nil, lastErr
+	}
+
+	discoveryCtx, cancel := context.WithTimeout(ctx, defaultOIDCDiscoveryTimeout)
+	defer cancel()
+
+	provider, err := NewOIDC(discoveryCtx, l.cfg)
+
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	if err != nil {
+		l.lastErr = err
+		l.lastErrAt = time.Now()
+
 		return nil, err
 	}
 
-	result := l.group.DoChan("discover", func() (any, error) {
-		if provider := l.cachedProvider(); provider != nil {
-			return provider, nil
-		}
+	l.provider = provider
+	l.lastErr = nil
 
-		if err := l.recentFailure(); err != nil {
-			return nil, err
-		}
-
-		discoveryCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), defaultOIDCDiscoveryTimeout)
-		defer cancel()
-
-		provider, err := NewOIDC(discoveryCtx, l.cfg)
-
-		l.mu.Lock()
-		defer l.mu.Unlock()
-
-		if err != nil {
-			l.lastErr = err
-			l.lastErrAt = time.Now()
-
-			return nil, err
-		}
-
-		l.provider = provider
-		l.lastErr = nil
-
-		return provider, nil
-	})
-
-	select {
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	case res := <-result:
-		if res.Err != nil {
-			return nil, res.Err
-		}
-
-		return res.Val.(*OIDC), nil
-	}
+	return provider, nil
 }
 
 // LoginURL returns the provider URL the browser must visit to sign in.
-func (l *OIDCLazy) LoginURL(ctx context.Context, state, nonce string) (string, error) {
+func (l *OIDCLazy) LoginURL(ctx context.Context, state, nonce string) (string, string, error) {
 	provider, err := l.get(ctx)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
-	return provider.LoginURL(state, nonce), nil
+	url, verifier := provider.LoginURL(state, nonce)
+
+	return url, verifier, nil
 }
 
 // Exchange trades the authorization code for an identity.
-func (l *OIDCLazy) Exchange(ctx context.Context, code, nonce string) (*Identity, error) {
+func (l *OIDCLazy) Exchange(ctx context.Context, code, nonce, verifier string) (*Identity, error) {
 	provider, err := l.get(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return provider.Exchange(ctx, code, nonce)
+	return provider.Exchange(ctx, code, nonce, verifier)
 }
