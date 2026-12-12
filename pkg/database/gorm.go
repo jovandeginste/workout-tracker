@@ -117,8 +117,12 @@ func preMigrationActions(db *gorm.DB) error {
 		return q.Error
 	}
 
+	// Older databases can contain several map_data_details rows for the same
+	// map_data_id, from before the unique index on map_data_id was ensured.
+	// Keep only the newest row (the highest id) per map_data_id, in a single
+	// grouped pass instead of scanning the table once per row.
 	q = db.
-		Where("map_data_id IN (SELECT map_data_id FROM map_data_details as mdd where map_data_details.created_at < mdd.created_at)").
+		Where("id NOT IN (SELECT MAX(id) FROM map_data_details GROUP BY map_data_id)").
 		Delete(&MapDataDetails{})
 	if q.Error != nil {
 		return q.Error
