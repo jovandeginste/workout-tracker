@@ -81,7 +81,10 @@ func (a *App) apiCalendar(c *echo.Context) error {
 	}
 
 	u := a.getCurrentUser(c)
-	db := a.db.Preload("Data").Preload("Data.Details")
+	// The calendar only renders the title and the start/end times, so the map data
+	// totals are enough. GetWorkouts loads those, but deliberately not the track
+	// points: preloading Data.Details would read every point of every workout.
+	db := a.db
 
 	queryParams.SetTZ()
 	db = queryParams.SetStart(db)
