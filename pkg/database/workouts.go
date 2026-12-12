@@ -531,10 +531,14 @@ func VisibleWorkouts(db *gorm.DB, viewer *User) *gorm.DB {
 	return db.Where("workouts.user_id = ? OR workouts.private IS NOT TRUE", viewer.ID)
 }
 
+// GetWorkouts returns the workouts with their map data, but without the track
+// points. Lists and maps only need the totals; loading the points of every
+// workout at once is what makes a list slower than the workouts it lists. Use
+// GetWorkoutDetails, or preload Data.Details, when the points are needed.
 func GetWorkouts(db *gorm.DB) ([]*Workout, error) {
 	var w []*Workout
 
-	if err := db.Preload("Data").Preload("Data.Details").Order("date DESC").Find(&w).Error; err != nil {
+	if err := db.Preload("Data").Order("date DESC").Find(&w).Error; err != nil {
 		return nil, err
 	}
 

@@ -238,6 +238,25 @@ func TestWorkout_Recreate(t *testing.T) {
 	assert.Len(t, ws, 1)
 }
 
+func TestGetWorkouts_SkipsTrackPoints(t *testing.T) {
+	db := createMemoryDB(t)
+	w := defaultWorkout(t)
+
+	require.NoError(t, w.Save(db))
+
+	ws, err := GetWorkouts(db)
+	require.NoError(t, err)
+	require.Len(t, ws, 1)
+	require.NotNil(t, ws[0].Data)
+	assert.Nil(t, ws[0].Data.Details, "a list must not load the track points")
+	assert.NotZero(t, ws[0].TotalDistance())
+
+	details, err := GetWorkoutDetails(db, w.ID)
+	require.NoError(t, err)
+	require.NotNil(t, details.Data.Details)
+	assert.NotEmpty(t, details.Data.Details.Points)
+}
+
 func TestMaxSpeedForPoints_UsesDistanceWindow(t *testing.T) {
 	points := []MapPoint{
 		{TotalDistance2D: 0, TotalDuration: 0},
