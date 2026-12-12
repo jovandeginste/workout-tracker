@@ -233,10 +233,32 @@ func setUserAPIKeys(db *gorm.DB) error {
 	return nil
 }
 
+// withSQLitePragmas enables WAL and a longer busy timeout on every SQLite
+// connection. WAL lets readers and writers work concurrently, so a long read no
+// longer blocks every write; the busy timeout makes a competing writer wait for
+// the lock instead of failing with SQLITE_BUSY after the 5 s default.
+func withSQLitePragmas(dsn string) string {
+	if dsn == "" || dsn == ":memory:" || strings.HasPrefix(dsn, "file::memory:") {
+		return dsn
+	}
+
+	// An explicitly configured pragma wins.
+	if strings.Contains(dsn, "_pragma=") {
+		return dsn
+	}
+
+	separator := "?"
+	if strings.Contains(dsn, "?") {
+		separator = "&"
+	}
+
+	return dsn + separator + "_pragma=busy_timeout(10000)&_pragma=journal_mode(WAL)"
+}
+
 func dialectorFor(driver, dsn string) (gorm.Dialector, error) {
 	switch driver {
 	case "sqlite":
-		return sqlite.Open(dsn), nil
+		return sqlite.Open(withSQLitePragmas(dsn)), nil
 	case "memory":
 		return sqlite.Open(":memory:"), nil
 	case "mysql":
