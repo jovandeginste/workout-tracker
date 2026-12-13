@@ -28,7 +28,7 @@ GO_TEST = TZ=UTC go test -short -count 1 -mod vendor -covermode=atomic
 
 BRANCH_NAME_DEPS ?= update-deps
 
-.PHONY: all clean test build screenshots meta install-deps reset-testdata tools lint
+.PHONY: all clean test build screenshots meta install-deps reset-testdata tools lint swagger swagger-generate
 
 all: clean install-deps test build
 
@@ -134,12 +134,14 @@ build-server:
 build-docker:
 	docker build --tag workout-tracker --pull $(DOCKER_BUILD_ARGS) --file ./docker/Dockerfile .
 
-swagger: $(SWAG)
+swagger-generate: $(SWAG)
 	$(SWAG) init \
 			--parseDependency \
 			--dir ./pkg/app/,./pkg/database/,./vendor/gorm.io/gorm/,./vendor/github.com/codingsince1985/geo-golang/ \
 			--generalInfo api_handlers.go \
 			--output ./swagger
+
+swagger: swagger-generate
 	git commit swagger/ -m "Update swagger" -m "changelog: ignore" || echo "No changes to commit"
 
 build-frontend: install-deps
