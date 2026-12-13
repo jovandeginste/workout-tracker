@@ -26,10 +26,15 @@ curl -sSL -H "Authorization: bearer your-api-key" \
   "weight": 70,
   "weight_unit": "kg",
   "height": 178,
-  "height_unit": "cm"
+  "height_unit": "cm",
+  "waist": 82,
+  "steps": 8500
 }
 EOF
 ```
+
+The waist is stored in centimeters; send it in inches together with
+`"height_unit": "in"` and it is converted for you.
 
 ## Workouts
 

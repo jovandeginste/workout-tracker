@@ -565,7 +565,7 @@ func (u *User) measurementAt(key string, d time.Time) float64 {
 		Model(&Measurement{}).
 		Where(&Measurement{UserID: u.ID}).
 		Where("date <= ?", datatypes.Date(d)).
-		Where("? > ?", key, 0).
+		Where(clause.Expr{SQL: "? > 0", Vars: []any{clause.Column{Name: key}}}).
 		Order("date DESC").
 		Limit(1).
 		Pluck(key, &w)

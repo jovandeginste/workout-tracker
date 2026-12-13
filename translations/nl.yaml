@@ -112,10 +112,26 @@ nl:
     start: Start
     streets: Straten
   measurements:
+    change-period: Sinds het begin van de periode
+    change-week: Vergeleken met vorige week
+    comparison: Vergelijking
+    comparison-hint: Verandering sinds het begin van de periode. Enkel gebruikers die hun metingen delen, komen hier.
+    current: Huidig
+    healthy: gezonde ratio
+    high: hoge ratio
+    increased: verhoogde ratio
     latest: Laatste metingen
+    low: lage ratio
+    no-data: Geen metingen in deze periode.
+    no-trend: Voeg minstens twee metingen toe om een trend te zien.
     none: Geen metingen gevonden
+    per-week: Snelheid
+    readings: Metingen
     steps: Stappen
+    trend: Trend
     update: Meting aanpassen
+    waist: Taille
+    waist-ratio: Taille-lengteverhouding
   menu:
     dashboard: Dashboard
     equipment: Materiaal
@@ -139,6 +155,7 @@ nl:
     split-tracks: splits bestanden met meerdere trajecten
     trim-workout: verwijder het begin of het einde van een workout
     workout: training
+    week: week
     year: jaar
     years-1: 1 jaar
     years-2: 2 jaar
@@ -300,6 +317,7 @@ nl:
       new-api-key: Maak een nieuwe API-sleutel
       preferred-units: Voorkeurseenheden
       refresh-all: Vernieuw al jouw workouts
+      share-measurements: Deel mijn metingen met andere gebruikers
       show-hide: toon/verberg
       show-tabs: Toon workout informatie in tabs
       theme: Thema

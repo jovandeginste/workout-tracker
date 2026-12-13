@@ -63,12 +63,18 @@ globalThis.editDaily = function editDaily(obj) {
   var date = obj.getAttribute("data-date");
   var height = obj.getAttribute("data-height");
   var weight = obj.getAttribute("data-weight");
+  var waist = obj.getAttribute("data-waist");
   var steps = obj.getAttribute("data-steps");
 
   document.getElementById("date").value = date;
   document.getElementById("height").value = height;
   document.getElementById("weight").value = weight;
   document.getElementById("steps").value = steps;
+
+  var waistInput = document.getElementById("waist");
+  if (waistInput) {
+    waistInput.value = waist;
+  }
 
   readDailyHeight();
 };
