@@ -190,6 +190,8 @@ define run_with_server
 			kill $${SERVER_PID}
 endef
 
+# The screenshots expect tmp/screenshots.db. Create it from the test data with:
+#   WT_DB=./tmp/screenshots.db ./scripts/reset-testdata.sh --yes
 generate-screenshots: build-server
 	$(call run_with_server,K6_BROWSER_ARGS="force-dark-mode" k6 run screenshots.js)
 
@@ -198,26 +200,36 @@ generate-track-frames: build-server
 	$(call run_with_server,K6_BROWSER_ARGS="force-dark-mode" k6 run track.js)
 
 track-gif: generate-track-frames
-	magick convert -delay 50 -loop 0 tmp/track-frame-*.png docs/track.gif
+	magick convert -delay 50 -loop 0 tmp/track-frame-*.png docs/screenshots/track.gif
 	rm tmp/track-frame-*.png
 
 screenshots-i18n:
-	magick convert -delay 400 docs/profile-*.png docs/profile.gif
+	magick convert -delay 400 docs/screenshots/profile-*.png docs/screenshots/profile.gif
+
+define theme_screenshot
+	convert $(1) \
+			-resize $(4)x$(5)^ \
+			-gravity center \
+			-extent $(4)x$(5) \
+			tmp/dark_resized.jpg
+	convert $(2) \
+			-resize $(4)x$(5)^ \
+			-gravity center \
+			-extent $(4)x$(5) \
+			tmp/light_resized.jpg
+	convert -size $(4)x$(5) \
+			xc:white -draw "polygon 0,0 $(4),0 $(4),$(5)" -alpha off \
+			tmp/mask.png
+	convert tmp/dark_resized.jpg tmp/light_resized.jpg tmp/mask.png \
+			-composite $(3)
+	rm -f tmp/dark_resized.jpg tmp/light_resized.jpg tmp/mask.png
+endef
 
 screenshots-theme:
 	mkdir -p tmp/
-	convert docs/single_workout-dark.png \
-			-resize $(THEME_SCREENSHOT_WIDTH)x$(THEME_SCREENSHOT_HEIGHT)\! \
-			tmp/dark_resized.jpg
-	convert docs/single_workout-light.png \
-			-resize $(THEME_SCREENSHOT_WIDTH)x$(THEME_SCREENSHOT_HEIGHT)\! \
-			tmp/light_resized.jpg
-	convert -size $(THEME_SCREENSHOT_WIDTH)x$(THEME_SCREENSHOT_HEIGHT) \
-			xc:white -draw "polygon 0,0 $(THEME_SCREENSHOT_WIDTH),0 $(THEME_SCREENSHOT_WIDTH),$(THEME_SCREENSHOT_HEIGHT)" \
-			tmp/mask.png
-	convert tmp/dark_resized.jpg tmp/light_resized.jpg tmp/mask.png \
-			-composite docs/single_workout-theme.jpg
-	rm -f tmp/dark_resized.jpg tmp/light_resized.jpg tmp/mask.png
+	$(call theme_screenshot,docs/screenshots/single_workout-dark.png,docs/screenshots/single_workout-light.png,docs/screenshots/single_workout-theme.jpg,$(THEME_SCREENSHOT_WIDTH),$(THEME_SCREENSHOT_HEIGHT))
+	$(call theme_screenshot,docs/screenshots/heatmap.png,docs/screenshots/heatmap-light.png,docs/screenshots/heatmap-theme.jpg,1600,900)
+	$(call theme_screenshot,docs/screenshots/statistics.png,docs/screenshots/statistics-light.png,docs/screenshots/statistics-theme.jpg,1600,1354)
 
 screenshots-responsive:
 	montage \
@@ -226,7 +238,7 @@ screenshots-responsive:
 			-tile 3x0 \
 			-geometry +5+5 \
 			-background none \
-			docs/dashboard-responsive.png docs/single_workout-responsive.png docs/statistics-responsive.png docs/responsive.png
+			docs/screenshots/dashboard-responsive.png docs/screenshots/single_workout-responsive.png docs/screenshots/statistics-responsive.png docs/screenshots/responsive.png
 
 go-vendor:
 	go mod vendor
