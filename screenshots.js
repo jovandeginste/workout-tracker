@@ -132,7 +132,7 @@ export default async function () {
       colorScheme: "dark",
     });
 
-    await page.goto("http://localhost:8180/statistics");
+    await page.goto("http://localhost:8180/statistics?since=forever");
     sleep(1);
     await hideFooter();
     await page.screenshot({
@@ -143,7 +143,7 @@ export default async function () {
     await page.emulateMedia({
       colorScheme: "light",
     });
-    await page.goto("http://localhost:8180/statistics");
+    await page.goto("http://localhost:8180/statistics?since=forever");
     sleep(1);
     await hideFooter();
     await page.screenshot({
@@ -209,7 +209,7 @@ export default async function () {
       path: "docs/screenshots/single_workout-responsive.png",
     });
 
-    await page.goto("http://localhost:8180/statistics");
+    await page.goto("http://localhost:8180/statistics?since=forever");
     await page.screenshot({
       path: "docs/screenshots/statistics-responsive.png",
     });
