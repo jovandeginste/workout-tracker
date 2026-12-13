@@ -28,7 +28,15 @@ func (a *App) ConfigureAuthentication() error {
 		return err
 	}
 
-	return a.configureAuthProxy()
+	if err := a.configureAuthProxy(); err != nil {
+		return err
+	}
+
+	if a.Config.LocalLoginDisabled && a.ldapAuth == nil && a.oidcAuth == nil && a.authProxy == nil {
+		a.logger.Warn("local login is disabled and no external authentication is configured; no one can sign in")
+	}
+
+	return nil
 }
 
 func (a *App) configureLDAP() error {

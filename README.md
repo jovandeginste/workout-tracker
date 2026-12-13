@@ -344,6 +344,32 @@ If no users are in the database (eg. when starting with an empty database), a
 default `admin` user is created with password `admin`. You should change this
 password in a production environment.
 
+### Local accounts
+
+Local accounts are enabled by default. Set `local_login_disabled` (or
+`WT_LOCAL_LOGIN_DISABLED`) to turn off password sign-in for them, for instance
+when every user comes from a provider:
+
+```yaml
+local_login_disabled: true
+```
+
+What changes:
+
+- The password form and the registration form disappear from the login page. The
+  directory form stays when LDAP is enabled: that form signs in LDAP users, not
+  just local ones.
+- The sign-in and registration endpoints refuse the request as well, so hiding
+  the form is not the only protection.
+- Nothing else changes: accounts stay visible and editable under _Admin ->
+  Users_ (including their authentication source and password), API keys keep
+  working, and an existing session or API key stays valid until it expires.
+- A warning is logged at start-up when local login is disabled and no other
+  authentication method is configured, because then nobody can sign in.
+
+Keep at least one account with a working authentication source before you turn
+this on; otherwise you lock yourself out.
+
 ### LDAP authentication
 
 LDAP is optional and disabled by default. The app binds to the directory to

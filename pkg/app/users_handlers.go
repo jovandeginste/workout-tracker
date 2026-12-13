@@ -92,6 +92,10 @@ func (a *App) authenticateUser(c *echo.Context, username, password string) (*dat
 		// OpenID Connect and proxy accounts have no local password.
 		return nil, ErrLoginFailed
 	case storedUser != nil:
+		if a.Config.LocalLoginDisabled {
+			return nil, ErrLoginFailed
+		}
+
 		if !storedUser.ValidLogin(password) {
 			return nil, ErrLoginFailed
 		}
@@ -154,7 +158,7 @@ func (a *App) userSignoutHandler(c *echo.Context) error {
 
 // userRegisterHandler will be executed after registration submission.
 func (a *App) userRegisterHandler(c *echo.Context) error {
-	if a.Config.RegistrationDisabled {
+	if a.Config.RegistrationDisabled || a.Config.LocalLoginDisabled {
 		return a.redirectWithError(c, a.Reverse("user-login"), errors.New("registration is disabled"))
 	}
 

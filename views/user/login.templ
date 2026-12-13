@@ -28,49 +28,54 @@ templ Login() {
 				}
 			</div>
 			<div>
-				<div class="inner-form">
-					<h3>
-						@helpers.IconFor("user-signin")
-						{ i18n.T(ctx, "user.auth.sign-in") }
-					</h3>
-					<form
-						id="signin"
-						method="post"
-						action={ templ.SafeURL(helpers.RouteFor(ctx, "user-signin")) }
-					>
-						<table>
-							<tbody>
-								<tr>
-									<td>
-										<label for="username">{ i18n.T(ctx, "user.auth.username-email") }</label>
-									</td>
-									<td>
-										<input type="text" id="username" name="username"/>
-									</td>
-								</tr>
-								<tr>
-									<td>
-										<label for="password">{ i18n.T(ctx, "user.password") }</label>
-									</td>
-									<td>
-										<input type="password" id="password" name="password"/>
-									</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td>
-										<button id="signin" type="submit">
-											{ i18n.T(ctx, "user.auth.sign-in") }
-										</button>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					</form>
-					if ac.LDAPEnabled {
-						<p class="note">{ i18n.T(ctx, "user.auth.ldap-hint") }</p>
-					}
-				</div>
+				if !ac.LocalLoginDisabled || ac.LDAPEnabled {
+					<div class="inner-form">
+						<h3>
+							@helpers.IconFor("user-signin")
+							{ i18n.T(ctx, "user.auth.sign-in") }
+						</h3>
+						<form
+							id="signin"
+							method="post"
+							action={ templ.SafeURL(helpers.RouteFor(ctx, "user-signin")) }
+						>
+							<table>
+								<tbody>
+									<tr>
+										<td>
+											<label for="username">{ i18n.T(ctx, "user.auth.username-email") }</label>
+										</td>
+										<td>
+											<input type="text" id="username" name="username"/>
+										</td>
+									</tr>
+									<tr>
+										<td>
+											<label for="password">{ i18n.T(ctx, "user.password") }</label>
+										</td>
+										<td>
+											<input type="password" id="password" name="password"/>
+										</td>
+									</tr>
+									<tr>
+										<td></td>
+										<td>
+											<button id="signin" type="submit">
+												{ i18n.T(ctx, "user.auth.sign-in") }
+											</button>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</form>
+						if ac.LDAPEnabled {
+							<p class="note">{ i18n.T(ctx, "user.auth.ldap-hint") }</p>
+						}
+					</div>
+				}
+				if ac.LocalLoginDisabled {
+					<p class="note">{ i18n.T(ctx, "user.auth.local-login-disabled") }</p>
+				}
 				if ac.OIDCEnabled {
 					<div class="inner-form">
 						<h3>
@@ -92,7 +97,7 @@ templ Login() {
 				if ac.AuthProxyEnabled {
 					<p class="note">{ i18n.T(ctx, "user.auth.proxy-hint") }</p>
 				}
-				if !ac.RegistrationDisabled {
+				if !ac.RegistrationDisabled && !ac.LocalLoginDisabled {
 					<div class="inner-form">
 						<h3>
 							@helpers.IconFor("user-register")

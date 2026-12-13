@@ -51,6 +51,8 @@ type EnvConfig struct {
 	JWTEncryptionKeyFile string `mapstructure:"jwt_encryption_key_file" gorm:"-"` // File containing the encryption key for JWT
 	DSNFile              string `mapstructure:"dsn_file" gorm:"-"`                // File containing the database DSN
 
+	LocalLoginDisabled bool `mapstructure:"local_login_disabled" gorm:"-"` // Refuse password sign-in for local accounts
+
 	LDAPEnabled            bool   `mapstructure:"ldap_enabled" gorm:"-"`              // Enable LDAP authentication
 	LDAPURL                string `mapstructure:"ldap_url" gorm:"-"`                  // LDAP server URL
 	LDAPStartTLS           bool   `mapstructure:"ldap_start_tls" gorm:"-"`            // Use StartTLS on an ldap:// URL

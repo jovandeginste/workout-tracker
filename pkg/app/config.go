@@ -26,6 +26,7 @@ func (a *App) ReadConfiguration() error {
 	viper.SetDefault("registration_disabled", false)
 	viper.SetDefault("socials_disabled", false)
 	viper.SetDefault("login_custom_text", "")
+	viper.SetDefault("local_login_disabled", false)
 	viper.SetDefault("worker_delay_seconds", 60)
 
 	viper.SetDefault("ldap_enabled", false)
@@ -71,6 +72,7 @@ func (a *App) ReadConfiguration() error {
 		"registration_disabled",
 		"socials_disabled",
 		"login_custom_text",
+		"local_login_disabled",
 		"worker_delay_seconds",
 		"ldap_enabled",
 		"ldap_url",

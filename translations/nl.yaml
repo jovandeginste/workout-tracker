@@ -265,6 +265,7 @@ nl:
       activation-needed: Jouw account is aangemaakt, maar moet nog worden geactiveerd.
       create-account: Maak een nieuwe account
       ldap-hint: Accounts uit de directory kunnen aanmelden met hun LDAP-wachtwoord.
+      local-login-disabled: Lokale accounts kunnen hier niet aanmelden met een wachtwoord.
       oidc-button: Aanmelden met %s
       oidc-hint: Je wordt doorgestuurd naar de identiteitsprovider.
       oidc-sign-in: Single sign-on

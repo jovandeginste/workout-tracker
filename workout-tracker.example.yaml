@@ -18,6 +18,10 @@ web_root: /my-workout-tracker
 #
 #   Please contact the administrator for an account.
 
+# Refuse password sign-in for local accounts; the login page only shows the
+# external providers. Managing local accounts in the admin view still works.
+# local_login_disabled: false
+
 # LDAP authentication (disabled by default)
 # ldap_enabled: true
 # ldap_url: ldaps://ldap.example.com:636

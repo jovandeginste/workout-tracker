@@ -264,6 +264,7 @@ en:
       activation-needed: Your account has been created, but needs to be activated.
       create-account: Create a new account
       ldap-hint: Directory accounts can sign in with their LDAP password.
+      local-login-disabled: Local accounts cannot sign in with a password on this instance.
       oidc-button: Log in with %s
       oidc-hint: You will be redirected to the identity provider.
       oidc-sign-in: Single sign-on
