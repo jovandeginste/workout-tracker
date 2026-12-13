@@ -19,6 +19,7 @@ func TestRoute_Swagger(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("WT_SWAGGER_ENABLED", "true")
 			t.Setenv("WT_WEB_ROOT", tt.webRoot)
 			a := configuredApp(t)
 
@@ -53,4 +54,17 @@ func TestRoute_Swagger(t *testing.T) {
 			assert.Contains(t, rec.Body.String(), `"basePath": "/api/v1"`)
 		})
 	}
+}
+
+func TestRoute_SwaggerDisabled(t *testing.T) {
+	a := configuredApp(t)
+
+	req := httptest.NewRequest(http.MethodGet, "/swagger/index.html", nil)
+	rec := httptest.NewRecorder()
+	a.echo.ServeHTTP(rec, req)
+
+	// Without WT_SWAGGER_ENABLED the docs are not public; the secure catch-all
+	// redirects an unauthenticated request to signout.
+	assert.Equal(t, http.StatusFound, rec.Code)
+	assert.Equal(t, "/user/signout", rec.Header().Get("Location"))
 }

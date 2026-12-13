@@ -21,6 +21,7 @@ func (a *App) ReadConfiguration() error {
 	viper.SetDefault("debug", false)
 	viper.SetDefault("offline", false)
 	viper.SetDefault("compress", true)
+	viper.SetDefault("swagger_enabled", false)
 	viper.SetDefault("database_driver", "sqlite")
 	viper.SetDefault("dsn", "./database.db")
 	viper.SetDefault("registration_disabled", false)
@@ -65,6 +66,7 @@ func (a *App) ReadConfiguration() error {
 		"logging",
 		"offline",
 		"compress",
+		"swagger_enabled",
 		"debug",
 		"database_driver",
 		"dsn",

@@ -46,6 +46,7 @@ type EnvConfig struct {
 	Debug              bool   `mapstructure:"debug" gorm:"-"`                // Debug logging mode
 	Offline            bool   `mapstructure:"offline" gorm:"-"`              // Disable calls to external services
 	Compress           bool   `mapstructure:"compress" gorm:"-"`             // Enable gzip compression
+	SwaggerEnabled     bool   `mapstructure:"swagger_enabled" gorm:"-"`      // Serve the Swagger UI at /swagger/
 	WorkerDelaySeconds int    `mapstructure:"worker_delay_seconds" gorm:"-"` // Time in seconds between worker runs
 
 	JWTEncryptionKeyFile string `mapstructure:"jwt_encryption_key_file" gorm:"-"` // File containing the encryption key for JWT

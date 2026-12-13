@@ -12,6 +12,9 @@ bind: "[::]:80"
 # The root path of the web application
 web_root: /my-workout-tracker
 
+# Serve the Swagger UI at /swagger (disabled by default)
+# swagger_enabled: true
+
 # Markdown text shown on the login screen
 # login_custom_text: |
 #   Welcome to this Workout Tracker instance!

@@ -307,6 +307,7 @@ WT_LOGIN_CUSTOM_TEXT=""
 WT_DEV="false"
 WT_WORKER_DELAY_SECONDS=60
 WT_OFFLINE="false"
+WT_SWAGGER_ENABLED="false"
 ```
 
 > [!NOTE]  
@@ -682,10 +683,11 @@ traefik.http.routers.workout-tracker.middlewares: authelia@docker
 
 The API is documented using
 [swagger](https://editor.swagger.io/?url=https://raw.githubusercontent.com/jovandeginste/workout-tracker/master/swagger/swagger.yaml).
-The app also serves the Swagger UI itself at `/swagger/` (relative to the
-configured web root). You must enable API access for your user, and copy the API
-key. You can use the API key as a query parameter (`?api-key=${API_KEY}`) or as
-a header (`Authorization: Bearer ${API_KEY}`).
+The app can also serve the Swagger UI itself: set `WT_SWAGGER_ENABLED=true` to
+make it available at `/swagger/` (relative to the configured web root). You must
+enable API access for your user, and copy the API key. You can use the API key
+as a query parameter (`?api-key=${API_KEY}`) or as a header
+(`Authorization: Bearer ${API_KEY}`).
 
 You can configure some tools to automatically upload files to Workout Tracker,
 using the `POST /api/v1/import/$program` API endpoint.

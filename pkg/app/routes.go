@@ -134,21 +134,7 @@ func (a *App) ConfigureWebserver() error {
 		return c.Redirect(http.StatusFound, a.Reverse("dashboard"))
 	}, "assets")
 	a.GET(publicGroup, "/share/:uuid", a.workoutShowShared, "share", a.OptionalUserMiddleware)
-
-	swaggerIndex := path.Join(a.WebRoot(), "/swagger/index.html")
-
-	a.GET(publicGroup, "/swagger", func(c *echo.Context) error {
-		return c.Redirect(http.StatusFound, swaggerIndex)
-	}, "swagger")
-	a.GET(publicGroup, "/swagger/", func(c *echo.Context) error {
-		return c.Redirect(http.StatusFound, swaggerIndex)
-	}, "swagger-trailing-slash")
-	a.GET(publicGroup, "/swagger/*",
-		echo.WrapHandler(httpSwagger.Handler(
-			httpSwagger.URL(path.Join(a.WebRoot(), "/swagger/doc.json")),
-		)),
-		"swagger-ui",
-	)
+	a.swaggerRoutes(publicGroup)
 
 	userGroup := publicGroup.Group("/user")
 	a.GET(userGroup, "/signin", a.userLoginHandler, "user-login")
@@ -164,6 +150,28 @@ func (a *App) ConfigureWebserver() error {
 	a.echo = e
 
 	return nil
+}
+
+// swaggerRoutes serves the generated Swagger UI when it is enabled.
+func (a *App) swaggerRoutes(g *echo.Group) {
+	if !a.Config.SwaggerEnabled {
+		return
+	}
+
+	indexPath := path.Join(a.WebRoot(), "/swagger/index.html")
+
+	a.GET(g, "/swagger", func(c *echo.Context) error {
+		return c.Redirect(http.StatusFound, indexPath)
+	}, "swagger")
+	a.GET(g, "/swagger/", func(c *echo.Context) error {
+		return c.Redirect(http.StatusFound, indexPath)
+	}, "swagger-trailing-slash")
+	a.GET(g, "/swagger/*",
+		echo.WrapHandler(httpSwagger.Handler(
+			httpSwagger.URL(path.Join(a.WebRoot(), "/swagger/doc.json")),
+		)),
+		"swagger-ui",
+	)
 }
 
 func (a *App) ValidateAdminMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
