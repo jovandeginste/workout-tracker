@@ -48,6 +48,8 @@ web_root: /my-workout-tracker
 # oidc_default_active: true
 # oidc_logout_url: https://auth.example.com/logout
 # oidc_auto_redirect: false
+# oidc_button_text: Continue with SSO
+# oidc_button_image: https://auth.example.com/logo.svg
 
 # Trusted reverse-proxy authentication (Authelia + Traefik forward-auth)
 # auth_proxy_enabled: true

@@ -220,6 +220,53 @@ func TestLoginPageShowsOIDCButton(t *testing.T) {
 	assert.Contains(t, body, a.Reverse("user-oauth-login"))
 }
 
+func TestLoginPageShowsCustomOIDCButton(t *testing.T) {
+	a := configuredApp(t)
+	a.Config.OIDCEnabled = true
+	a.Config.OIDCName = "Authelia"
+	a.Config.OIDCButtonText = "Continue with SSO"
+	a.Config.OIDCButtonImage = "https://idp.example.com/logo.svg"
+
+	req := httptest.NewRequest(http.MethodGet, a.Reverse("user-login"), nil)
+	rec := httptest.NewRecorder()
+	a.echo.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusOK, rec.Code)
+
+	body := rec.Body.String()
+	assert.Contains(t, body, "Continue with SSO")
+	assert.Contains(t, body, "https://idp.example.com/logo.svg")
+	assert.NotContains(t, body, "Log in with Authelia", "the override replaces the default text")
+}
+
+func TestConfigureOIDCRejectsInvalidButtonImage(t *testing.T) {
+	a := configuredApp(t)
+	a.Config.OIDCEnabled = true
+	a.Config.OIDCIssuer = "https://issuer.example.com"
+	a.Config.OIDCClientID = "client"
+	a.Config.OIDCRedirectURL = "https://app.example.com/user/oauth/callback"
+
+	for _, image := range []string{"javascript:alert(1)", "//evil.example.com/logo.svg", "logo.svg"} {
+		a.Config.OIDCButtonImage = image
+
+		require.Error(t, a.configureOIDC(), image)
+	}
+}
+
+func TestConfigureOIDCAcceptsValidButtonImage(t *testing.T) {
+	a := configuredApp(t)
+	a.Config.OIDCEnabled = true
+	a.Config.OIDCIssuer = "https://issuer.example.com"
+	a.Config.OIDCClientID = "client"
+	a.Config.OIDCRedirectURL = "https://app.example.com/user/oauth/callback"
+
+	for _, image := range []string{"/assets/logo.svg", "https://idp.example.com/logo.svg"} {
+		a.Config.OIDCButtonImage = image
+
+		require.NoError(t, a.configureOIDC(), image)
+	}
+}
+
 func TestLoginPageAutoRedirectsToOIDC(t *testing.T) {
 	a := configuredApp(t)
 	a.Config.OIDCAutoRedirect = true

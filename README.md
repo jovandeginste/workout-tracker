@@ -488,6 +488,12 @@ oidc_auto_create: false
   page with `?manual=1` instead of looping between app and provider. Without
   `oidc_logout_url`, signing out sends them back in through the provider session
   right away.
+- `oidc_button_text` replaces the entire button label, for example
+  `Continue with SSO`; `oidc_name` is then only used as the fallback.
+- `oidc_button_image` puts a logo on the button. It must be an absolute
+  `http(s)` URL or a path under the web root, for example
+  `/assets/provider.svg`. The image is served with the login page, so a local
+  file has to be reachable there (a URL to the provider's logo is easiest).
 - Group changes (including the admin group) are applied on the next login.
 - Signing out clears the app session. Set `oidc_logout_url` (for example
   Keycloak's

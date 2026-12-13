@@ -42,6 +42,10 @@ func (a *App) configureOIDC() error {
 		return fmt.Errorf("oidc_logout_url: %w", err)
 	}
 
+	if err := validateImageSource(a.Config.OIDCButtonImage); err != nil {
+		return fmt.Errorf("oidc_button_image: %w", err)
+	}
+
 	provider, err := auth.NewOIDCLazy(auth.OIDCConfig{
 		Issuer:        a.Config.OIDCIssuer,
 		ClientID:      a.Config.OIDCClientID,
@@ -95,6 +99,20 @@ func splitList(raw string) []string {
 	return strings.FieldsFunc(raw, func(r rune) bool {
 		return r == ',' || r == ' '
 	})
+}
+
+// validateImageSource accepts an absolute http(s) URL or a path under the web
+// root, so a configured login button image cannot pull in another scheme.
+func validateImageSource(raw string) error {
+	if raw == "" {
+		return nil
+	}
+
+	if strings.HasPrefix(raw, "/") && !strings.HasPrefix(raw, "//") {
+		return nil
+	}
+
+	return validateAbsoluteURL(raw)
 }
 
 // userOAuthLoginHandler starts the authorization-code flow.

@@ -87,6 +87,8 @@ type EnvConfig struct {
 	OIDCDefaultActive    bool   `mapstructure:"oidc_default_active" gorm:"-"`     // Active value for newly created OIDC users
 	OIDCLogoutURL        string `mapstructure:"oidc_logout_url" gorm:"-"`         // Provider logout page to send the user to
 	OIDCAutoRedirect     bool   `mapstructure:"oidc_auto_redirect" gorm:"-"`      // Send visitors straight to the provider instead of the login form
+	OIDCButtonText       string `mapstructure:"oidc_button_text" gorm:"-"`        // Override the text on the provider login button
+	OIDCButtonImage      string `mapstructure:"oidc_button_image" gorm:"-"`       // Image on the provider login button: http(s) URL or path
 
 	AuthProxyEnabled        bool   `mapstructure:"auth_proxy_enabled" gorm:"-"`         // Trust an authenticating reverse proxy
 	AuthProxyHeader         string `mapstructure:"auth_proxy_header" gorm:"-"`          // Header with the username

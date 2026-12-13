@@ -78,10 +78,13 @@ templ Login() {
 							{ i18n.T(ctx, "user.auth.oidc-sign-in") }
 						</h3>
 						<a
-							class="button block text-center"
+							class="button flex items-center justify-center gap-2 px-6 py-2 text-sm"
 							href={ templ.SafeURL(helpers.RouteFor(ctx, "user-oauth-login")) }
 						>
-							{ i18n.T(ctx, "user.auth.oidc-button", ac.OIDCName) }
+							if ac.OIDCButtonImage != "" {
+								<img class="h-5" src={ ac.OIDCButtonImage } alt=""/>
+							}
+							{ oidcButtonLabel(ctx, ac) }
 						</a>
 						<p class="note">{ i18n.T(ctx, "user.auth.oidc-hint") }</p>
 					</div>
