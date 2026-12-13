@@ -68,6 +68,9 @@ definitions:
       steps:
         description: The number of steps taken
         type: number
+      waist:
+        description: The waist size of the user, in centimeter
+        type: number
       weight:
         description: The weight of the user, in kilograms
         type: number
@@ -442,6 +445,9 @@ definitions:
       userID:
         description: The ID of the user who owns the workout
         type: integer
+      waist:
+        description: The waist size of the user, in centimeter
+        type: number
       weight:
         description: The weight of the user, in kilograms
         type: number
@@ -472,6 +478,9 @@ definitions:
         allOf:
         - $ref: '#/definitions/database.RouteSegmentConfig'
         description: Configuration for route segment visualization
+      share_measurements:
+        description: Whether others may see this user's body measurements
+        type: boolean
       show_tabs:
         description: Whether to show tabs in web UI
         type: boolean

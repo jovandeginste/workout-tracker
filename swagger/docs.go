@@ -923,6 +923,10 @@ const docTemplate = `{
                     "description": "The number of steps taken",
                     "type": "number"
                 },
+                "waist": {
+                    "description": "The waist size of the user, in centimeter",
+                    "type": "number"
+                },
                 "weight": {
                     "description": "The weight of the user, in kilograms",
                     "type": "number"
@@ -1456,6 +1460,10 @@ const docTemplate = `{
                     "description": "The ID of the user who owns the workout",
                     "type": "integer"
                 },
+                "waist": {
+                    "description": "The waist size of the user, in centimeter",
+                    "type": "number"
+                },
                 "weight": {
                     "description": "The weight of the user, in kilograms",
                     "type": "number"
@@ -1502,6 +1510,10 @@ const docTemplate = `{
                             "$ref": "#/definitions/database.RouteSegmentConfig"
                         }
                     ]
+                },
+                "share_measurements": {
+                    "description": "Whether others may see this user's body measurements",
+                    "type": "boolean"
                 },
                 "show_tabs": {
                     "description": "Whether to show tabs in web UI",

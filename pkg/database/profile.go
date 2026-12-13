@@ -26,6 +26,7 @@ type Profile struct {
 	SocialsDisabled     bool               `form:"socials_disabled" json:"socials_disabled"`                           // Whether social sharing buttons are disabled when viewing a workout
 	PreferFullDate      bool               `form:"prefer_full_date" json:"prefer_full_date"`                           // Whether to show full dates in the workout details
 	ShowTabs            bool               `form:"show_tabs" json:"show_tabs"`                                         // Whether to show tabs in web UI
+	ShareMeasurements   bool               `form:"share_measurements" json:"share_measurements"`                       // Whether others may see this user's body measurements
 	RouteSegmentConfig  RouteSegmentConfig `gorm:"embedded;embeddedPrefix:route_segment_" json:"route_segment_config"` // Configuration for route segment visualization
 }
 
@@ -129,6 +130,7 @@ func (p *Profile) ResetBools() {
 	p.ShowTabs = false
 	p.APIActive = false
 	p.SocialsDisabled = false
+	p.ShareMeasurements = false
 }
 
 func (p *Profile) Save(db *gorm.DB) error {
