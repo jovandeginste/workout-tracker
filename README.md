@@ -429,7 +429,8 @@ Security notes:
 
 Any provider with OpenID Connect discovery works: Authelia, Keycloak, Authentik,
 Pocket ID, and so on. When enabled, the login page shows a "Log in with <name>"
-button next to the local sign-in form.
+button next to the local sign-in form. With `oidc_auto_redirect: true` visitors
+are sent to the provider immediately instead.
 
 Register an OAuth/OIDC client at the provider first. The redirect URI must be
 `<web_root>/user/oauth/callback`, for example
@@ -482,6 +483,11 @@ oidc_auto_create: false
 - With `oidc_auto_create: false` (default), create the user first in _Admin ->
   Users -> New user_ and select OpenID Connect; the username must match the
   claim. Existing local accounts are never linked automatically.
+- Set `oidc_auto_redirect: true` to skip the login form: visitors are sent to
+  the provider straight away. If the flow cannot start, they land on the login
+  page with `?manual=1` instead of looping between app and provider. Without
+  `oidc_logout_url`, signing out sends them back in through the provider session
+  right away.
 - Group changes (including the admin group) are applied on the next login.
 - Signing out clears the app session. Set `oidc_logout_url` (for example
   Keycloak's

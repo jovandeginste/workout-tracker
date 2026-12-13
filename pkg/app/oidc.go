@@ -69,6 +69,28 @@ func (a *App) configureOIDC() error {
 	return nil
 }
 
+// shouldAutoRedirectToOIDC reports whether the login page should hand the
+// visitor to the provider instead of showing the local sign-in form.
+func (a *App) shouldAutoRedirectToOIDC(c *echo.Context) bool {
+	return a.oidcAuth != nil &&
+		a.Config.OIDCAutoRedirect &&
+		c.QueryParam("manual") == ""
+}
+
+// manualLoginTarget returns the login page with the automatic redirect to the
+// provider suppressed. It is used when starting or finishing the OIDC flow
+// fails, so a broken provider does not bounce the visitor back and forth
+// between the login page and the provider.
+func (a *App) manualLoginTarget() string {
+	target := a.Reverse("user-login")
+
+	if a.Config.OIDCAutoRedirect {
+		target += "?manual=1"
+	}
+
+	return target
+}
+
 func splitList(raw string) []string {
 	return strings.FieldsFunc(raw, func(r rune) bool {
 		return r == ',' || r == ' '
@@ -78,7 +100,7 @@ func splitList(raw string) []string {
 // userOAuthLoginHandler starts the authorization-code flow.
 func (a *App) userOAuthLoginHandler(c *echo.Context) error {
 	if a.oidcAuth == nil {
-		return a.redirectWithError(c, a.Reverse("user-login"), ErrLoginFailed)
+		return a.redirectWithError(c, a.manualLoginTarget(), ErrLoginFailed)
 	}
 
 	state := rand.String(32, rand.GetAlphaNumericPool())
@@ -92,7 +114,7 @@ func (a *App) userOAuthLoginHandler(c *echo.Context) error {
 	loginURL, verifier, err := a.oidcAuth.LoginURL(loginCtx, state, nonce)
 	if err != nil {
 		a.logger.Error("OIDC login failed", "error", err)
-		return a.redirectWithError(c, a.Reverse("user-login"), ErrLoginFailed)
+		return a.redirectWithError(c, a.manualLoginTarget(), ErrLoginFailed)
 	}
 
 	a.sessionManager.Put(ctx, oidcStateKey, state)
@@ -105,7 +127,7 @@ func (a *App) userOAuthLoginHandler(c *echo.Context) error {
 // userOAuthCallbackHandler finishes the authorization-code flow.
 func (a *App) userOAuthCallbackHandler(c *echo.Context) error {
 	if a.oidcAuth == nil {
-		return a.redirectWithError(c, a.Reverse("user-login"), ErrLoginFailed)
+		return a.redirectWithError(c, a.manualLoginTarget(), ErrLoginFailed)
 	}
 
 	ctx := c.Request().Context()
@@ -114,15 +136,15 @@ func (a *App) userOAuthCallbackHandler(c *echo.Context) error {
 	verifier := a.sessionManager.PopString(ctx, oidcVerifierKey)
 
 	if expected == "" || subtle.ConstantTimeCompare([]byte(c.QueryParam("state")), []byte(expected)) != 1 {
-		return a.redirectWithError(c, a.Reverse("user-login"), errors.New("oauth: invalid or expired state"))
+		return a.redirectWithError(c, a.manualLoginTarget(), errors.New("oauth: invalid or expired state"))
 	}
 
 	if providerError := c.QueryParam("error"); providerError != "" {
 		if description := c.QueryParam("error_description"); description != "" {
-			return a.redirectWithError(c, a.Reverse("user-login"), fmt.Errorf("oauth: %s: %s", providerError, description))
+			return a.redirectWithError(c, a.manualLoginTarget(), fmt.Errorf("oauth: %s: %s", providerError, description))
 		}
 
-		return a.redirectWithError(c, a.Reverse("user-login"), fmt.Errorf("oauth: %s", providerError))
+		return a.redirectWithError(c, a.manualLoginTarget(), fmt.Errorf("oauth: %s", providerError))
 	}
 
 	exchangeCtx, cancel := context.WithTimeout(ctx, oidcRequestTimeout)
@@ -131,7 +153,7 @@ func (a *App) userOAuthCallbackHandler(c *echo.Context) error {
 	identity, err := a.oidcAuth.Exchange(exchangeCtx, c.QueryParam("code"), nonce, verifier)
 	if err != nil {
 		a.logger.Error("OIDC login failed", "error", err)
-		return a.redirectWithError(c, a.Reverse("user-login"), ErrLoginFailed)
+		return a.redirectWithError(c, a.manualLoginTarget(), ErrLoginFailed)
 	}
 
 	u, err := a.loginExternalUser(identity, externalLoginConfig{
@@ -142,7 +164,7 @@ func (a *App) userOAuthCallbackHandler(c *echo.Context) error {
 	})
 	if err != nil {
 		a.logger.Warn("OIDC login refused", "username", identity.Username, "error", err)
-		return a.redirectWithError(c, a.Reverse("user-login"), ErrLoginFailed)
+		return a.redirectWithError(c, a.manualLoginTarget(), ErrLoginFailed)
 	}
 
 	return a.finishLogin(c, u)

@@ -302,6 +302,10 @@ func (a *App) userLoginHandler(c *echo.Context) error {
 		}
 	}
 
+	if a.shouldAutoRedirectToOIDC(c) {
+		return c.Redirect(http.StatusFound, a.Reverse("user-oauth-login"))
+	}
+
 	return Render(c, http.StatusOK, user.Login())
 }
 

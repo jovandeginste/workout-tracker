@@ -220,6 +220,57 @@ func TestLoginPageShowsOIDCButton(t *testing.T) {
 	assert.Contains(t, body, a.Reverse("user-oauth-login"))
 }
 
+func TestLoginPageAutoRedirectsToOIDC(t *testing.T) {
+	a := configuredApp(t)
+	a.Config.OIDCAutoRedirect = true
+	a.oidcAuth = &fakeOIDC{loginURL: "https://idp.example.com/authorize"}
+
+	req := httptest.NewRequest(http.MethodGet, a.Reverse("user-login"), nil)
+	rec := httptest.NewRecorder()
+	a.echo.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusFound, rec.Code)
+	assert.Equal(t, a.Reverse("user-oauth-login"), rec.Header().Get("Location"))
+}
+
+func TestLoginPageAutoRedirectKeepsManualLogin(t *testing.T) {
+	a := configuredApp(t)
+	a.Config.OIDCEnabled = true
+	a.Config.OIDCAutoRedirect = true
+	a.oidcAuth = &fakeOIDC{loginURL: "https://idp.example.com/authorize"}
+
+	req := httptest.NewRequest(http.MethodGet, a.Reverse("user-login")+"?manual=1", nil)
+	rec := httptest.NewRecorder()
+	a.echo.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), a.Reverse("user-oauth-login"))
+}
+
+func TestLoginPageAutoRedirectNeedsProvider(t *testing.T) {
+	a := configuredApp(t)
+	a.Config.OIDCAutoRedirect = true
+
+	req := httptest.NewRequest(http.MethodGet, a.Reverse("user-login"), nil)
+	rec := httptest.NewRecorder()
+	a.echo.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusOK, rec.Code, "without a configured provider the form must stay")
+}
+
+func TestOAuthLoginFailureSuppressesAutoRedirect(t *testing.T) {
+	a := configuredApp(t)
+	a.Config.OIDCAutoRedirect = true
+
+	req := httptest.NewRequest(http.MethodGet, a.Reverse("user-oauth-login"), nil)
+	rec := httptest.NewRecorder()
+	a.echo.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusFound, rec.Code)
+	assert.Equal(t, a.Reverse("user-login")+"?manual=1", rec.Header().Get("Location"),
+		"a failing provider must not bounce the visitor back to itself")
+}
+
 func TestConfigureOIDCRequiresIssuer(t *testing.T) {
 	a := configuredApp(t)
 	a.Config.OIDCEnabled = true

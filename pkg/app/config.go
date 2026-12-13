@@ -45,6 +45,7 @@ func (a *App) ReadConfiguration() error {
 	viper.SetDefault("oidc_groups_claim", "groups")
 	viper.SetDefault("oidc_auto_create", false)
 	viper.SetDefault("oidc_default_active", true)
+	viper.SetDefault("oidc_auto_redirect", false)
 
 	viper.SetDefault("auth_proxy_enabled", false)
 	viper.SetDefault("auth_proxy_header", "Remote-User")
@@ -103,6 +104,7 @@ func (a *App) ReadConfiguration() error {
 		"oidc_auto_create",
 		"oidc_default_active",
 		"oidc_logout_url",
+		"oidc_auto_redirect",
 		"auth_proxy_enabled",
 		"auth_proxy_header",
 		"auth_proxy_name_header",
