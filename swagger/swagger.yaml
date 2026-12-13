@@ -75,74 +75,6 @@ definitions:
         description: The unit of the weight (or the user's preferred unit)
         type: string
     type: object
-  database.BreakdownItem:
-    properties:
-      counter:
-        description: Counter of this item in the list of items
-        type: integer
-      distance:
-        description: Distance in this item
-        type: number
-      distance2D:
-        description: 2D distance in this item
-        type: number
-      duration:
-        description: Duration in this item
-        type: integer
-      firstPoint:
-        allOf:
-        - $ref: '#/definitions/database.MapPoint'
-        description: First GPS point in this item
-      isBest:
-        description: Whether this item is the best of the list
-        type: boolean
-      isWorst:
-        description: Whether this item is the worst of the list
-        type: boolean
-      lastPoint:
-        allOf:
-        - $ref: '#/definitions/database.MapPoint'
-        description: Last GPS point in this item
-      localAverageSpeed:
-        description: The average speed in the bucket, localized
-        type: string
-      localCadence:
-        description: The starting cadence in the bucket, localized
-        type: string
-      localDistance:
-        description: The total distance in the bucket, localized
-        type: string
-      localElevation:
-        description: The starting elevation in the bucket, localized
-        type: string
-      localHeartRate:
-        description: The starting heart rate in the bucket, localized
-        type: string
-      localTotalDistance:
-        description: Total distance in all items up to and including this item
-        type: string
-      speed:
-        description: Speed in this item
-        type: number
-      totalDistance:
-        description: Total distance in all items up to and including this item
-        type: number
-      totalDistance2D:
-        description: Total 2D distance in all items up to and including this item
-        type: number
-      totalDuration:
-        description: Total duration in all items up to and including this item
-        type: integer
-      totalDurationSeconds:
-        description: The total duration in the bucket, in seconds
-        type: number
-      unitCount:
-        description: Count of the unit per item
-        type: number
-      unitName:
-        description: Unit name
-        type: string
-    type: object
   database.Bucket:
     properties:
       averageSpeed:
@@ -218,26 +150,6 @@ definitions:
       workoutType:
         $ref: '#/definitions/database.WorkoutType'
     type: object
-  database.Category:
-    enum:
-    - Hors Catégorie
-    - Category 1
-    - Category 2
-    - Category 3
-    - Category 4
-    - Category 5
-    - Category 6
-    - Uncategorized
-    type: string
-    x-enum-varnames:
-    - CategoryHorsCategorie
-    - Category1
-    - Category2
-    - Category3
-    - Category4
-    - Category5
-    - Category6
-    - CategoryUncategorized
   database.DurationRecord:
     properties:
       date:
@@ -284,11 +196,6 @@ definitions:
         items:
           $ref: '#/definitions/database.Workout'
         type: array
-    type: object
-  database.ExtraMetrics:
-    additionalProperties:
-      format: float64
-      type: number
     type: object
   database.Float64Record:
     properties:
@@ -488,7 +395,7 @@ definitions:
         type: number
       extraMetrics:
         allOf:
-        - $ref: '#/definitions/database.ExtraMetrics'
+        - $ref: '#/definitions/track.ExtraMetrics'
         description: Extra metrics at this point
       lat:
         description: The latitude of the point
@@ -700,11 +607,11 @@ definitions:
       avg_slope:
         type: number
       category:
-        $ref: '#/definitions/database.Category'
+        $ref: '#/definitions/track.Category'
       duration:
         type: integer
       end:
-        $ref: '#/definitions/database.MapPoint'
+        $ref: '#/definitions/track.Point'
       end_idx:
         type: integer
       gain:
@@ -714,24 +621,12 @@ definitions:
       length_m:
         type: number
       start:
-        $ref: '#/definitions/database.MapPoint'
+        $ref: '#/definitions/track.Point'
       start_idx:
         type: integer
       type:
-        $ref: '#/definitions/database.SlopeKind'
+        $ref: '#/definitions/track.SlopeKind'
     type: object
-  database.SlopeKind:
-    enum:
-    - climb
-    - descent
-    - lift
-    - pause
-    type: string
-    x-enum-varnames:
-    - SlopeKindClimb
-    - SlopeKindDescent
-    - SlopeKindLift
-    - SlopeKindPause
   database.Statistics:
     properties:
       bucketFormat:
@@ -869,7 +764,7 @@ definitions:
     properties:
       items:
         items:
-          $ref: '#/definitions/database.BreakdownItem'
+          $ref: '#/definitions/track.BreakdownItem'
         type: array
       unit:
         type: string
@@ -1043,6 +938,154 @@ definitions:
   geojson.Properties:
     additionalProperties: {}
     type: object
+  track.BreakdownItem:
+    properties:
+      counter:
+        description: Counter of this item in the list of items
+        type: integer
+      distance:
+        description: Distance in this item
+        type: number
+      distance2D:
+        description: 2D distance in this item
+        type: number
+      duration:
+        description: Duration in this item
+        type: integer
+      firstPoint:
+        allOf:
+        - $ref: '#/definitions/track.Point'
+        description: First GPS point in this item
+      isBest:
+        description: Whether this item is the best of the list
+        type: boolean
+      isWorst:
+        description: Whether this item is the worst of the list
+        type: boolean
+      lastPoint:
+        allOf:
+        - $ref: '#/definitions/track.Point'
+        description: Last GPS point in this item
+      localAverageSpeed:
+        description: The average speed in the bucket, localized
+        type: string
+      localCadence:
+        description: The starting cadence in the bucket, localized
+        type: string
+      localDistance:
+        description: The total distance in the bucket, localized
+        type: string
+      localElevation:
+        description: The starting elevation in the bucket, localized
+        type: string
+      localHeartRate:
+        description: The starting heart rate in the bucket, localized
+        type: string
+      localTotalDistance:
+        description: Total distance in all items up to and including this item
+        type: string
+      speed:
+        description: Speed in this item
+        type: number
+      totalDistance:
+        description: Total distance in all items up to and including this item
+        type: number
+      totalDistance2D:
+        description: Total 2D distance in all items up to and including this item
+        type: number
+      totalDuration:
+        description: Total duration in all items up to and including this item
+        type: integer
+      totalDurationSeconds:
+        description: The total duration in the bucket, in seconds
+        type: number
+      unitCount:
+        description: Count of the unit per item
+        type: number
+      unitName:
+        description: Unit name
+        type: string
+    type: object
+  track.Category:
+    enum:
+    - Hors Catégorie
+    - Category 1
+    - Category 2
+    - Category 3
+    - Category 4
+    - Category 5
+    - Category 6
+    - Uncategorized
+    type: string
+    x-enum-varnames:
+    - CategoryHorsCategorie
+    - Category1
+    - Category2
+    - Category3
+    - Category4
+    - Category5
+    - Category6
+    - CategoryUncategorized
+  track.ExtraMetrics:
+    additionalProperties:
+      format: float64
+      type: number
+    type: object
+  track.Point:
+    properties:
+      distance:
+        description: The distance from the previous point
+        type: number
+      distance2D:
+        description: The 2D distance from the previous point
+        type: number
+      duration:
+        description: The duration from the previous point
+        type: integer
+      elevation:
+        description: The elevation of the point
+        type: number
+      extraMetrics:
+        allOf:
+        - $ref: '#/definitions/track.ExtraMetrics'
+        description: Extra metrics at this point
+      lat:
+        description: The latitude of the point
+        type: number
+      lng:
+        description: The longitude of the point
+        type: number
+      paused:
+        description: Whether the timer was paused on this point
+        type: boolean
+      slopeGrade:
+        description: The grade of the slope at this point
+        type: number
+      time:
+        description: The time the point was recorded
+        type: string
+      totalDistance:
+        description: The total distance of the workout up to this point
+        type: number
+      totalDistance2D:
+        description: The total 2D distance of the workout up to this point
+        type: number
+      totalDuration:
+        description: The total duration of the workout up to this point
+        type: integer
+    type: object
+  track.SlopeKind:
+    enum:
+    - climb
+    - descent
+    - lift
+    - pause
+    type: string
+    x-enum-varnames:
+    - SlopeKindClimb
+    - SlopeKindDescent
+    - SlopeKindLift
+    - SlopeKindPause
 info:
   contact:
     url: https://github.com/jovandeginste/workout-tracker/issues
