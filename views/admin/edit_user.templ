@@ -67,6 +67,9 @@ templ userForm(u *database.User, action, submitLabel string) {
 						})
 						<p class="note">{ i18n.T(ctx, "admin.auth-source-help") }</p>
 						if ac := helpers.AppConfig(ctx); ac != nil {
+							if (u.AuthSource == "" || u.AuthSource == database.AuthSourceLocal) && ac.LocalLoginDisabled {
+								<p class="note">{ i18n.T(ctx, "admin.local-disabled") }</p>
+							}
 							if u.AuthSource == database.AuthSourceLDAP && !ac.LDAPEnabled {
 								<p class="note">{ i18n.T(ctx, "admin.ldap-disabled") }</p>
 							}

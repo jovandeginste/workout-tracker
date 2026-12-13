@@ -14,6 +14,7 @@ en:
     ldap-admin-help: When an LDAP admin group is configured, this is synced on the next login.
     ldap-disabled: LDAP is not enabled in the server configuration; an LDAP user cannot sign in until it is.
     ldap-managed: Managed by the directory. The password field is only used when switching to local.
+    local-disabled: Local sign-in is disabled in the server configuration; this user cannot sign in with a password until it is enabled.
     manage: Manage
     manage-user: Manage user '%s'
     manage-users: Manage users

@@ -14,6 +14,7 @@ nl:
     ldap-admin-help: Als er een LDAP-beheerdersgroep is ingesteld, wordt dit bij de volgende aanmelding overschreven.
     ldap-disabled: LDAP is niet ingeschakeld in de serverconfiguratie; een LDAP-gebruiker kan pas aanmelden als dat wel zo is.
     ldap-managed: Beheerd door de directory. Het wachtwoordveld wordt enkel gebruikt bij overschakelen naar lokaal.
+    local-disabled: Lokale aanmelding is uitgeschakeld in de serverconfiguratie; deze gebruiker kan pas met een wachtwoord aanmelden als dat weer aan staat.
     manage: Beheer
     manage-user: Beheer gebruiker '%s'
     manage-users: Gebruikersbeheer

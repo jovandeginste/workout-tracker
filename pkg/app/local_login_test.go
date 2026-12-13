@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -103,6 +104,39 @@ func TestLoginPageKeepsSignInForDirectoryWhenLocalDisabled(t *testing.T) {
 	assert.Contains(t, body, `id="signin"`, "directory accounts still need the password form")
 	assert.NotContains(t, body, `id="register"`)
 	assert.Contains(t, body, "cannot sign in with a password")
+}
+
+func TestAdminUserEditWarnsWhenLocalLoginDisabled(t *testing.T) {
+	a := configuredApp(t)
+	a.Config.LocalLoginDisabled = true
+	u := createLocalUser(t, a, "jo")
+
+	rec := adminGetRequest(t, a, a.Reverse("admin-user-edit", strconv.FormatUint(u.ID, 10)))
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), "Local sign-in is disabled")
+}
+
+func TestAdminUserEditHasNoWarningWhenLocalLoginEnabled(t *testing.T) {
+	a := configuredApp(t)
+	u := createLocalUser(t, a, "jo")
+
+	rec := adminGetRequest(t, a, a.Reverse("admin-user-edit", strconv.FormatUint(u.ID, 10)))
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.NotContains(t, rec.Body.String(), "Local sign-in is disabled")
+}
+
+func TestAdminUserEditHasNoLocalWarningForExternalUser(t *testing.T) {
+	a := configuredApp(t)
+	a.Config.LocalLoginDisabled = true
+
+	u := createExternalTestUser(t, a, "oidc-user", database.AuthSourceOIDC)
+
+	rec := adminGetRequest(t, a, a.Reverse("admin-user-edit", strconv.FormatUint(u.ID, 10)))
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.NotContains(t, rec.Body.String(), "Local sign-in is disabled")
 }
 
 func TestLocalLoginEnabledByDefault(t *testing.T) {
