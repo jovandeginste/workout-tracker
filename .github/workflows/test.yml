@@ -3,9 +3,10 @@ name: Test the code
 
 on:
   push:
-    branches: ["*"]
-  pull_request:
     branches: ["master"]
+  # Run on every pull request, whatever its base branch: stacked pull requests
+  # (a feature branch as base instead of master) must be tested too.
+  pull_request:
 
 jobs:
   build:

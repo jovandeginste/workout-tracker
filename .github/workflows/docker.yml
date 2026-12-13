@@ -1,11 +1,15 @@
+---
 #
 name: Create and publish a Docker image
 
-# Build multi-arch images when master is updated or a version tag is pushed.
+# Build multi-arch images when master is updated, a version tag is pushed, or a
+# preview branch is updated. Preview branches (preview/**) publish images tagged
+# with the branch name, so a branch can be tested without touching master.
 on:
   push:
-    branches: ["master"]
+    branches: ["master", "preview/**"]
     tags: ["v*"]
+  workflow_dispatch:
 
 # Defines two custom environment variables for the workflow. These are used for the Container registry domain, and a name for the Docker image that this workflow builds.
 env:
@@ -153,6 +157,7 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
+            # master -> master, preview/** -> preview-<name>, v* -> semver tags
             type=ref,event=branch
             type=ref,event=pr
             type=semver,pattern={{version}}
