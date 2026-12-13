@@ -4,8 +4,9 @@ name: golangci-lint
 on:
   push:
     branches: [master]
+  # Run on every pull request, whatever its base branch: stacked pull requests
+  # (a feature branch as base instead of master) must be linted too.
   pull_request:
-    branches: [master]
 
 permissions:
   contents: read
