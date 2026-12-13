@@ -41,6 +41,9 @@ jobs:
       - name: Update templ files
         run: make build-templates
 
+      - name: Update swagger files
+        run: make swagger-generate
+
       - name: Ensure clean
         run: git diff --exit-code
 

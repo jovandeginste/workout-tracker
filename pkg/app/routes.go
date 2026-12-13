@@ -11,10 +11,12 @@ import (
 	"github.com/alexedwards/scs/gormstore"
 	"github.com/alexedwards/scs/v2"
 	"github.com/invopop/ctxi18n"
+	_ "github.com/jovandeginste/workout-tracker/v2/swagger"
 	echojwt "github.com/labstack/echo-jwt/v5"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
 	"github.com/labstack/gommon/log"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
 
 func (a *App) WebRoot() string {
@@ -132,6 +134,7 @@ func (a *App) ConfigureWebserver() error {
 		return c.Redirect(http.StatusFound, a.Reverse("dashboard"))
 	}, "assets")
 	a.GET(publicGroup, "/share/:uuid", a.workoutShowShared, "share", a.OptionalUserMiddleware)
+	a.swaggerRoutes(publicGroup)
 
 	userGroup := publicGroup.Group("/user")
 	a.GET(userGroup, "/signin", a.userLoginHandler, "user-login")
@@ -147,6 +150,28 @@ func (a *App) ConfigureWebserver() error {
 	a.echo = e
 
 	return nil
+}
+
+// swaggerRoutes serves the generated Swagger UI when it is enabled.
+func (a *App) swaggerRoutes(g *echo.Group) {
+	if !a.Config.SwaggerEnabled {
+		return
+	}
+
+	indexPath := path.Join(a.WebRoot(), "/swagger/index.html")
+
+	a.GET(g, "/swagger", func(c *echo.Context) error {
+		return c.Redirect(http.StatusFound, indexPath)
+	}, "swagger")
+	a.GET(g, "/swagger/", func(c *echo.Context) error {
+		return c.Redirect(http.StatusFound, indexPath)
+	}, "swagger-trailing-slash")
+	a.GET(g, "/swagger/*",
+		echo.WrapHandler(httpSwagger.Handler(
+			httpSwagger.URL(path.Join(a.WebRoot(), "/swagger/doc.json")),
+		)),
+		"swagger-ui",
+	)
 }
 
 func (a *App) ValidateAdminMiddleware(next echo.HandlerFunc) echo.HandlerFunc {

@@ -2,6 +2,6 @@
 /assets/output.css
 /vendor/
 /pkg/
-/docs/swagger.*
+/swagger/swagger.*
 *.yml
 /translations/*.yaml
