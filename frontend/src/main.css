@@ -110,7 +110,7 @@
   }
 
   a.button {
-    @apply rounded-xl m-2 py-1 pr-1 pl-3 border font-bold;
+    @apply inline-block rounded-xl m-2 py-1 pr-1 pl-3 border font-bold;
     @apply hover:brightness-125 hover:contrast-125;
     @apply focus:brightness-125 focus:contrast-125;
     @apply cursor-pointer;
