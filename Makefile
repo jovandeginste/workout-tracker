@@ -206,20 +206,30 @@ track-gif: generate-track-frames
 screenshots-i18n:
 	magick convert -delay 400 docs/screenshots/profile-*.png docs/screenshots/profile.gif
 
-screenshots-theme:
-	mkdir -p tmp/
-	convert docs/screenshots/single_workout-dark.png \
-			-resize $(THEME_SCREENSHOT_WIDTH)x$(THEME_SCREENSHOT_HEIGHT)\! \
+define theme_screenshot
+	convert $(1) \
+			-resize $(4)x$(5)^ \
+			-gravity center \
+			-extent $(4)x$(5) \
 			tmp/dark_resized.jpg
-	convert docs/screenshots/single_workout-light.png \
-			-resize $(THEME_SCREENSHOT_WIDTH)x$(THEME_SCREENSHOT_HEIGHT)\! \
+	convert $(2) \
+			-resize $(4)x$(5)^ \
+			-gravity center \
+			-extent $(4)x$(5) \
 			tmp/light_resized.jpg
-	convert -size $(THEME_SCREENSHOT_WIDTH)x$(THEME_SCREENSHOT_HEIGHT) \
-			xc:white -draw "polygon 0,0 $(THEME_SCREENSHOT_WIDTH),0 $(THEME_SCREENSHOT_WIDTH),$(THEME_SCREENSHOT_HEIGHT)" \
+	convert -size $(4)x$(5) \
+			xc:white -draw "polygon 0,0 $(4),0 $(4),$(5)" -alpha off \
 			tmp/mask.png
 	convert tmp/dark_resized.jpg tmp/light_resized.jpg tmp/mask.png \
-			-composite docs/screenshots/single_workout-theme.jpg
+			-composite $(3)
 	rm -f tmp/dark_resized.jpg tmp/light_resized.jpg tmp/mask.png
+endef
+
+screenshots-theme:
+	mkdir -p tmp/
+	$(call theme_screenshot,docs/screenshots/single_workout-dark.png,docs/screenshots/single_workout-light.png,docs/screenshots/single_workout-theme.jpg,$(THEME_SCREENSHOT_WIDTH),$(THEME_SCREENSHOT_HEIGHT))
+	$(call theme_screenshot,docs/screenshots/heatmap.png,docs/screenshots/heatmap-light.png,docs/screenshots/heatmap-theme.jpg,1600,900)
+	$(call theme_screenshot,docs/screenshots/statistics.png,docs/screenshots/statistics-light.png,docs/screenshots/statistics-theme.jpg,1600,1354)
 
 screenshots-responsive:
 	montage \

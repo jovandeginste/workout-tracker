@@ -57,6 +57,16 @@ export default async function () {
 
     await page.screenshot({ path: "docs/screenshots/dashboard.png" });
 
+    // Let the browser decide the theme, so the light and dark screenshots
+    // below differ.
+    await page.goto("http://localhost:8180/user/profile");
+    await page.locator("#theme").selectOption("browser");
+    await Promise.all([
+      page.waitForNavigation(),
+      page.click("button#update-profile"),
+    ]);
+    sleep(0.5);
+
     const setLanguage = async (language) => {
       await page.goto("http://localhost:8180/user/profile");
       await page.locator("#language").selectOption(language);
@@ -88,20 +98,60 @@ export default async function () {
     await page.goto("http://localhost:8180/daily?count=5");
     await page.screenshot({ path: "docs/screenshots/daily_overview.png" });
 
+    const hideFooter = async () => {
+      await page.evaluate(() => {
+        const footer = document.querySelector(".footer");
+        if (footer) {
+          footer.style.display = "none";
+        }
+      });
+    };
+
     await page.setViewportSize({
       height: 400,
     });
     await page.goto("http://localhost:8180/heatmap");
     sleep(3);
+    await hideFooter();
     await page.screenshot({
       path: "docs/screenshots/heatmap.png",
       fullPage: true,
     });
 
+    await page.emulateMedia({
+      colorScheme: "light",
+    });
+    await page.goto("http://localhost:8180/heatmap");
+    sleep(3);
+    await hideFooter();
+    await page.screenshot({
+      path: "docs/screenshots/heatmap-light.png",
+      fullPage: true,
+    });
+    await page.emulateMedia({
+      colorScheme: "dark",
+    });
+
     await page.goto("http://localhost:8180/statistics");
+    sleep(1);
+    await hideFooter();
     await page.screenshot({
       path: "docs/screenshots/statistics.png",
       fullPage: true,
+    });
+
+    await page.emulateMedia({
+      colorScheme: "light",
+    });
+    await page.goto("http://localhost:8180/statistics");
+    sleep(1);
+    await hideFooter();
+    await page.screenshot({
+      path: "docs/screenshots/statistics-light.png",
+      fullPage: true,
+    });
+    await page.emulateMedia({
+      colorScheme: "dark",
     });
 
     await page.goto("http://localhost:8180/workouts/add");
@@ -123,16 +173,6 @@ export default async function () {
     await page.emulateMedia({
       colorScheme: "dark",
     });
-
-    // Let the browser decide the theme, so the light and dark screenshots
-    // below differ.
-    await page.goto("http://localhost:8180/user/profile");
-    await page.locator("#theme").selectOption("browser");
-    await Promise.all([
-      page.waitForNavigation(),
-      page.click("button#update-profile"),
-    ]);
-    sleep(0.5);
 
     await page.setViewportSize({
       width: 2000,

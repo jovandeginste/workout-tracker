@@ -106,6 +106,10 @@ Details of a workout, with:
 
 ![](screenshots/single_workout-theme.jpg)
 
+![](screenshots/heatmap-theme.jpg)
+
+![](screenshots/statistics-theme.jpg)
+
 - Browser decides whether to use light or dark mode, based on your preferences
 
 [Back to the README](../README.md)
