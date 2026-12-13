@@ -190,6 +190,8 @@ define run_with_server
 			kill $${SERVER_PID}
 endef
 
+# The screenshots expect tmp/screenshots.db. Create it from the test data with:
+#   WT_DB=./tmp/screenshots.db ./scripts/reset-testdata.sh --yes
 generate-screenshots: build-server
 	$(call run_with_server,K6_BROWSER_ARGS="force-dark-mode" k6 run screenshots.js)
 

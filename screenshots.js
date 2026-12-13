@@ -36,41 +36,47 @@ export default async function () {
       fullPage: true,
     });
 
-    await page.locator("#signin #username").type("jo@dwarfy.be");
-    await page.locator("#signin #password").type("test");
+    await page.locator("#signin #username").type("john@example.org");
+    await page.locator("#signin #password").type("john");
 
     await page.setViewportSize({
       height: 1200,
     });
     await Promise.all([page.click("button#signin"), page.waitForNavigation()]);
+
+    // Hide the "application was updated" banner; it contains a build-specific
+    // version string and should not end up in the screenshots.
+    await page.evaluate(() => {
+      const link = document.querySelector("#version-notification a[hx-post]");
+      if (link) {
+        link.click();
+      }
+    });
+    sleep(1);
+    await page.goto("http://localhost:8180/");
+
     await page.screenshot({ path: "docs/screenshots/dashboard.png" });
 
-    await Promise.all([
-      page.goto("http://localhost:8180/user/profile"),
-      page.locator("#language").selectOption("nl"),
-      page.click("button#update-profile"),
-    ]);
+    const setLanguage = async (language) => {
+      await page.goto("http://localhost:8180/user/profile");
+      await page.locator("#language").selectOption(language);
+      await Promise.all([
+        page.waitForNavigation(),
+        page.click("button#update-profile"),
+      ]);
+      sleep(0.5);
+    };
+
+    await setLanguage("nl");
     await page.screenshot({ path: "docs/screenshots/profile-nl.png" });
 
-    await Promise.all([
-      page.goto("http://localhost:8180/user/profile"),
-      page.locator("#language").selectOption("de"),
-      page.click("button#update-profile"),
-    ]);
+    await setLanguage("de");
     await page.screenshot({ path: "docs/screenshots/profile-de.png" });
 
-    await Promise.all([
-      page.goto("http://localhost:8180/user/profile"),
-      page.locator("#language").selectOption("fa"),
-      page.click("button#update-profile"),
-    ]);
+    await setLanguage("fa");
     await page.screenshot({ path: "docs/screenshots/profile-fa.png" });
 
-    await Promise.all([
-      page.goto("http://localhost:8180/user/profile"),
-      page.locator("#language").selectOption("en"),
-      page.click("button#update-profile"),
-    ]);
+    await setLanguage("en");
     await page.screenshot({ path: "docs/screenshots/profile-en.png" });
 
     await page.setViewportSize({
@@ -117,18 +123,29 @@ export default async function () {
     await page.emulateMedia({
       colorScheme: "dark",
     });
+
+    // Let the browser decide the theme, so the light and dark screenshots
+    // below differ.
+    await page.goto("http://localhost:8180/user/profile");
+    await page.locator("#theme").selectOption("browser");
+    await Promise.all([
+      page.waitForNavigation(),
+      page.click("button#update-profile"),
+    ]);
+    sleep(0.5);
+
     await page.setViewportSize({
       width: 2000,
       height: 1500,
     });
-    await page.goto("http://localhost:8180/workouts/487");
+    await page.goto("http://localhost:8180/workouts/15");
     await page.screenshot({
       path: "docs/screenshots/single_workout-dark.png",
     });
     await page.emulateMedia({
       colorScheme: "light",
     });
-    await page.goto("http://localhost:8180/workouts/487");
+    await page.goto("http://localhost:8180/workouts/15");
     await page.screenshot({
       path: "docs/screenshots/single_workout-light.png",
     });
@@ -147,7 +164,7 @@ export default async function () {
       path: "docs/screenshots/dashboard-responsive.png",
     });
 
-    await page.goto("http://localhost:8180/workouts/487");
+    await page.goto("http://localhost:8180/workouts/15");
     await page.screenshot({
       path: "docs/screenshots/single_workout-responsive.png",
     });

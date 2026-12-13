@@ -26,12 +26,12 @@ export default async function () {
   try {
     // 1. Sign in
     await page.goto("http://localhost:8180/user/signin?lang=en");
-    await page.locator("#signin #username").type("jo@dwarfy.be");
-    await page.locator("#signin #password").type("test");
+    await page.locator("#signin #username").type("john@example.org");
+    await page.locator("#signin #password").type("john");
     await Promise.all([page.click("button#signin"), page.waitForNavigation()]);
 
     // 2. Open a workout (using the same ID as in screenshots.js)
-    await page.goto("http://localhost:8180/workouts/487");
+    await page.goto("http://localhost:8180/workouts/15");
 
     // Wait for the map to be rendered
     await page.waitForSelector("wt-map#workout-map");
@@ -48,7 +48,7 @@ export default async function () {
       return data;
     });
 
-    const positions = workoutData.position.Data;
+    const positions = workoutData.position.Data.filter((p) => p !== null);
     const numFrames = 20;
     const step = Math.max(1, Math.floor(positions.length / numFrames));
 
@@ -64,7 +64,7 @@ export default async function () {
         // Mocking an object with data-lat, data-lng, data-title for setMarker
         const positions = JSON.parse(
           document.getElementById("workout-data").textContent,
-        ).position.Data;
+        ).position.Data.filter((p) => p !== null);
         const p = positions[idx];
         const mockObj = document.createElement("div");
         mockObj.setAttribute("data-lat", p[0]);
