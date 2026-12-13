@@ -32,8 +32,8 @@ information for AI agents to work effectively on this codebase.
 
 ### Visuals
 
-- **Track Animation**: `make track-gif` (Generates `docs/track.gif` using k6 and
-  ImageMagick)
+- **Track Animation**: `make track-gif` (Generates `docs/screenshots/track.gif`
+  using k6 and ImageMagick)
 
 ---
 

@@ -198,25 +198,25 @@ generate-track-frames: build-server
 	$(call run_with_server,K6_BROWSER_ARGS="force-dark-mode" k6 run track.js)
 
 track-gif: generate-track-frames
-	magick convert -delay 50 -loop 0 tmp/track-frame-*.png docs/track.gif
+	magick convert -delay 50 -loop 0 tmp/track-frame-*.png docs/screenshots/track.gif
 	rm tmp/track-frame-*.png
 
 screenshots-i18n:
-	magick convert -delay 400 docs/profile-*.png docs/profile.gif
+	magick convert -delay 400 docs/screenshots/profile-*.png docs/screenshots/profile.gif
 
 screenshots-theme:
 	mkdir -p tmp/
-	convert docs/single_workout-dark.png \
+	convert docs/screenshots/single_workout-dark.png \
 			-resize $(THEME_SCREENSHOT_WIDTH)x$(THEME_SCREENSHOT_HEIGHT)\! \
 			tmp/dark_resized.jpg
-	convert docs/single_workout-light.png \
+	convert docs/screenshots/single_workout-light.png \
 			-resize $(THEME_SCREENSHOT_WIDTH)x$(THEME_SCREENSHOT_HEIGHT)\! \
 			tmp/light_resized.jpg
 	convert -size $(THEME_SCREENSHOT_WIDTH)x$(THEME_SCREENSHOT_HEIGHT) \
 			xc:white -draw "polygon 0,0 $(THEME_SCREENSHOT_WIDTH),0 $(THEME_SCREENSHOT_WIDTH),$(THEME_SCREENSHOT_HEIGHT)" \
 			tmp/mask.png
 	convert tmp/dark_resized.jpg tmp/light_resized.jpg tmp/mask.png \
-			-composite docs/single_workout-theme.jpg
+			-composite docs/screenshots/single_workout-theme.jpg
 	rm -f tmp/dark_resized.jpg tmp/light_resized.jpg tmp/mask.png
 
 screenshots-responsive:
@@ -226,7 +226,7 @@ screenshots-responsive:
 			-tile 3x0 \
 			-geometry +5+5 \
 			-background none \
-			docs/dashboard-responsive.png docs/single_workout-responsive.png docs/statistics-responsive.png docs/responsive.png
+			docs/screenshots/dashboard-responsive.png docs/screenshots/single_workout-responsive.png docs/screenshots/statistics-responsive.png docs/screenshots/responsive.png
 
 go-vendor:
 	go mod vendor

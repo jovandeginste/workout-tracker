@@ -4,7 +4,7 @@ A tour of the interface.
 
 ## Login page
 
-![](login.png)
+![](screenshots/login.png)
 
 Login / registration form
 
@@ -13,7 +13,7 @@ Login / registration form
 
 ## Dashboard
 
-![](dashboard.png)
+![](screenshots/dashboard.png)
 
 Dashboard view with:
 
@@ -24,13 +24,13 @@ Dashboard view with:
 
 ## Overview of workouts
 
-![](workout_overview.png)
+![](screenshots/workout_overview.png)
 
 Overview of all your activities, with summaries.
 
 ## Details of a single workout
 
-![](single_workout-dark.png)
+![](screenshots/single_workout-dark.png)
 
 Details of a workout, with:
 
@@ -43,7 +43,7 @@ Details of a workout, with:
 
 ## Tooltips for even more information
 
-![](track.gif)
+![](screenshots/track.gif)
 
 - green and red circle are start and end points of the track
 - every point on the track has a tooltip with a summary at that moment
@@ -51,7 +51,7 @@ Details of a workout, with:
 
 ## Upload your files
 
-![](upload_workouts.png)
+![](screenshots/upload_workouts.png)
 
 - Upload one or multiple GPX files.
 - Pick the type (running, cycling, ...) or let the application guess based on
@@ -60,33 +60,33 @@ Details of a workout, with:
   calculated and stored in the database (serialized).
 - Or add a workout manually.
 
-![](upload_workouts_manual.png)
+![](screenshots/upload_workouts_manual.png)
 
 ## Statistics to follow your progress
 
-![](statistics.png)
+![](screenshots/statistics.png)
 
 - Graphs showing monthly aggregated statistics.
 - Pick different time range or bucket size.
 
 ## Heatmap: where have you been?
 
-![](heatmap.png)
+![](screenshots/heatmap.png)
 
 - Pan and zoom through over the map
 
 ## Daily measurements
 
-![](daily_overview.png)
+![](screenshots/daily_overview.png)
 
 - Keep track of your daily stats, like weight and steps.
 - Used to calculate estimated calories burned during a workout.
 
 ## Basic multi-language support
 
-![](login-nl.png)
+![](screenshots/login-nl.png)
 
-![](profile.gif)
+![](screenshots/profile.gif)
 
 - Support for multiple languages (English, Dutch, German, Spanish, French,
   Italian, and many more)
@@ -98,13 +98,13 @@ Details of a workout, with:
 
 ## Responsive design
 
-![](responsive.png)
+![](screenshots/responsive.png)
 
 - Usable on small and medium screens
 
 ## Light and dark mode
 
-![](single_workout-theme.jpg)
+![](screenshots/single_workout-theme.jpg)
 
 - Browser decides whether to use light or dark mode, based on your preferences
 

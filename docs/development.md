@@ -75,7 +75,7 @@ make build-templates # Builds the templ templates
 make build-server # Builds the web server (includes build-templates)
 make build-docker # Performs all builds inside Docker containers, creates a Docker image
 make swagger # Generates swagger docs
-make track-gif # Generates animated track demonstration (docs/track.gif)
+make track-gif # Generates animated track demonstration (docs/screenshots/track.gif)
 
 
 

@@ -70,7 +70,7 @@ Bugs and ideas are tracked in
 
 ## Screenshots
 
-![](docs/dashboard.png)
+![](docs/screenshots/dashboard.png)
 
 A quick look at the dashboard. See [Screenshots](docs/screenshots.md) for the
 full tour.
