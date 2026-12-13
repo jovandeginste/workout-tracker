@@ -11,10 +11,12 @@ import (
 	"github.com/alexedwards/scs/gormstore"
 	"github.com/alexedwards/scs/v2"
 	"github.com/invopop/ctxi18n"
+	_ "github.com/jovandeginste/workout-tracker/v2/swagger"
 	echojwt "github.com/labstack/echo-jwt/v5"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
 	"github.com/labstack/gommon/log"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
 
 func (a *App) WebRoot() string {
@@ -132,6 +134,21 @@ func (a *App) ConfigureWebserver() error {
 		return c.Redirect(http.StatusFound, a.Reverse("dashboard"))
 	}, "assets")
 	a.GET(publicGroup, "/share/:uuid", a.workoutShowShared, "share", a.OptionalUserMiddleware)
+
+	swaggerIndex := path.Join(a.WebRoot(), "/swagger/index.html")
+
+	a.GET(publicGroup, "/swagger", func(c *echo.Context) error {
+		return c.Redirect(http.StatusFound, swaggerIndex)
+	}, "swagger")
+	a.GET(publicGroup, "/swagger/", func(c *echo.Context) error {
+		return c.Redirect(http.StatusFound, swaggerIndex)
+	}, "swagger-trailing-slash")
+	a.GET(publicGroup, "/swagger/*",
+		echo.WrapHandler(httpSwagger.Handler(
+			httpSwagger.URL(path.Join(a.WebRoot(), "/swagger/doc.json")),
+		)),
+		"swagger-ui",
+	)
 
 	userGroup := publicGroup.Group("/user")
 	a.GET(userGroup, "/signin", a.userLoginHandler, "user-login")

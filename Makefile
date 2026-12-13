@@ -138,8 +138,9 @@ swagger: $(SWAG)
 	$(SWAG) init \
 			--parseDependency \
 			--dir ./pkg/app/,./pkg/database/,./vendor/gorm.io/gorm/,./vendor/github.com/codingsince1985/geo-golang/ \
-			--generalInfo api_handlers.go
-	git commit docs/ -m "Update swagger" -m "changelog: ignore" || echo "No changes to commit"
+			--generalInfo api_handlers.go \
+			--output ./swagger
+	git commit swagger/ -m "Update swagger" -m "changelog: ignore" || echo "No changes to commit"
 
 build-frontend: install-deps
 	cd frontend && npm run build
