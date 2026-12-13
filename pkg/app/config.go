@@ -26,6 +26,7 @@ func (a *App) ReadConfiguration() error {
 	viper.SetDefault("registration_disabled", false)
 	viper.SetDefault("socials_disabled", false)
 	viper.SetDefault("login_custom_text", "")
+	viper.SetDefault("local_login_disabled", false)
 	viper.SetDefault("worker_delay_seconds", 60)
 
 	viper.SetDefault("ldap_enabled", false)
@@ -36,6 +37,25 @@ func (a *App) ReadConfiguration() error {
 	viper.SetDefault("ldap_auto_create", false)
 	viper.SetDefault("ldap_default_active", true)
 	viper.SetDefault("ldap_timeout_seconds", 10)
+
+	viper.SetDefault("oidc_enabled", false)
+	viper.SetDefault("oidc_name", "Single sign-on")
+	viper.SetDefault("oidc_scopes", "openid profile email")
+	viper.SetDefault("oidc_username_claim", "preferred_username")
+	viper.SetDefault("oidc_name_claim", "name")
+	viper.SetDefault("oidc_groups_claim", "groups")
+	viper.SetDefault("oidc_auto_create", false)
+	viper.SetDefault("oidc_default_active", true)
+	viper.SetDefault("oidc_auto_redirect", false)
+	viper.SetDefault("oidc_button_text", "")
+	viper.SetDefault("oidc_button_image", "")
+
+	viper.SetDefault("auth_proxy_enabled", false)
+	viper.SetDefault("auth_proxy_header", "Remote-User")
+	viper.SetDefault("auth_proxy_name_header", "Remote-Name")
+	viper.SetDefault("auth_proxy_groups_header", "Remote-Groups")
+	viper.SetDefault("auth_proxy_auto_create", true)
+	viper.SetDefault("auth_proxy_default_active", true)
 
 	for _, envVar := range []string{
 		"bind",
@@ -52,6 +72,7 @@ func (a *App) ReadConfiguration() error {
 		"registration_disabled",
 		"socials_disabled",
 		"login_custom_text",
+		"local_login_disabled",
 		"worker_delay_seconds",
 		"ldap_enabled",
 		"ldap_url",
@@ -71,6 +92,35 @@ func (a *App) ReadConfiguration() error {
 		"ldap_auto_create",
 		"ldap_default_active",
 		"ldap_timeout_seconds",
+		"oidc_enabled",
+		"oidc_name",
+		"oidc_issuer",
+		"oidc_client_id",
+		"oidc_client_secret",
+		"oidc_client_secret_file",
+		"oidc_scopes",
+		"oidc_redirect_url",
+		"oidc_username_claim",
+		"oidc_name_claim",
+		"oidc_groups_claim",
+		"oidc_required_group",
+		"oidc_admin_group",
+		"oidc_auto_create",
+		"oidc_default_active",
+		"oidc_logout_url",
+		"oidc_auto_redirect",
+		"oidc_button_text",
+		"oidc_button_image",
+		"auth_proxy_enabled",
+		"auth_proxy_header",
+		"auth_proxy_name_header",
+		"auth_proxy_groups_header",
+		"auth_proxy_trusted_proxies",
+		"auth_proxy_required_group",
+		"auth_proxy_admin_group",
+		"auth_proxy_auto_create",
+		"auth_proxy_default_active",
+		"auth_proxy_logout_url",
 	} {
 		if err := viper.BindEnv(envVar); err != nil {
 			return err

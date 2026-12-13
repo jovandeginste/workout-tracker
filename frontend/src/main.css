@@ -185,6 +185,13 @@
     @apply dark:text-amber-100;
   }
 
+  /* Links that are styled as buttons keep their own text colour. */
+  .content a.button,
+  .content a.action,
+  .content a.dangerous {
+    @apply text-white;
+  }
+
   .footer,
   .menu {
     @apply px-6 py-3 items-baseline;

@@ -78,7 +78,7 @@ func (a *App) adminUserCreateHandler(c *echo.Context) error {
 		if err := u.SetPassword(password); err != nil {
 			return a.redirectWithError(c, a.Reverse("admin-user-new"), err)
 		}
-	case database.AuthSourceLDAP:
+	case database.AuthSourceLDAP, database.AuthSourceOIDC, database.AuthSourceProxy:
 		u.Password = ""
 	default:
 		return a.redirectWithError(c, a.Reverse("admin-user-new"), database.ErrInvalidAuthSource)
@@ -145,7 +145,7 @@ func updateUserAuthSource(u *database.User, source, password string) error {
 
 	switch source {
 	case database.AuthSourceLocal:
-		if current == database.AuthSourceLDAP && password == "" {
+		if current != database.AuthSourceLocal && password == "" {
 			return ErrPasswordRequired
 		}
 
@@ -154,8 +154,8 @@ func updateUserAuthSource(u *database.User, source, password string) error {
 		if password != "" {
 			return u.SetPassword(password)
 		}
-	case database.AuthSourceLDAP:
-		u.AuthSource = database.AuthSourceLDAP
+	case database.AuthSourceLDAP, database.AuthSourceOIDC, database.AuthSourceProxy:
+		u.AuthSource = source
 		u.Password = ""
 	default:
 		return database.ErrInvalidAuthSource
