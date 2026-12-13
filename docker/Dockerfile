@@ -29,6 +29,7 @@ RUN go mod download
 
 COPY cmd ./cmd
 COPY pkg ./pkg
+COPY swagger ./swagger
 COPY views ./views
 COPY assets ./assets
 COPY translations ./translations

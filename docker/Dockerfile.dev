@@ -37,6 +37,7 @@ RUN make tools
 COPY assets ./assets
 COPY cmd ./cmd
 COPY pkg ./pkg
+COPY swagger ./swagger
 COPY vendor ./vendor
 COPY views ./views
 COPY translations ./translations
