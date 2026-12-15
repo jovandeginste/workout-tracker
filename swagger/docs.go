@@ -2211,30 +2211,6 @@ const docTemplate = `{
                         }
                     ]
                 },
-                "localAverageSpeed": {
-                    "description": "The average speed in the bucket, localized",
-                    "type": "string"
-                },
-                "localCadence": {
-                    "description": "The starting cadence in the bucket, localized",
-                    "type": "string"
-                },
-                "localDistance": {
-                    "description": "The total distance in the bucket, localized",
-                    "type": "string"
-                },
-                "localElevation": {
-                    "description": "The starting elevation in the bucket, localized",
-                    "type": "string"
-                },
-                "localHeartRate": {
-                    "description": "The starting heart rate in the bucket, localized",
-                    "type": "string"
-                },
-                "localTotalDistance": {
-                    "description": "Total distance in all items up to and including this item",
-                    "type": "string"
-                },
                 "speed": {
                     "description": "Speed in this item",
                     "type": "number"
@@ -2250,10 +2226,6 @@ const docTemplate = `{
                 "totalDuration": {
                     "description": "Total duration in all items up to and including this item",
                     "type": "integer"
-                },
-                "totalDurationSeconds": {
-                    "description": "The total duration in the bucket, in seconds",
-                    "type": "number"
                 },
                 "unitCount": {
                     "description": "Count of the unit per item",

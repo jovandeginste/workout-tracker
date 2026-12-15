@@ -4,8 +4,11 @@ import (
 	"errors"
 	"fmt"
 	"time"
+)
 
-	"github.com/jovandeginste/workout-tracker/v2/pkg/templatehelpers"
+const (
+	metersPerKM   = 1000
+	metersPerMile = 1609.344
 )
 
 // BreakdownItem is a single distance or duration bucket of a workout.
@@ -24,28 +27,6 @@ type BreakdownItem struct {
 	Speed           float64       `json:"speed"`           // Speed in this item
 	IsBest          bool          `json:"isBest"`          // Whether this item is the best of the list
 	IsWorst         bool          `json:"isWorst"`         // Whether this item is the worst of the list
-
-	LocalTotalDistance string `json:"localTotalDistance,omitempty"` // Total distance in all items up to and including this item
-	LocalDistance      string `json:"localDistance,omitempty"`      // The total distance in the bucket, localized
-	LocalAverageSpeed  string `json:"localAverageSpeed,omitempty"`  // The average speed in the bucket, localized
-	LocalElevation     string `json:"localElevation,omitempty"`     // The starting elevation in the bucket, localized
-	LocalHeartRate     string `json:"localHeartRate,omitempty"`     // The starting heart rate in the bucket, localized
-	LocalCadence       string `json:"localCadence,omitempty"`       // The starting cadence in the bucket, localized
-
-	TotalDurationSeconds float64 `json:"totalDurationSeconds,omitempty"` // The total duration in the bucket, in seconds
-}
-
-// Localize fills the presentation fields with the given units.
-func (bi *BreakdownItem) Localize(distanceUnit, speedUnit, elevationUnit string) {
-	bi.LocalTotalDistance = templatehelpers.HumanDistanceFor(distanceUnit)(bi.TotalDistance)
-	bi.TotalDurationSeconds = bi.TotalDuration.Seconds()
-
-	bi.LocalDistance = templatehelpers.HumanDistanceFor(distanceUnit)(bi.Distance)
-	bi.LocalAverageSpeed = templatehelpers.HumanSpeedFor(speedUnit)(bi.Speed)
-
-	bi.LocalElevation = templatehelpers.HumanElevationFor(elevationUnit)(bi.FirstPoint.ExtraMetrics.Get("elevation"))
-	bi.LocalHeartRate = fmt.Sprintf("%.0f", bi.FirstPoint.ExtraMetrics.Get("heart-rate"))
-	bi.LocalCadence = fmt.Sprintf("%.0f", bi.FirstPoint.ExtraMetrics.Get("cadence"))
 }
 
 func (bi *BreakdownItem) createNext(fp *Point) BreakdownItem {
@@ -168,9 +149,9 @@ func Breakdown(points []Point, count float64, unit string) (WorkoutBreakdown, er
 	case "m":
 		wb.Items = breakdownWithUnit(points, count, "distance")
 	case "km":
-		wb.Items = breakdownWithUnit(points, count*templatehelpers.MeterPerKM, "distance")
+		wb.Items = breakdownWithUnit(points, count*metersPerKM, "distance")
 	case "mi":
-		wb.Items = breakdownWithUnit(points, count*templatehelpers.MeterPerMile, "distance")
+		wb.Items = breakdownWithUnit(points, count*metersPerMile, "distance")
 	case "sec":
 		wb.Items = breakdownWithUnit(points, count*float64(time.Second), "duration")
 	case "min":
