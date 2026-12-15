@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/converters"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

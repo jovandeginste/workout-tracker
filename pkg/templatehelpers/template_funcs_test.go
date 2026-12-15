@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	apptranslations "github.com/jovandeginste/workout-tracker/v2/translations"
+	apptranslations "github.com/jovandeginste/workout-tracker/v3/translations"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -1,6 +1,6 @@
 package database
 
-import "github.com/jovandeginste/workout-tracker/v2/pkg/track"
+import "github.com/jovandeginste/workout-tracker/v3/pkg/track"
 
 // StatisticsPer splits the workout into items of count units, given in meters,
 // miles, seconds, minutes or hours.

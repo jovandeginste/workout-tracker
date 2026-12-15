@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"regexp"
 
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/importers"
-	"github.com/jovandeginste/workout-tracker/v2/views/workouts"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/importers"
+	"github.com/jovandeginste/workout-tracker/v3/views/workouts"
 	echojwt "github.com/labstack/echo-jwt/v5"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"

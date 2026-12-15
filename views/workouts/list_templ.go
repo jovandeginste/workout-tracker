@@ -9,9 +9,9 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import (
 	"github.com/invopop/ctxi18n/i18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/views/helpers"
-	"github.com/jovandeginste/workout-tracker/v2/views/partials"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/views/helpers"
+	"github.com/jovandeginste/workout-tracker/v3/views/partials"
 )
 
 func List(workouts []*database.Workout, filters *database.WorkoutFilters, workoutTypes []database.WorkoutType, equipment []*database.Equipment, users []*database.User) templ.Component {

@@ -8,8 +8,8 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 import (
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/views/helpers"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/views/helpers"
 )
 
 func Item(w *database.Workout) templ.Component {

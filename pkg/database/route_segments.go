@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/codingsince1985/geo-golang"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/converters"
 	"github.com/tkrajina/gpxgo/gpx"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"

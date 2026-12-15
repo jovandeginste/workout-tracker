@@ -11,11 +11,11 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/invopop/ctxi18n/i18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/geocoder"
-	"github.com/jovandeginste/workout-tracker/v2/views/helpers"
-	"github.com/jovandeginste/workout-tracker/v2/views/partials"
-	"github.com/jovandeginste/workout-tracker/v2/views/user"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/geocoder"
+	"github.com/jovandeginste/workout-tracker/v3/views/helpers"
+	"github.com/jovandeginste/workout-tracker/v3/views/partials"
+	"github.com/jovandeginste/workout-tracker/v3/views/user"
 	"github.com/labstack/echo/v5"
 	"github.com/spf13/cast"
 )

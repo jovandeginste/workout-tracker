@@ -1,6 +1,6 @@
 package database
 
-import "github.com/jovandeginste/workout-tracker/v2/pkg/track"
+import "github.com/jovandeginste/workout-tracker/v3/pkg/track"
 
 // CalculateSlopes analyzes the workout points and populates m.Climbs with
 // detected slope segments.

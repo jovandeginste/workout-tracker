@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/invopop/ctxi18n/i18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
 )
 
 // oidcButtonLabel is the text on the OpenID Connect button: the configured

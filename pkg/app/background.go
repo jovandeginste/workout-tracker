@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/alitto/pond/v2"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/converters"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
 	"gorm.io/gorm"
 )
 

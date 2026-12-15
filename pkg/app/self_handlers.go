@@ -8,8 +8,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/views/user"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/views/user"
 	"github.com/labstack/echo/v5"
 )
 

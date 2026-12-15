@@ -7,8 +7,8 @@ import (
 	"github.com/alexedwards/scs/v2"
 	"github.com/invopop/ctxi18n"
 	"github.com/invopop/ctxi18n/i18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	appversion "github.com/jovandeginste/workout-tracker/v2/pkg/version"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	appversion "github.com/jovandeginste/workout-tracker/v3/pkg/version"
 	"github.com/labstack/echo/v5"
 )
 

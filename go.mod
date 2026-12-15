@@ -1,4 +1,4 @@
-module github.com/jovandeginste/workout-tracker/v2
+module github.com/jovandeginste/workout-tracker/v3
 
 go 1.27.0
 

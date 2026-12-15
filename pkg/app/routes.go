@@ -12,7 +12,7 @@ import (
 	"github.com/alexedwards/scs/gormstore"
 	"github.com/alexedwards/scs/v2"
 	"github.com/invopop/ctxi18n"
-	_ "github.com/jovandeginste/workout-tracker/v2/swagger"
+	_ "github.com/jovandeginste/workout-tracker/v3/swagger"
 	echojwt "github.com/labstack/echo-jwt/v5"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"

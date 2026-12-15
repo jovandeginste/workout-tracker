@@ -2,9 +2,9 @@ package user
 
 import (
 	"github.com/invopop/ctxi18n/i18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/views/helpers"
-	"github.com/jovandeginste/workout-tracker/v2/views/partials"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/views/helpers"
+	"github.com/jovandeginste/workout-tracker/v3/views/partials"
 )
 
 templ Heatmap(workoutTypes []database.WorkoutType, selected []database.WorkoutType, equipment []*database.Equipment, selectedEquipment []uint64, users []*database.User, selectedUsernames []string, since string) {
