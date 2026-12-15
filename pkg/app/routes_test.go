@@ -1,6 +1,8 @@
 package app
 
 import (
+	"bytes"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -56,6 +58,25 @@ func defaultUser(db *gorm.DB) *database.User {
 	u.SetDB(db)
 
 	return u
+}
+
+func TestSlogLoggerRedactsAPIKey(t *testing.T) {
+	var logs bytes.Buffer
+
+	e := echo.New()
+	e.Use(slogLogger(slog.New(slog.NewJSONHandler(&logs, nil))))
+	e.GET("/api/v1/import", func(c *echo.Context) error {
+		return c.String(http.StatusOK, "OK")
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/import?api-key=super-secret-key&program=fitotrack", nil)
+	rec := httptest.NewRecorder()
+
+	e.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.NotContains(t, logs.String(), "super-secret-key")
+	assert.Contains(t, logs.String(), "api-key=REDACTED")
 }
 
 func TestRoute_HealthCheck(t *testing.T) {

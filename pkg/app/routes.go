@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"path"
 	"strings"
 	"time"
@@ -39,7 +40,7 @@ func slogLogger(logger *slog.Logger) echo.MiddlewareFunc {
 			a := []slog.Attr{
 				slog.Int("status", v.Status),
 				slog.Duration("latency", v.Latency),
-				slog.String("uri", v.URI),
+				slog.String("uri", redactAPIKey(v.URI)),
 				slog.String("method", v.Method),
 				slog.String("remote_ip", v.RemoteIP),
 			}
@@ -58,6 +59,23 @@ func slogLogger(logger *slog.Logger) echo.MiddlewareFunc {
 			return nil
 		},
 	})
+}
+
+func redactAPIKey(uri string) string {
+	u, err := url.Parse(uri)
+	if err != nil {
+		return uri
+	}
+
+	q := u.Query()
+	if _, ok := q["api-key"]; !ok {
+		return uri
+	}
+
+	q.Set("api-key", "REDACTED")
+	u.RawQuery = q.Encode()
+
+	return u.String()
 }
 
 func sessionLoadAndSave(sm *scs.SessionManager) echo.MiddlewareFunc {
