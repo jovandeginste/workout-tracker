@@ -236,6 +236,22 @@ templ userSettings(u *database.User) {
 					</td>
 				</tr>
 				<tr>
+					<th>
+						<label for="share_measurements">
+							{ i18n.T(ctx, "user.profile.share-measurements") }
+						</label>
+					</th>
+					<td>
+						<input
+							type="checkbox"
+							id="share_measurements"
+							name="share_measurements"
+							value="true"
+							checked?={ u.Profile.ShareMeasurements }
+						/>
+					</td>
+				</tr>
+				<tr>
 					<td></td>
 					<td>
 						<button id="update-profile" type="submit">{ i18n.T(ctx, "user.profile.update-profile") }</button>

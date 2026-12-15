@@ -110,10 +110,26 @@ en:
     start: Start
     streets: Streets
   measurements:
+    change-period: Since the start of the period
+    change-week: Compared to last week
+    comparison: Comparison
+    comparison-hint: Change since the start of the period. Only users who share their measurements are shown.
+    current: Current
+    healthy: healthy ratio
+    high: high ratio
+    increased: increased ratio
     latest: Latest measurements
+    low: low ratio
+    no-data: No measurements in this period.
+    no-trend: Add at least two measurements to see a trend.
     none: No measurements found
+    per-week: Rate
+    readings: Readings
     steps: Steps
+    trend: Trend
     update: Update measurement
+    waist: Waist
+    waist-ratio: Waist-to-height
   menu:
     dashboard: Dashboard
     equipment: Equipment
@@ -136,6 +152,7 @@ en:
     split-tracks: split files with multiple tracks
     trim-workout: remove the beginning or the ending of a workout
     workout: workout
+    week: week
     year: year
     years-1: 1 year
     years-2: 2 years
@@ -297,6 +314,7 @@ en:
       new-api-key: Generate a new API key
       preferred-units: Preferred units
       refresh-all: Refresh all your workouts
+      share-measurements: Share my measurements with other users
       show-hide: show/hide
       show-tabs: Show workout information in tabs
       theme: Theme
