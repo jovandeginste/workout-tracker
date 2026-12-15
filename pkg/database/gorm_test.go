@@ -1,6 +1,7 @@
 package database
 
 import (
+	"bytes"
 	"log/slog"
 	"testing"
 	"time"
@@ -17,6 +18,28 @@ func TestGorm_Connect(t *testing.T) {
 	db, err = Connect("invalid-driver", "some-dsn", false, slog.Default())
 	require.Error(t, err)
 	assert.Nil(t, db)
+}
+
+func TestGorm_SQLLogsHideAPIKey(t *testing.T) {
+	var logs bytes.Buffer
+
+	logger := slog.New(slog.NewJSONHandler(&logs, nil))
+
+	db, err := Connect("memory", "", false, logger)
+	require.NoError(t, err)
+
+	u := defaultUser()
+	u.Active = true
+	u.APIKey = "super-secret-api-key"
+	require.NoError(t, u.Create(db))
+
+	logs.Reset()
+
+	_, err = GetUserByAPIKey(db.Debug(), u.APIKey)
+	require.NoError(t, err)
+
+	assert.NotContains(t, logs.String(), u.APIKey)
+	assert.Contains(t, logs.String(), "api_key")
 }
 
 func TestGorm_PostMigrationActionsMapDataWithoutWorkout(t *testing.T) {

@@ -1,6 +1,7 @@
 package database
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,12 +16,27 @@ import (
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	gormlogger "gorm.io/gorm/logger"
 )
 
 // Threshold at which point queries are logged as slow
 const thresholdSlowQueries = 100 * time.Millisecond
 
 var ErrUnsuportedDriver = errors.New("unsupported driver")
+
+// parameterizedLogger strips bound query parameters before GORM logs them, so
+// secrets such as API keys never appear in SQL logs.
+type parameterizedLogger struct {
+	gormlogger.Interface
+}
+
+func (l parameterizedLogger) LogMode(level gormlogger.LogLevel) gormlogger.Interface {
+	return parameterizedLogger{l.Interface.LogMode(level)}
+}
+
+func (parameterizedLogger) ParamsFilter(_ context.Context, sql string, _ ...any) (string, []any) {
+	return sql, nil
+}
 
 type Model struct {
 	CreatedAt time.Time
@@ -38,9 +54,9 @@ func Connect(driver, dsn string, debug bool, logger *slog.Logger) (*gorm.DB, err
 		loggerOptions = append(loggerOptions, slogGorm.WithTraceAll())
 	}
 
-	gormLogger := slogGorm.New(
+	gormLogger := parameterizedLogger{slogGorm.New(
 		loggerOptions...,
-	)
+	)}
 
 	d, err := dialectorFor(driver, dsn)
 	if err != nil {
