@@ -1,5 +1,293 @@
 ## What's Changed
 
+- fix(logging): keep API keys out of logs, by @jovandeginste, in
+  [#975](https://github.com/jovandeginste/workout-tracker/pull/975)
+- refactor: remove unused functions, by @jovandeginste, in
+  [#973](https://github.com/jovandeginste/workout-tracker/pull/973)
+- refactor(track): remove templatehelpers dependency, by @jovandeginste, in
+  [#972](https://github.com/jovandeginste/workout-tracker/pull/972)
+  - refactor(track): remove `templatehelpers` dependency, by @jovandeginste
+- fix(filters): drop stale usernames when restoring filters, by @jovandeginste,
+  in [#971](https://github.com/jovandeginste/workout-tracker/pull/971)
+- docs: split the README into focused pages, by @jovandeginste, in
+  [#967](https://github.com/jovandeginste/workout-tracker/pull/967)
+  - chore(screenshots): use the full history for statistics, by @jovandeginste
+  - chore(screenshots): add dark/light variants for heatmap and statistics, by
+    @jovandeginste
+  - chore(screenshots): regenerate with the test data, by @jovandeginste
+  - docs(screenshots): move the images into their own folder, by @jovandeginste
+  - docs: split the README into focused pages, by @jovandeginste
+- fix(frontend): render anchor buttons inline-block, by @jovandeginste, in
+  [#969](https://github.com/jovandeginste/workout-tracker/pull/969)
+- fix(build): copy the swagger package into the Docker images, by
+  @jovandeginste, in
+  [#968](https://github.com/jovandeginste/workout-tracker/pull/968)
+- feat(api): serve the Swagger UI from the app, by @jovandeginste, in
+  [#966](https://github.com/jovandeginste/workout-tracker/pull/966)
+  - feat(config): make the Swagger UI opt-in, by @jovandeginste
+  - fix(ci): format README and ignore generated swagger, by @jovandeginste
+  - ci(swagger): verify the generated spec is up to date, by @jovandeginste
+  - feat(api): serve the Swagger UI from the app, by @jovandeginste
+- feat(auth): add OpenID Connect and trusted-proxy login, by @jovandeginste, in
+  [#959](https://github.com/jovandeginste/workout-tracker/pull/959)
+- feat(auth): add LDAP authentication, by @jovandeginste, in
+  [#933](https://github.com/jovandeginste/workout-tracker/pull/933)
+
+## What's Changed in v2.12.2
+
+- feat(admin): warn when a local user cannot sign in, by @jovandeginste
+- feat(auth): allow turning off local password sign-in, by @jovandeginste
+- docs(readme): document the OpenID Connect pitfalls, by @jovandeginste
+- feat(auth): make the OpenID Connect button configurable, by @jovandeginste
+- feat(auth): redirect to the OIDC provider automatically, by @jovandeginste
+- feat(auth): add PKCE and simplify OIDC discovery, by @jovandeginste
+- feat(auth): add OpenID Connect and trusted-proxy login, by @jovandeginste
+- docs(readme): fix prettier formatting for LDAP section, by @jovandeginste
+- feat(auth): add LDAP authentication, by @jovandeginste
+- ci: run tests and lint on every pull request, build preview images, by
+  @jovandeginste, in
+  [#965](https://github.com/jovandeginste/workout-tracker/pull/965)
+  - ci(docker): build preview images from preview branches, by @jovandeginste
+  - ci: run tests and lint on every pull request, by @jovandeginste
+- fix(database): enable WAL and a busy timeout for SQLite, by @jovandeginste, in
+  [#964](https://github.com/jovandeginste/workout-tracker/pull/964)
+- fix(database): deduplicate map data details in a single pass, by
+  @jovandeginste, in
+  [#963](https://github.com/jovandeginste/workout-tracker/pull/963)
+- fix(calendar): stop loading track points for calendar events, by
+  @jovandeginste, in
+  [#962](https://github.com/jovandeginste/workout-tracker/pull/962)
+- fix(workouts): stop loading track points for workout lists, by @jovandeginste,
+  in [#961](https://github.com/jovandeginste/workout-tracker/pull/961)
+- Translations update from Hosted Weblate, by @jovandeginste, in
+  [#956](https://github.com/jovandeginste/workout-tracker/pull/956)
+  - Translated using Weblate (Russian)
+
+**Full Changelog**:
+https://github.com/jovandeginste/workout-tracker/compare/v2.12.1...v2.12.2
+
+## What's Changed in v2.12.1
+
+- fix(security): stop profile and equipment writes from binding the row id, by
+  @jovandeginste, in
+  [#958](https://github.com/jovandeginste/workout-tracker/pull/958)
+
+**Full Changelog**:
+https://github.com/jovandeginste/workout-tracker/compare/v2.12.0...v2.12.1
+
+## What's Changed in v2.12.0
+
+- refactor(track): split workout calculations from the database models, by
+  @jovandeginste, in
+  [#955](https://github.com/jovandeginste/workout-tracker/pull/955)
+- feat(workouts): handle pauses in tracks, by @jovandeginste, in
+  [#954](https://github.com/jovandeginste/workout-tracker/pull/954)
+- fix(workouts): split records and statistics by custom subtype, by
+  @jovandeginste, in
+  [#951](https://github.com/jovandeginste/workout-tracker/pull/951)
+  - style(icons): use an ellipsis icon for the other workout type, by
+    @jovandeginste
+  - fix(workouts): keep subtype on partial updates, by @jovandeginste
+  - fix(route-segments): keep custom subtype in suggestions, by @jovandeginste
+  - fix(statistics): escape chart labels and group by type key, by
+    @jovandeginste
+  - fix(workouts): split records and statistics by custom subtype, by
+    @jovandeginste
+- fix(statistics): group weekly statistics by the Monday of the week, by
+  @jovandeginste, in
+  [#953](https://github.com/jovandeginste/workout-tracker/pull/953)
+  - fix(statistics): group weekly statistics by the Monday of the week, by
+    @jayhemnani9910
+- feat(assets): use a single SVG for all logos, by @jovandeginste, in
+  [#952](https://github.com/jovandeginste/workout-tracker/pull/952)
+- fix(converters): ignore session totals for multisport FIT files, by
+  @jovandeginste, in
+  [#950](https://github.com/jovandeginste/workout-tracker/pull/950)
+  - fix(converters): ignore session totals for multisport FIT files, by
+    @jayhemnani9910
+- build(deps-dev): Bump cross-spawn from 6.0.6 to 6.0.10 in /frontend in the
+  npm_and_yarn group across 1 directory, by @jovandeginste, in
+  [#949](https://github.com/jovandeginste/workout-tracker/pull/949)
+  - build(deps-dev): Bump cross-spawn, by @dependabot[bot]
+- build(deps): Bump github.com/golang-jwt/jwt/v5 from 5.3.1 to 5.4.0 in the all
+  group, by @jovandeginste, in
+  [#948](https://github.com/jovandeginste/workout-tracker/pull/948)
+  - build(deps): Bump github.com/golang-jwt/jwt/v5, by @dependabot[bot]
+- build(deps): Bump node from 24-alpine to 26-alpine in /docker, by
+  @jovandeginste, in
+  [#947](https://github.com/jovandeginste/workout-tracker/pull/947)
+  - build(deps): Bump node from 24-alpine to 26-alpine in /docker, by
+    @dependabot[bot]
+- fix(build): repair the build with Go 1.27 and pin tools in a tools module, by
+  @jovandeginste, in
+  [#946](https://github.com/jovandeginste/workout-tracker/pull/946)
+  - build(ci): use the pinned tools in devshell, lint and dependabot, by
+    @jovandeginste
+  - build(tools): pin Go tools in a separate tools module, by @jovandeginste
+  - ci(deps): point dependabot docker updates at docker/, by @jovandeginste
+  - fix(build): use Go 1.27 in Docker images and devshell, by @jovandeginste
+- fix(import): ignore TCX points without altitude in elevation stats, by
+  @jovandeginste, in
+  [#945](https://github.com/jovandeginste/workout-tracker/pull/945)
+  - fix(import): ignore TCX points without altitude in elevation stats, by
+    @jayhemnani9910
+- build(deps): Bump github.com/gohugoio/hugo from 0.163.3 to 0.170.0, by
+  @jovandeginste, in
+  [#944](https://github.com/jovandeginste/workout-tracker/pull/944)
+  - build(deps): Bump github.com/gohugoio/hugo from 0.163.3 to 0.170.0, by
+    @dependabot[bot]
+- Update GitHub Sponsors username in FUNDING.yml, by @jovandeginste, in
+  [#942](https://github.com/jovandeginste/workout-tracker/pull/942)
+- feat(route-segments): suggest shared segments from workouts, by
+  @jovandeginste, in
+  [#940](https://github.com/jovandeginste/workout-tracker/pull/940)
+  - fix(route-segments): restore the center and address of segments, by
+    @jovandeginste
+  - feat(route-segments): suggest shared segments from workouts, by
+    @jovandeginste
+- Translations update from Hosted Weblate, by @jovandeginste, in
+  [#941](https://github.com/jovandeginste/workout-tracker/pull/941)
+  - Translated using Weblate (Swedish)
+- Add multi-select user filters across workouts, statistics and heatmap, by
+  @jovandeginste, in
+  [#939](https://github.com/jovandeginste/workout-tracker/pull/939)
+  - style(ui): align filter fold bottom spacing, by @jovandeginste
+  - feat(ui): remember workout filters across pages, by @jovandeginste
+  - feat(ui): fold workout filters and align content containers, by
+    @jovandeginste
+  - feat(heatmap): add user and time filters, by @jovandeginste
+  - feat(statistics): show personal trend per selected user, by @jovandeginste
+  - feat(ui): add multi-select user filters with username tooltips, by
+    @jovandeginste
+- docs(readme): render the AI usage note as an alert, by @jovandeginste, in
+  [#938](https://github.com/jovandeginste/workout-tracker/pull/938)
+- Translations update from Hosted Weblate, by @jovandeginste, in
+  [#934](https://github.com/jovandeginste/workout-tracker/pull/934)
+  - Translated using Weblate (German)
+- feat(dev): add API-driven testdata reset script, by @jovandeginste, in
+  [#937](https://github.com/jovandeginste/workout-tracker/pull/937)
+- feat(workouts): split details into general and extra tabs, by @jovandeginste,
+  in [#936](https://github.com/jovandeginste/workout-tracker/pull/936)
+- fix(workouts): ignore zero values for unrecorded metrics, by @jovandeginste,
+  in [#935](https://github.com/jovandeginste/workout-tracker/pull/935)
+- feat(workouts): detect and visualise lift segments, by @jovandeginste, in
+  [#916](https://github.com/jovandeginste/workout-tracker/pull/916)
+  - feat(workouts): move track coloring into the layer control, by
+    @jovandeginste
+  - feat(workouts): highlight segments on hover and click, by @jovandeginste
+  - feat(workouts): annotate the map with start, finish, climbs and lifts, by
+    @jovandeginste
+  - feat(workouts): tune lift detection on the donated ski workout, by
+    @jovandeginste
+  - feat(workouts): detect and visualise lift segments, by @jovandeginste
+- fix(map): keep sub-second intervals between track points, by @jovandeginste,
+  in [#932](https://github.com/jovandeginste/workout-tracker/pull/932)
+  - fix(map): keep sub-second intervals between track points, by @jayhemnani9910
+- feat(workouts): prefer values recorded by the device, by @jovandeginste, in
+  [#930](https://github.com/jovandeginste/workout-tracker/pull/930)
+- fix(import): only parse supported files from zip archives, by @jovandeginste,
+  in [#931](https://github.com/jovandeginste/workout-tracker/pull/931)
+  - fix(import): skip folder entries in uploaded zip files, by @jayhemnani9910
+- feat(statistics): add distance-versus-pace chart and pause selector, by
+  @jovandeginste, in
+  [#929](https://github.com/jovandeginste/workout-tracker/pull/929)
+  - refactor(statistics): use a config struct for the statistics page, by
+    @jovandeginste
+  - feat(statistics): select whether pauses are included, by @jovandeginste
+  - fix(filters): stop restoring stale type filter pills, by @jovandeginste
+  - feat(statistics): use pills for the chart type, by @jovandeginste
+  - feat(statistics): improve chart layout and legends, by @jovandeginste
+  - fix(statistics): scope the personal trend to a route segment, by
+    @jovandeginste
+  - feat(statistics): add distance-versus-pace chart, by @jovandeginste
+- feat(ui): show user names with the username as tooltip, by @jovandeginste, in
+  [#928](https://github.com/jovandeginste/workout-tracker/pull/928)
+  - refactor(ui): label user columns and rows as `User`, by @jovandeginste
+  - feat(ui): show user names with the username as tooltip, by @jovandeginste
+- fix(route-segments): restore trend chart and ellipsize long workout titles, by
+  @jovandeginste, in
+  [#927](https://github.com/jovandeginste/workout-tracker/pull/927)
+  - fix(route-segments): restore trend chart and ellipsize long titles, by
+    @jovandeginste
+- feat(dashboard): sort and collapse record cards, by @jovandeginste, in
+  [#926](https://github.com/jovandeginste/workout-tracker/pull/926)
+- fix(import): do not filter file types on iOS, by @jovandeginste, in
+  [#925](https://github.com/jovandeginste/workout-tracker/pull/925)
+- Translations update from Hosted Weblate, by @jovandeginste, in
+  [#924](https://github.com/jovandeginste/workout-tracker/pull/924)
+  - Translated using Weblate (German)
+- feat(workouts): add ignore elevation option, by @jovandeginste, in
+  [#923](https://github.com/jovandeginste/workout-tracker/pull/923)
+- fix(heatmap): keep popup in theme colors in dark mode, by @jovandeginste, in
+  [#922](https://github.com/jovandeginste/workout-tracker/pull/922)
+- fix(import): detect the type of each workout in a zip or backup, by
+  @jovandeginste, in
+  [#920](https://github.com/jovandeginste/workout-tracker/pull/920)
+  - fix(import): detect the type of each workout in a zip or backup, by
+    @jayhemnani9910
+- feat(workouts): filter by equipment, by @jovandeginste, in
+  [#919](https://github.com/jovandeginste/workout-tracker/pull/919)
+  - fix(statistics): remove nested content wrapper, by @jovandeginste
+  - feat(workouts): filter by equipment, by @jovandeginste
+- test(database): add golden tests for donated workout files, by @jovandeginste,
+  in [#918](https://github.com/jovandeginste/workout-tracker/pull/918)
+  - test: run the Go test suite in UTC, by @jovandeginste
+  - test(database): add golden tests for donated workout files, by
+    @jovandeginste
+- feat(heatmap): filter by workout type, by @jovandeginste, in
+  [#917](https://github.com/jovandeginste/workout-tracker/pull/917)
+- fix(workouts): keep the suggestion request out of the URL, by @jovandeginste,
+  in [#915](https://github.com/jovandeginste/workout-tracker/pull/915)
+- feat(workouts): reuse the statistics type filter, by @jovandeginste, in
+  [#914](https://github.com/jovandeginste/workout-tracker/pull/914)
+- fix: restore heatmap API and translations, by @jovandeginste, in
+  [#913](https://github.com/jovandeginste/workout-tracker/pull/913)
+  - fix(api): skip key auth for cookie-authenticated requests, by @jovandeginste
+  - fix(heatmap): capture translations for the Leaflet control, by
+    @jovandeginste
+- refactor: reduce duplication and simplify the codebase, by @jovandeginste, in
+  [#912](https://github.com/jovandeginste/workout-tracker/pull/912)
+  - fix(workouts): limit and auto-skip x-axis labels, by @jovandeginste
+  - fix(views): show only the refresh icon in workout lists, by @jovandeginste
+  - style: format templates for CI, by @jovandeginste
+  - refactor(app): share the route registration helper, by @jovandeginste
+  - refactor(app): finish the worker and plumbing cleanup, by @jovandeginste
+  - refactor(database): simplify NaN and bucket handling, by @jovandeginste
+  - refactor(api): use the result helper everywhere, by @jovandeginste
+  - refactor(api): add a result render helper, by @jovandeginste
+  - refactor: finish the duplicated-logic cleanup, by @jovandeginste
+  - refactor: collapse remaining duplicated logic, by @jovandeginste
+  - refactor(views): share detail rows and form markup, by @jovandeginste
+  - refactor(views): share the remaining repeated markup, by @jovandeginste
+  - refactor(app): centralise request context and current user, by
+    @jovandeginste
+  - refactor(views): drop unused icon keys, by @jovandeginste
+  - test: move GPX fixtures to testdata, by @jovandeginste
+  - fix(frontend): import the statistics chart helpers, by @jovandeginste
+  - fix(frontend): import the shared chart helpers, by @jovandeginste
+  - refactor(frontend): share zoom options and trim translations, by
+    @jovandeginste
+  - refactor(frontend): share chart, trend and map helpers, by @jovandeginste
+  - feat(statistics): improve workout filters and trend chart, by @jovandeginste
+  - refactor: share the preferred-units selects, by @jovandeginste
+  - test: merge duplicated app test helpers, by @jovandeginste
+  - refactor: trim views, dependencies and build scripts, by @jovandeginste
+  - refactor: share workers, views and workout configuration, by @jovandeginste
+  - refactor: collapse duplicated handler and workout helpers, by @jovandeginste
+  - fix: correct small bugs found while simplifying, by @jovandeginste
+  - refactor: remove dead code and trivial wrappers, by @jovandeginste
+
+## New Contributors
+
+- @jayhemnani9910 made their first contribution
+
+**Full Changelog**:
+https://github.com/jovandeginste/workout-tracker/compare/v2.11.0...v2.12.0
+
+## What's Changed in v2.11.0
+
+- Update changelog, by @jovandeginste, in
+  [#911](https://github.com/jovandeginste/workout-tracker/pull/911)
 - ci(docker): build each platform on a native runner, by @jovandeginste, in
   [#910](https://github.com/jovandeginste/workout-tracker/pull/910)
 - fix(admin): apply config overrides per setting, by @jovandeginste, in
@@ -101,6 +389,9 @@
 
 - @hamidzr made their first contribution
 - @SAY-5 made their first contribution
+
+**Full Changelog**:
+https://github.com/jovandeginste/workout-tracker/compare/v2.10.1...v2.11.0
 
 ## What's Changed in v2.10.1
 
