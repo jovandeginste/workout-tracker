@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jovandeginste/workout-tracker/v2/views/workouts"
+	"github.com/jovandeginste/workout-tracker/v3/views/workouts"
 	"github.com/labstack/echo/v5"
 	"gorm.io/gorm"
 )

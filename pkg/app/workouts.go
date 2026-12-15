@@ -11,10 +11,10 @@ import (
 	"time"
 
 	"github.com/invopop/ctxi18n/i18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/geocoder"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/templatehelpers"
-	"github.com/jovandeginste/workout-tracker/v2/views/helpers"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/geocoder"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/templatehelpers"
+	"github.com/jovandeginste/workout-tracker/v3/views/helpers"
 	"github.com/labstack/echo/v5"
 )
 

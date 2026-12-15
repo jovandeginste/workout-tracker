@@ -1,6 +1,6 @@
 package database
 
-import "github.com/jovandeginste/workout-tracker/v2/pkg/track"
+import "github.com/jovandeginste/workout-tracker/v3/pkg/track"
 
 // The workout calculations live in pkg/track. These aliases keep the tracking
 // types available where the database models use them.

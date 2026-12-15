@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/invopop/ctxi18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
-	apptranslations "github.com/jovandeginste/workout-tracker/v2/translations"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/converters"
+	apptranslations "github.com/jovandeginste/workout-tracker/v3/translations"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"

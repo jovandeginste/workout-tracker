@@ -4,8 +4,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/track"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/converters"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/track"
 	"github.com/spf13/cast"
 	"github.com/tkrajina/gpxgo/gpx"
 )

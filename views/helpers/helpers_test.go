@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/invopop/ctxi18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	apptranslations "github.com/jovandeginste/workout-tracker/v2/translations"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	apptranslations "github.com/jovandeginste/workout-tracker/v3/translations"
 	"github.com/labstack/echo/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

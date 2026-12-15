@@ -1,10 +1,10 @@
 package main
 
 import (
-	appassets "github.com/jovandeginste/workout-tracker/v2/assets"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/app"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/version"
-	apptranslations "github.com/jovandeginste/workout-tracker/v2/translations"
+	appassets "github.com/jovandeginste/workout-tracker/v3/assets"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/app"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/version"
+	apptranslations "github.com/jovandeginste/workout-tracker/v3/translations"
 	"gorm.io/gorm"
 )
 

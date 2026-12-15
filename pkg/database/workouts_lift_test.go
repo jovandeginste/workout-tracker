@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/track"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/converters"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/track"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

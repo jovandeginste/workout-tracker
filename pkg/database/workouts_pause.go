@@ -1,7 +1,7 @@
 package database
 
 import (
-	"github.com/jovandeginste/workout-tracker/v2/pkg/track"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/track"
 	"github.com/tkrajina/gpxgo/gpx"
 )
 

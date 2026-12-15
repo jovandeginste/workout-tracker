@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/invopop/ctxi18n/i18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/views/helpers"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/views/helpers"
 )
 
 func ShowStats(s *database.RouteSegment) templ.Component {

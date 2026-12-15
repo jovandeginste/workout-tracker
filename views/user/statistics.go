@@ -1,6 +1,6 @@
 package user
 
-import "github.com/jovandeginste/workout-tracker/v2/pkg/database"
+import "github.com/jovandeginste/workout-tracker/v3/pkg/database"
 
 // StatisticsData holds the selected filters and preloaded data for the
 // statistics page.

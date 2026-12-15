@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/invopop/ctxi18n/i18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/views/route_segments"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/views/route_segments"
 	"github.com/labstack/echo/v5"
 )
 

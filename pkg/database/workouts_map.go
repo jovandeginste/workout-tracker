@@ -7,9 +7,9 @@ import (
 
 	"github.com/biter777/countries"
 	"github.com/codingsince1985/geo-golang"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/converters"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/geocoder"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/track"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/converters"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/geocoder"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/track"
 	"github.com/labstack/gommon/log"
 	"github.com/paulmach/orb"
 	"github.com/spf13/cast"

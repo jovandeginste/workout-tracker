@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/cat-dealer/go-rand/v2"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/auth"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/auth"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
 	"github.com/labstack/echo/v5"
 )
 

@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/invopop/ctxi18n/i18n"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/templatehelpers"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/templatehelpers"
 	"github.com/sersh88/timeago"
 	"golang.org/x/text/language"
 	"golang.org/x/text/language/display"

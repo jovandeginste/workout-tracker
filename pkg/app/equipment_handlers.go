@@ -3,8 +3,8 @@ package app
 import (
 	"net/http"
 
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/views/equipment"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/views/equipment"
 	"github.com/labstack/echo/v5"
 	"github.com/spf13/cast"
 )
