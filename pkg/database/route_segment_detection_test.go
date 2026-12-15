@@ -9,6 +9,48 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// detectRouteSegments finds stretches of track that are used by at least two
+// workouts. It works directly on the workout point lists, unlike the cached
+// production path on User.
+func detectRouteSegments(workouts []*Workout) []*RouteSegmentSuggestion {
+	return detectRouteSegmentsFromTracks(prepareDetectionTracks(workouts), nil)
+}
+
+func prepareDetectionTracks(workouts []*Workout) []*detectionTrack {
+	tracks := make([]*detectionTrack, 0, len(workouts))
+
+	for _, workout := range workouts {
+		if workout == nil || !workout.Type.IsLocation() {
+			continue
+		}
+
+		var samples []detectionSample
+
+		if workout.Data != nil && workout.Data.Details != nil && len(workout.Data.Details.DetectionPoints) > 0 {
+			samples = detectionSamplesFromCachePoints(workout.Data.Details.DetectionPoints)
+		} else {
+			if !workout.HasTracks() {
+				continue
+			}
+
+			samples = detectionSamples(workout.Data.Details.Points)
+		}
+
+		if len(samples) < 2 {
+			continue
+		}
+
+		// Keep only the metadata: the full point list can be very large and is
+		// no longer needed once the track is sampled.
+		tracks = append(tracks, &detectionTrack{
+			workout: detectionWorkout(workout.ID, workout.Name, workout.Type, workout.CustomType, workout.Date, workout.UserID),
+			samples: samples,
+		})
+	}
+
+	return tracks
+}
+
 func detectionTestWorkout(id uint64, name string, offset float64, pointCount int) *Workout {
 	points := make([]MapPoint, pointCount)
 
@@ -109,7 +151,7 @@ func TestDetectRouteSegments_TrimsRepeatedLoops(t *testing.T) {
 		detectionLoopWorkout(2, "one lap", 1),
 	}
 
-	suggestions := DetectRouteSegments(workouts)
+	suggestions := detectRouteSegments(workouts)
 	require.NotEmpty(t, suggestions)
 
 	assert.Equal(t, 2, suggestions[0].SharedBy)
@@ -124,7 +166,7 @@ func TestDetectRouteSegments_TrimsRepeatedLoopAfterConnector(t *testing.T) {
 		detectionConnectorLoopWorkout(2, "one lap", 1),
 	}
 
-	suggestions := DetectRouteSegments(workouts)
+	suggestions := detectRouteSegments(workouts)
 	require.NotEmpty(t, suggestions)
 
 	assert.Equal(t, 2, suggestions[0].SharedBy)
@@ -137,7 +179,7 @@ func TestDetectRouteSegments_TrimsTailAfterLoopClosure(t *testing.T) {
 		detectionLoopWithTailWorkout(2, "loop with tail"),
 	}
 
-	suggestions := DetectRouteSegments(workouts)
+	suggestions := detectRouteSegments(workouts)
 	require.NotEmpty(t, suggestions)
 
 	var circular *RouteSegmentSuggestion
@@ -218,7 +260,7 @@ func TestDetectRouteSegments_ChoosesSmallestFittingWorkout(t *testing.T) {
 	small := detectionLoopWorkout(1, "small", 1)
 	big := detectionConnectorLoopWorkout(2, "big", 1)
 
-	suggestions := DetectRouteSegments([]*Workout{big, small})
+	suggestions := detectRouteSegments([]*Workout{big, small})
 	require.NotEmpty(t, suggestions)
 
 	assert.Equal(t, small.ID, suggestions[0].WorkoutID)
@@ -232,7 +274,7 @@ func TestDetectRouteSegments_KeepsOutAndBack(t *testing.T) {
 		detectionOutAndBackWorkout(2, "second"),
 	}
 
-	suggestions := DetectRouteSegments(workouts)
+	suggestions := detectRouteSegments(workouts)
 	require.NotEmpty(t, suggestions)
 
 	assert.Greater(t, suggestions[0].Distance, 2000.0)
@@ -262,7 +304,7 @@ func TestDetectRouteSegments_FindsSharedTrack(t *testing.T) {
 		detectionTestWorkout(4, "unrelated", 0.02, 12),
 	}
 
-	suggestions := DetectRouteSegments(workouts)
+	suggestions := detectRouteSegments(workouts)
 	require.NotEmpty(t, suggestions)
 
 	suggestion := suggestions[0]
@@ -285,7 +327,7 @@ func TestDetectRouteSegments_UsesCustomSubtype(t *testing.T) {
 		w.CustomType = "alpine climbing"
 	}
 
-	suggestions := DetectRouteSegments(workouts)
+	suggestions := detectRouteSegments(workouts)
 	require.NotEmpty(t, suggestions)
 
 	assert.Equal(t, CustomWorkoutType("alpine climbing"), suggestions[0].WorkoutType)
@@ -298,7 +340,7 @@ func TestDetectRouteSegments_DeduplicatesRepeatedTracks(t *testing.T) {
 		detectionTestWorkout(3, "third", 0, 12),
 	}
 
-	suggestions := DetectRouteSegments(workouts)
+	suggestions := detectRouteSegments(workouts)
 	require.Len(t, suggestions, 1)
 	assert.Equal(t, 3, suggestions[0].SharedBy)
 }
@@ -309,7 +351,7 @@ func TestDetectRouteSegments_IgnoresUnsharedTracks(t *testing.T) {
 		detectionTestWorkout(2, "far away", 0.05, 12),
 	}
 
-	assert.Empty(t, DetectRouteSegments(workouts))
+	assert.Empty(t, detectRouteSegments(workouts))
 }
 
 func TestDetectRouteSegments_IgnoresShortTracks(t *testing.T) {
@@ -318,14 +360,14 @@ func TestDetectRouteSegments_IgnoresShortTracks(t *testing.T) {
 		detectionTestWorkout(2, "second", 0, 2),
 	}
 
-	assert.Empty(t, DetectRouteSegments(workouts))
+	assert.Empty(t, detectRouteSegments(workouts))
 }
 
 func TestDetectRouteSegments_IgnoresNonLocationWorkouts(t *testing.T) {
 	workout := detectionTestWorkout(1, "first", 0, 12)
 	workout.Type = WorkoutTypeWeightLifting
 
-	assert.Empty(t, DetectRouteSegments([]*Workout{workout, detectionTestWorkout(2, "second", 0, 12)}))
+	assert.Empty(t, detectRouteSegments([]*Workout{workout, detectionTestWorkout(2, "second", 0, 12)}))
 }
 
 func TestDetectRouteSegments_IgnoresExistingRouteSegment(t *testing.T) {

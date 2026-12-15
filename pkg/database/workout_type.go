@@ -195,27 +195,9 @@ func DistanceWorkoutTypes() []WorkoutType {
 	})
 }
 
-func WeightWorkoutTypes() []WorkoutType {
-	return workoutTypesByClass(func(c WorkoutTypeConfiguration) bool {
-		return c.Weight
-	})
-}
-
-func RepetitionWorkoutTypes() []WorkoutType {
-	return workoutTypesByClass(func(c WorkoutTypeConfiguration) bool {
-		return c.Repetition
-	})
-}
-
 func LocationWorkoutTypes() []WorkoutType {
 	return workoutTypesByClass(func(c WorkoutTypeConfiguration) bool {
 		return c.Location
-	})
-}
-
-func DurationWorkoutTypes() []WorkoutType {
-	return workoutTypesByClass(func(c WorkoutTypeConfiguration) bool {
-		return true // All workout types store duration
 	})
 }
 
