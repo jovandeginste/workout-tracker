@@ -90,14 +90,6 @@ type detectionCandidate struct {
 	closureDistance float64
 }
 
-// DetectRouteSegments finds stretches of track that are used by at least two
-// workouts. It works fully offline: tracks are sampled onto a local grid,
-// cells visited by multiple workouts are marked as shared, and contiguous runs
-// of shared cells become suggestions.
-func DetectRouteSegments(workouts []*Workout) []*RouteSegmentSuggestion {
-	return detectRouteSegmentsFromTracks(prepareDetectionTracks(workouts), nil)
-}
-
 func detectRouteSegmentsFromTracks(tracks []*detectionTrack, existing []*RouteSegment) []*RouteSegmentSuggestion {
 	if len(tracks) == 0 {
 		return nil
@@ -415,41 +407,6 @@ func detectionTracksFromDetails(db *gorm.DB, ids []uint64, workouts map[uint64]*
 	}
 
 	return tracks, nil
-}
-
-func prepareDetectionTracks(workouts []*Workout) []*detectionTrack {
-	tracks := make([]*detectionTrack, 0, len(workouts))
-
-	for _, workout := range workouts {
-		if workout == nil || !workout.Type.IsLocation() {
-			continue
-		}
-
-		var samples []detectionSample
-
-		if workout.Data != nil && workout.Data.Details != nil && len(workout.Data.Details.DetectionPoints) > 0 {
-			samples = detectionSamplesFromCachePoints(workout.Data.Details.DetectionPoints)
-		} else {
-			if !workout.HasTracks() {
-				continue
-			}
-
-			samples = detectionSamples(workout.Data.Details.Points)
-		}
-
-		if len(samples) < 2 {
-			continue
-		}
-
-		// Keep only the metadata: the full point list can be very large and is
-		// no longer needed once the track is sampled.
-		tracks = append(tracks, &detectionTrack{
-			workout: detectionWorkout(workout.ID, workout.Name, workout.Type, workout.CustomType, workout.Date, workout.UserID),
-			samples: samples,
-		})
-	}
-
-	return tracks
 }
 
 // Cached detection samples are stored flat as [lat, lng, distance, index].

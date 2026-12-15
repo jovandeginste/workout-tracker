@@ -114,10 +114,6 @@ func (c *client) wait() {
 	time.Sleep(d)
 }
 
-func AllowOnline() {
-	c = nil
-}
-
 func ForceOffline() {
 	c = &client{
 		alwaysOffline: true,

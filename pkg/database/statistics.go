@@ -298,10 +298,6 @@ func (u *User) GetDistancePacePoints(statConfig StatConfig, types []WorkoutType,
 	return points, nil
 }
 
-func GetWorkoutTypeCounts(db *gorm.DB, userID uint64, viewer *User) (map[WorkoutType]int, error) {
-	return GetWorkoutTypeCountsForUsers(db, []uint64{userID}, viewer)
-}
-
 // GetWorkoutTypeCountsForUsers returns the workout type counts of the given
 // users, limited to the workouts visible to the viewer. An empty list counts
 // all visible workouts.
