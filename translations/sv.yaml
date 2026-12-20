@@ -192,7 +192,7 @@ sv:
         Välj en för att skapa ett vägsegment.
       maximum-distance: Största avstånd
       minimum-distance: Minsta avstånd
-      not-circular: Inte runt
+      not-circular: Inte cirkulär
       shape: Form
       shared-by: Delat av
       title: Gemensamma vägsegment
