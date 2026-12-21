@@ -270,7 +270,22 @@ func (a *App) dailyHandler(c *echo.Context) error {
 		}
 	}
 
-	return Render(c, http.StatusOK, user.Daily(u, count))
+	since := c.QueryParam("since")
+	if since == "" {
+		since = database.DefaultBodySince
+	}
+
+	stats, err := u.GetBodyStats(since)
+	if err != nil {
+		return a.redirectWithError(c, a.Reverse("daily"), err)
+	}
+
+	comparison, err := u.GetBodyComparison(since)
+	if err != nil {
+		return a.redirectWithError(c, a.Reverse("daily"), err)
+	}
+
+	return Render(c, http.StatusOK, user.Daily(u, count, user.NewBodyData(since, stats, comparison, *u.PreferredUnits())))
 }
 
 func (a *App) dashboardHandler(c *echo.Context) error {

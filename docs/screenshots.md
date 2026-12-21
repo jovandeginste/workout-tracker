@@ -79,7 +79,13 @@ Details of a workout, with:
 
 ![](screenshots/daily_overview.png)
 
-- Keep track of your daily stats, like weight and steps.
+- Keep track of your daily stats, like weight, waist and steps.
+- The weight chart shows the readings and a smoothed trend, so a single salty
+  meal does not look like a diet.
+- See the change over the last week, over the selected period and per week.
+- Waist size with the waist-to-height ratio, which says more than weight alone.
+- Compare the weight change with other users who chose to share their
+  measurements (off by default, see your profile).
 - Used to calculate estimated calories burned during a workout.
 
 ## Basic multi-language support

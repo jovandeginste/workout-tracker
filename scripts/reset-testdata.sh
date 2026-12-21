@@ -7,7 +7,9 @@
 # are then created through the web and API endpoints:
 #
 #   - users are registered through /user/register and activated by the admin
-#   - profiles (language, theme, timezone) are set through /user/profile
+#   - profiles (language, theme, timezone, measurement sharing) are set
+#     through /user/profile
+#   - body measurements are generated and posted through /api/v1/daily
 #   - workouts are uploaded through /api/v1/import/generic
 #   - metadata (name, type, private) is set through the workouts API
 #   - share links are created through the web endpoint
@@ -31,6 +33,7 @@ BASE_URL=${WT_URL:-"http://$BIND"}
 BASE_URL=${BASE_URL%/}
 BIN=${WT_BIN:-"$ROOT_DIR/tmp/workout-tracker"}
 MANIFEST=${WT_MANIFEST:-"$ROOT_DIR/scripts/reset-testdata.json"}
+MEASUREMENTS_JQ="$ROOT_DIR/scripts/reset-testdata-measurements.jq"
 
 LOG_FILE="$ROOT_DIR/tmp/reset-testdata-server.log"
 BUILD_LOG="$ROOT_DIR/tmp/reset-testdata-build.log"
@@ -50,7 +53,7 @@ fail() {
 }
 
 set_profile() {
-	local jar=$1 username=$2 language=$3 theme=$4 timezone=$5
+	local jar=$1 username=$2 language=$3 theme=$4 timezone=$5 share=${6:-false}
 	local status
 
 	status=$(curl -sS -o /dev/null -w '%{http_code}' -b "$jar" \
@@ -59,8 +62,15 @@ set_profile() {
 		--data-urlencode "timezone=$timezone" \
 		--data-urlencode "auto_import_directory=" \
 		--data "totals_show=running" \
+		--data "share_measurements=$share" \
 		"$BASE_URL/user/profile")
 	[[ $status == 302 ]] || fail "updating the profile of $username failed (HTTP $status)"
+}
+
+measurement_rows() {
+	local username=$1
+
+	jq -r --arg user "$username" -f "$MEASUREMENTS_JQ" "$MANIFEST"
 }
 
 while [[ $# -gt 0 ]]; do
@@ -92,6 +102,7 @@ for cmd in curl jq lsof; do
 done
 
 [[ -f $MANIFEST ]] || fail "manifest not found: $MANIFEST"
+[[ -f $MEASUREMENTS_JQ ]] || fail "measurement generator not found: $MEASUREMENTS_JQ"
 jq -e '
 	.admin.username and .admin.password and .admin.language and .admin.theme and .admin.timezone and
 	(.users | length > 0) and
@@ -203,7 +214,7 @@ jq -e --arg username "$ADMIN_USERNAME" --arg language "$ADMIN_LANGUAGE" --arg th
 	<<<"$whoami" >/dev/null || fail "could not verify the admin profile: $whoami"
 
 echo "Creating users..."
-while IFS=$'\t' read -r username name password language theme timezone; do
+while IFS=$'\t' read -r username name password language theme timezone share; do
 	[[ $username =~ ^[A-Za-z0-9._@-]+$ ]] || fail "invalid username in manifest: $username"
 
 	status=$(curl -sS -o "$WORK_DIR/register-$username.html" -w '%{http_code}' \
@@ -234,16 +245,43 @@ while IFS=$'\t' read -r username name password language theme timezone; do
 		"$BASE_URL/user/signin")
 	[[ $status == 302 ]] || fail "login of $username failed (HTTP $status)"
 
-	set_profile "$user_jar" "$username" "$language" "$theme" "$timezone"
+	set_profile "$user_jar" "$username" "$language" "$theme" "$timezone" "$share"
 
 	whoami=$(curl -sS -b "$user_jar" "$BASE_URL/api/v1/whoami")
-	jq -e --arg username "$username" --arg language "$language" --arg theme "$theme" --arg timezone "$timezone" \
+	jq -e --arg username "$username" --arg language "$language" --arg theme "$theme" --arg timezone "$timezone" --argjson share "$share" \
 		'.results.username == $username and .results.active == true and .results.admin == false and
-		 .results.profile.language == $language and .results.profile.theme == $theme and .results.profile.timezone == $timezone' \
+		 .results.profile.language == $language and .results.profile.theme == $theme and
+		 .results.profile.timezone == $timezone and .results.profile.share_measurements == $share' \
 		<<<"$whoami" >/dev/null || fail "could not verify user $username: $whoami"
 
 	echo "  $username ($name, $language, $theme, $timezone)"
-done < <(jq -r '.users[] | [.username, .name, .password, .language, .theme, .timezone] | @tsv' "$MANIFEST")
+done < <(jq -r '.users[] | [.username, .name, .password, .language, .theme, .timezone, (.share_measurements // false | tostring)] | @tsv' "$MANIFEST")
+
+declare -A measurement_counts=()
+echo "Seeding measurements..."
+while IFS=$'\t' read -r username; do
+	[[ -n $username ]] || continue
+
+	user_jar="$WORK_DIR/$username.cookies"
+	[[ -f $user_jar ]] || fail "no session for user $username"
+
+	count=0
+	while IFS=$'\t' read -r date weight height waist steps; do
+		payload=$(jq -cn --arg date "$date" --argjson weight "$weight" \
+			--argjson height "$height" --argjson waist "$waist" --argjson steps "$steps" \
+			'{date: $date, weight: $weight, height: $height, waist: $waist, steps: $steps}')
+		response=$(curl -sS -b "$user_jar" -X POST -H "Content-Type: application/json" \
+			--data "$payload" "$BASE_URL/api/v1/daily")
+
+		jq -e '.error == null and (.results | type == "object")' \
+			<<<"$response" >/dev/null || fail "seeding a measurement for $username failed: $response"
+
+		count=$((count + 1))
+	done < <(measurement_rows "$username")
+
+	measurement_counts[$username]=$count
+	echo "  $username: $count measurements"
+done < <(jq -r '.users[] | select(.measurements != null) | .username' "$MANIFEST")
 
 total=$(jq '.workouts | length' "$MANIFEST")
 echo "Uploading $total workouts..."
@@ -315,7 +353,7 @@ done < <(jq -r '.workouts[] | [.user, .file, .name, .type, (.private | tostring)
 	echo
 	echo "Admin: $ADMIN_USERNAME / $ADMIN_PASSWORD [$ADMIN_LANGUAGE, $ADMIN_THEME, $ADMIN_TIMEZONE]"
 	while IFS=$'\t' read -r username password language theme timezone; do
-		echo "User:  $username / $password [$language, $theme, $timezone] (${counts[$username]:-0} workouts, ${private_counts[$username]:-0} private, ${share_counts[$username]:-0} shared)"
+		echo "User:  $username / $password [$language, $theme, $timezone] (${counts[$username]:-0} workouts, ${private_counts[$username]:-0} private, ${share_counts[$username]:-0} shared, ${measurement_counts[$username]:-0} measurements)"
 	done < <(jq -r '.users[] | [.username, .password, .language, .theme, .timezone] | @tsv' "$MANIFEST")
 	echo
 	echo "Workouts: $total"
