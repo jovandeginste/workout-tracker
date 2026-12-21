@@ -6,6 +6,7 @@ import (
 	"errors"
 	"math"
 	"slices"
+	"sort"
 	"time"
 
 	"github.com/muktihari/fit/decoder"
@@ -106,11 +107,73 @@ func ParseFit(content []byte) (*gpx.GPX, error) {
 		points = append(points, p)
 	}
 
+	// Strava-recorded FIT files can contain noisy GPS altitude. Smooth it over
+	// a short window so elevation statistics and map coloring stay usable.
+	if act.FileId.Manufacturer == typedef.ManufacturerStrava {
+		smoothElevations(points, time.Minute)
+	}
+
 	for _, p := range points {
 		gpxFile.AppendPoint(p)
 	}
 
 	return gpxFile, nil
+}
+
+// smoothElevations replaces every elevation with the average of the valid
+// elevations around its timestamp.
+func smoothElevations(points []*gpx.GPXPoint, window time.Duration) {
+	if len(points) < 3 || window <= 0 {
+		return
+	}
+
+	n := len(points)
+	sums := make([]float64, n+1)
+	counts := make([]int, n+1)
+
+	for i, p := range points {
+		sums[i+1] = sums[i]
+		counts[i+1] = counts[i]
+
+		if p.Elevation.NotNull() {
+			sums[i+1] += p.Elevation.Value()
+			counts[i+1]++
+		}
+	}
+
+	half := window / 2
+	smoothed := make([]float64, n)
+	valid := make([]bool, n)
+
+	for i, p := range points {
+		if p.Elevation.Null() {
+			continue
+		}
+
+		lo := p.Timestamp.Add(-half)
+		hi := p.Timestamp.Add(half)
+
+		first := sort.Search(n, func(j int) bool {
+			return !points[j].Timestamp.Before(lo)
+		})
+		last := sort.Search(n, func(j int) bool {
+			return points[j].Timestamp.After(hi)
+		})
+
+		count := counts[last] - counts[first]
+		if count == 0 {
+			continue
+		}
+
+		smoothed[i] = (sums[last] - sums[first]) / float64(count)
+		valid[i] = true
+	}
+
+	for i, p := range points {
+		if valid[i] {
+			p.Elevation.SetValue(smoothed[i])
+		}
+	}
 }
 
 func mergeFitPoint(dst, src *gpx.GPXPoint) {
