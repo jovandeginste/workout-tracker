@@ -5,6 +5,36 @@ sv:
     manage-users: Hantera användare
     password-hint: Lämna tomt för att behålla det nuvarande lösenordet
     role: Admin
+    auth-source: Autentisering
+    auth-source-help: Lokala konton använder lösenordet nedan. Konton med LDAP, 
+      OpenID Connect eller omvänd proxy använder sin egen leverantör, och 
+      lösenordsfältet ignoreras för dem.
+    auth-source-ldap: LDAP
+    auth-source-local: Lokal
+    create-user: Skapa användare
+    keep-local-admin: Behåll minst en lokal administratör så att du kan logga in
+      även när katalogen är otillgänglig.
+    ldap-admin-help: Om en LDAP-administratörsgrupp har konfigurerats 
+      synkroniseras detta vid nästa inloggning.
+    ldap-disabled: LDAP är inte aktiverat i serverkonfigurationen. En 
+      LDAP-användare kan inte logga in förrän det aktiverats.
+    ldap-managed: Hanteras av katalogen. Lösenordsfältet används bara vid byte 
+      till lokal autentisering.
+    password-help: Lämna tomt för att behålla nuvarande lösenord. Vid byte till 
+      en extern källa rensas det.
+    password-required-local: Krävs för lokala konton.
+    auth-source-oidc: OpenID Connect
+    auth-source-proxy: Omvänd proxy
+    external-admin-help: Om en extern administratörsgrupp har konfigurerats 
+      synkroniseras detta vid nästa inloggning.
+    external-managed: Hanteras av den externa leverantören. Lösenordsfältet 
+      används bara vid byte till lokal autentisering.
+    local-disabled: Lokal inloggning är avaktiverad i serverkonfigurationen. 
+      Användaren kan inte logga in med lösenord förrän den aktiverats.
+    oidc-disabled: OpenID Connect är inte aktiverat i serverkonfigurationen. 
+      Användaren kan inte logga in via leverantören förrän det aktiverats.
+    proxy-disabled: Autentisering via omvänd proxy är inte aktiverad. Användaren
+      kan inte logga in via proxyn förrän den aktiverats.
   alerts:
     route-segments-added:
       one: 'Ett problem uppstod vid skapad rutt: %{list}'
@@ -92,6 +122,7 @@ sv:
     markers: Visa markörer
     only-visited: Visa bara var du har varit
     start: Start
+    pause: Pausa
   measurements:
     latest: Senast mätning
     none: Inga mätvärden hittades
@@ -150,6 +181,21 @@ sv:
       refreshed: Ruttsegmentet ”%s” har uppdaterats.
     start: Start
     update: Uppdatera rutt segment
+    suggestions:
+      based-on: Baserat på träningspass
+      clear-filter: Rensa filter
+      empty: Inga gemensamma sträckor hittades. Ladda upp några fler 
+        träningspass längs samma rutt och försök igen.
+      filtered-empty: Inga förslag matchar det aktuella filtret.
+      find: Hitta gemensamma segment
+      intro: Dessa sträckor identifieras offline utifrån dina egna träningspass.
+        Välj en för att skapa ett vägsegment.
+      maximum-distance: Största avstånd
+      minimum-distance: Minsta avstånd
+      not-circular: Inte cirkulär
+      shape: Form
+      shared-by: Delat av
+      title: Gemensamma vägsegment
   settings:
     application: Inställningar
     configuration-file: konfigurationsfilen
@@ -222,6 +268,9 @@ sv:
     include-pause: Med pauser
     line: Linje
     pause: Pauser
+    personal-trend-empty: Inget vägsegment matchar de valda användarna och 
+      filtren. Skapa ett vägsegment så söker vi automatiskt efter träningspass 
+      som matchar, eller justera filtren ovan.
   units:
     centimeter: Centimeter
     feet: Fot
@@ -241,10 +290,18 @@ sv:
       sign-in: Logga in
       username-email: Användarnamn (e-postadress)
       welcome: Välkommen!
+      ldap-hint: Katalogkonton kan logga in med sitt LDAP-lösenord.
+      local-login-disabled: Lokala konton kan inte logga in med lösenord på den 
+        här instansen.
+      oidc-button: Logga in med %s
+      oidc-hint: Du kommer att omdirigeras till identitetsleverantören.
+      oidc-sign-in: Enkel inloggning
+      proxy-hint: Den här instansen loggar in dig via en omvänd proxy.
     logout: Logga ut
     notice:
       deleted: Användaren '%s' har tagits bort.
       updated: Användaren '%s' har uppdaterats.
+      created: Användaren '%s' har skapats.
     password: Lösenord
     profile:
       api-key-updated: API nyckel uppdaterad
@@ -274,6 +331,7 @@ sv:
     update: Uppdatera användare
     username: Användarnamn
     not-found: Ingen användare hittades med användarnamnet %s
+    create: Skapa användare
   workout:
     accuracy: Noggrannhet
     add-a-workout: Lägg till träningspass
@@ -373,3 +431,4 @@ sv:
       totalvärden från spårpunkterna istället för att använda de värden som 
       registrerats av din enhet.
     time-of-day: Tid på dygnet
+    reset-filter: Återställ filter
