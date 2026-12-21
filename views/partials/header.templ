@@ -7,6 +7,7 @@ import (
 
 templ Header() {
 	{{ currentUser := helpers.CurrentUser(ctx) }}
+	{{ impersonator := helpers.Impersonator(ctx) }}
 	<div class="menu md:flex md:flex-wrap gap-4">
 		<h1>
 			<a href={ templ.SafeURL(helpers.RouteFor(ctx, "dashboard")) }>
@@ -30,7 +31,7 @@ templ Header() {
 					}
 				</div>
 				<div class="flex flex-wrap md:min-w-[400px] justify-end">
-					if currentUser.Admin {
+					if currentUser.Admin || impersonator != nil {
 						<div>
 							<a href={ templ.SafeURL(helpers.RouteFor(ctx, "admin")) }>
 								@helpers.IconFor("admin")
@@ -38,11 +39,33 @@ templ Header() {
 							</a>
 						</div>
 					}
-					<div>
-						<a href={ templ.SafeURL(helpers.RouteFor(ctx, "user-profile")) } title={ currentUser.Username }>
-							@helpers.IconFor("user-profile")
-							{ currentUser.DisplayName() }
-						</a>
+					<div class={ templ.KV("flex items-center", impersonator != nil) }>
+						if impersonator != nil {
+							<div class="impersonate-pill">
+								<a href={ templ.SafeURL(helpers.RouteFor(ctx, "user-profile")) } title={ currentUser.Username }>
+									@helpers.IconFor("user-profile")
+									{ currentUser.DisplayName() }
+								</a>
+								<form
+									method="post"
+									action={ templ.SafeURL(helpers.RouteFor(ctx, "user-stop-impersonating")) }
+									class="impersonate-actions"
+								>
+									<button
+										type="submit"
+										title={ i18n.T(ctx, "admin.stop-impersonating") }
+										aria-label={ i18n.T(ctx, "admin.stop-impersonating") }
+									>
+										@helpers.IconFor("stop-impersonating")
+									</button>
+								</form>
+							</div>
+						} else {
+							<a href={ templ.SafeURL(helpers.RouteFor(ctx, "user-profile")) } title={ currentUser.Username }>
+								@helpers.IconFor("user-profile")
+								{ currentUser.DisplayName() }
+							</a>
+						}
 					</div>
 					<div class="-mr-5">
 						<a href={ templ.SafeURL(helpers.RouteFor(ctx, "user-signout")) }>

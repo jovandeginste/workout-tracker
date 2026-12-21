@@ -23,6 +23,13 @@ func (a *App) addRoutesSelf(g *echo.Group) {
 	a.POST(selfGroup, "/reset-api-key", a.userProfileResetAPIKeyHandler, "user-profile-reset-api-key")
 	a.POST(selfGroup, "/update-version", a.userUpdateVersion, "user-update-version")
 	a.GET(selfGroup, "/export", a.userExportAllHandler, "user-export-all")
+	a.POST(selfGroup, "/stop-impersonating", a.userStopImpersonatingHandler, "user-stop-impersonating")
+}
+
+func (a *App) userStopImpersonatingHandler(c *echo.Context) error {
+	a.sessionManager.Remove(c.Request().Context(), impersonateSessionKey)
+
+	return c.Redirect(http.StatusFound, a.Reverse("admin"))
 }
 
 func (a *App) userProfileHandler(c *echo.Context) error {

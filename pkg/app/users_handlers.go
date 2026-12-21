@@ -131,7 +131,7 @@ func (a *App) loginUnknownLDAPUser(c *echo.Context, username, password string) (
 
 // userSignoutHandler will log a user out
 func (a *App) userSignoutHandler(c *echo.Context) error {
-	u := a.getCurrentUser(c)
+	u := a.getAuthenticatedUser(c)
 
 	a.clearTokenCookie(c)
 

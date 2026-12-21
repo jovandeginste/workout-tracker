@@ -97,3 +97,12 @@ func CurrentUser(ctx context.Context) *database.User {
 		return database.AnonymousUser()
 	}
 }
+
+// Impersonator returns the admin impersonating the current user, if any.
+func Impersonator(ctx context.Context) *database.User {
+	if u, ok := ctx.Value("impersonator_info").(*database.User); ok {
+		return u
+	}
+
+	return nil
+}

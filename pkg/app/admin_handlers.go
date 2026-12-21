@@ -10,7 +10,10 @@ import (
 	"gorm.io/gorm"
 )
 
-var ErrPasswordRequired = errors.New("a password is required for local accounts")
+var (
+	ErrPasswordRequired = errors.New("a password is required for local accounts")
+	ErrInactiveUser     = errors.New("user is not active")
+)
 
 func (a *App) adminRoutes(g *echo.Group) *echo.Group {
 	adminGroup := g.Group("/admin")
@@ -23,6 +26,7 @@ func (a *App) adminRoutes(g *echo.Group) *echo.Group {
 	a.GET(adminUsersGroup, "/new", a.adminUserNewHandler, "admin-user-new")
 	a.POST(adminUsersGroup, "", a.adminUserCreateHandler, "admin-user-create")
 	a.GET(adminUsersGroup, "/:id/edit", a.adminUserEditHandler, "admin-user-edit")
+	a.POST(adminUsersGroup, "/:id/impersonate", a.adminUserImpersonateHandler, "admin-user-impersonate")
 	a.POST(adminUsersGroup, "/:id", a.adminUserUpdateHandler, "admin-user-update")
 	a.GET(adminUsersGroup, "/:id/delete", a.adminUserDeleteConfirmHandler, "admin-user-delete-confirm")
 	a.POST(adminUsersGroup, "/:id/delete", a.adminUserDeleteHandler, "admin-user-delete")
@@ -162,6 +166,29 @@ func updateUserAuthSource(u *database.User, source, password string) error {
 	}
 
 	return nil
+}
+
+func (a *App) adminUserImpersonateHandler(c *echo.Context) error {
+	u, err := a.getUser(c)
+	if err != nil {
+		return a.redirectWithError(c, a.Reverse("admin"), err)
+	}
+
+	ctx := c.Request().Context()
+	actor := a.getAuthenticatedUser(c)
+
+	if u.ID == actor.ID {
+		a.sessionManager.Remove(ctx, impersonateSessionKey)
+		return c.Redirect(http.StatusFound, a.Reverse("admin"))
+	}
+
+	if !u.IsActive() {
+		return a.redirectWithError(c, a.Reverse("admin"), ErrInactiveUser)
+	}
+
+	a.sessionManager.Put(ctx, impersonateSessionKey, u.ID)
+
+	return c.Redirect(http.StatusFound, a.Reverse("dashboard"))
 }
 
 func (a *App) adminUserDeleteHandler(c *echo.Context) error { //nolint:dupl
