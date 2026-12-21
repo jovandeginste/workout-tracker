@@ -135,6 +135,61 @@ export class WorkoutBreakdown extends LitElement {
     return header;
   }
 
+  private metersPerDistanceUnit(): number {
+    switch (this.preferredUnits?.distance) {
+      case "mi":
+        return 1609.344;
+      case "nm":
+        return 1852;
+      default:
+        return 1000;
+    }
+  }
+
+  private speedUnitFactor(): number {
+    switch (this.preferredUnits?.speed) {
+      case "mph":
+        return 2.2369362920544;
+      case "kn":
+        return 1.9438444924406;
+      default:
+        return 3.6;
+    }
+  }
+
+  private intervalSpeed(values: any): { speed: number; pace: number } {
+    const distances = (values.distance || [])
+      .map((v: any) => +v)
+      .filter((v: number) => !Number.isNaN(v));
+    const durations = (values.duration || [])
+      .map((v: any) => +v)
+      .filter((v: number) => !Number.isNaN(v));
+
+    if (distances.length >= 2 && durations.length >= 2) {
+      const distance = distances[distances.length - 1] - distances[0];
+      const duration = durations[durations.length - 1] - durations[0];
+
+      if (distance > 0 && duration > 0) {
+        const mps = (distance * this.metersPerDistanceUnit()) / duration;
+
+        return {
+          speed: mps * this.speedUnitFactor(),
+          pace: duration / distance,
+        };
+      }
+    }
+
+    const speeds = (values.speed || [])
+      .map((v: any) => +v)
+      .filter((v: number) => !Number.isNaN(v));
+    const speed =
+      speeds.length > 0
+        ? speeds.reduce((a: number, b: number) => a + b, 0) / speeds.length
+        : 0;
+
+    return { speed, pace: speed > 0 ? 3600 / speed : 0 };
+  }
+
   tableData() {
     let currentDistance = Math.floor(+this.data.distance.Data[0] || 0);
     let intervalValues = {};
@@ -169,8 +224,7 @@ export class WorkoutBreakdown extends LitElement {
     for (let i = 0; i < items.length; i++) {
       const values = items[i][1];
       if (values.speed && values.speed.length > 0) {
-        const speed =
-          values.speed.reduce((a, b) => a + b, 0) / values.speed.length;
+        const speed = this.intervalSpeed(values).speed;
         if (speed > fastest[1]) {
           fastest = [i, speed];
         }
@@ -277,20 +331,21 @@ export class WorkoutBreakdown extends LitElement {
       return html`<td class="${hiddenClasses}">-</td>`;
     }
 
-    const value =
-      mData.reduce((a, b) => a + b, 0) / intervalValues[metric].length;
     if (metric === "speed") {
-      const pace = value > 0 ? 3600 / value : 0;
-      const seconds = Math.round(pace % 60)
-        .toString()
-        .padStart(2, "0");
+      const { speed, pace } = this.intervalSpeed(intervalValues);
+      const totalPace = Math.round(pace);
+      const seconds = (totalPace % 60).toString().padStart(2, "0");
       return html`<td class="${hiddenClasses}">
-          ${value.toFixed(2)} ${this.availableMetrics[metric].unit || ""}
+          ${speed.toFixed(2)} ${this.availableMetrics[metric].unit || ""}
         </td>
         <td class="${hiddenClasses}">
-          ${Math.floor(pace / 60)}:${seconds} ${this.preferredUnits.tempo || ""}
+          ${Math.floor(totalPace / 60)}:${seconds}
+          ${this.preferredUnits.tempo || ""}
         </td>`;
     }
+
+    const value =
+      mData.reduce((a, b) => a + b, 0) / intervalValues[metric].length;
 
     const decimals = displayDecimals.includes(metric) ? 2 : 0;
     return html`<td class="${hiddenClasses}">
