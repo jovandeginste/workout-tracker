@@ -24,14 +24,40 @@ const UnknownLocation = "(unknown location)"
 // Most file formats record elevation above mean sea level. Only a few
 // exporters record raw GPS (ellipsoidal) height instead.
 var ellipsoidalAltitudeCreators = []string{
-	"fitotrack", "gaiagps", "opentracks", "strava",
+	"gaiagps", "opentracks", "strava",
 }
 
-func creatorNeedsCorrection(creator string) bool {
-	return slices.Contains(ellipsoidalAltitudeCreators, strings.ToLower(strings.TrimSpace(creator)))
+func creatorNeedsCorrection(g *gpx.GPX) bool {
+	creator := strings.ToLower(strings.TrimSpace(g.Creator))
+	if slices.Contains(ellipsoidalAltitudeCreators, creator) {
+		return true
+	}
+
+	if creator == "fitotrack" {
+		return fitotrackUsesEllipsoidalAltitude(g)
+	}
+
+	return false
 }
 
-func correctAltitude(creator string, lat, long, alt float64) float64 {
+// FitoTrack v16.0 switched GPX exports from ellipsoidal to MSL elevation. New
+// exports use either "Workout(id=...)" as metadata name (v16.0-v16.2) or the
+// sanitized comment/empty string (v16.3+), while older exports used the
+// workout name/comment for both metadata and track name.
+func fitotrackUsesEllipsoidalAltitude(g *gpx.GPX) bool {
+	name := strings.TrimSpace(g.Name)
+	if name == "" || strings.HasPrefix(name, "Workout(id=") {
+		return false
+	}
+
+	if len(g.Tracks) > 0 && name != strings.TrimSpace(g.Tracks[0].Name) {
+		return false
+	}
+
+	return true
+}
+
+func correctAltitude(g *gpx.GPX, lat, long, alt float64) float64 {
 	if math.IsNaN(lat) || math.IsNaN(long) {
 		return 0
 	}
@@ -40,7 +66,7 @@ func correctAltitude(creator string, lat, long, alt float64) float64 {
 		return 0
 	}
 
-	if !creatorNeedsCorrection(creator) {
+	if !creatorNeedsCorrection(g) {
 		return alt
 	}
 
@@ -392,8 +418,8 @@ func createMapData(gpxContent *gpx.GPX, ignoreElevation bool) *MapData {
 		data.WorkoutData = converters.WorkoutData{
 			MaxSpeed:      maxSpeed,
 			PauseDuration: pauseDuration,
-			MinElevation:  correctAltitude(gpxContent.Creator, mapCenter.Lat, mapCenter.Lng, minElevation),
-			MaxElevation:  correctAltitude(gpxContent.Creator, mapCenter.Lat, mapCenter.Lng, maxElevation),
+			MinElevation:  correctAltitude(gpxContent, mapCenter.Lat, mapCenter.Lng, minElevation),
+			MaxElevation:  correctAltitude(gpxContent, mapCenter.Lat, mapCenter.Lng, maxElevation),
 			TotalUp:       uphill,
 			TotalDown:     downhill,
 		}
@@ -684,7 +710,7 @@ func buildGPXMapPoints(gpxContent *gpx.GPX, tracker *distanceTracker, refs []gpx
 		extraMetrics := ExtraMetrics{}
 
 		if validGPS && pt.Elevation.NotNull() {
-			extraMetrics.Set("elevation", correctAltitude(gpxContent.Creator, pt.Point.Latitude, pt.Point.Longitude, pt.Elevation.Value()))
+			extraMetrics.Set("elevation", correctAltitude(gpxContent, pt.Point.Latitude, pt.Point.Longitude, pt.Elevation.Value()))
 		}
 
 		extraMetrics.ParseGPXExtensions(pt.Extensions)
