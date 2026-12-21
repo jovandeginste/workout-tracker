@@ -13,14 +13,7 @@ func counts() []int {
 
 templ Daily(u *database.User, count int, body BodyData) {
 	@partials.Page(partials.NewPageOptions().WithScripts("/views/user/body.js")) {
-		<div class="inner-form">
-			<h3>
-				@helpers.IconFor("scale")
-				{ i18n.T(ctx, "measurements.update") }
-			</h3>
-			@latestMeasurementForm(u)
-		</div>
-		@bodyMetrics(body, count)
+		@bodyMetrics(u, body, count)
 		<div class="inner-form">
 			<span class="float-right">
 				<select
@@ -52,111 +45,119 @@ templ Daily(u *database.User, count int, body BodyData) {
 	}
 }
 
-templ bodyMetrics(body BodyData, count int) {
+templ bodyMetrics(u *database.User, body BodyData, count int) {
 	<div id="body-content">
-		<form
-			class="inner-form flex flex-wrap items-center gap-3"
-			method="get"
-			action={ templ.SafeURL(helpers.RouteFor(ctx, "daily")) }
-			hx-get={ helpers.RouteFor(ctx, "daily") }
-			hx-trigger="change"
-			hx-target="#body-content"
-			hx-select="#body-content"
-			hx-swap="outerHTML"
-			hx-push-url="true"
-		>
-			<input type="hidden" name="count" value={ helpers.A2S(count) }/>
-			<label for="since">{ i18n.T(ctx, "statistics.since") }</label>
-			@partials.TranslatedKeySelect("since", "since", body.Since, helpers.StatisticSinceOptions())
-		</form>
+		<div class="xl:flex xl:items-start">
+			<div class="min-w-0 xl:basis-1/3">
+				<div class="inner-form">
+					<h3>
+						@helpers.IconFor("scale")
+						{ i18n.T(ctx, "measurements.update") }
+					</h3>
+					@latestMeasurementForm(u)
+				</div>
+			</div>
+			<div class="min-w-0 xl:basis-2/3">
+				<form
+					class="inner-form flex flex-wrap items-center gap-3"
+					method="get"
+					action={ templ.SafeURL(helpers.RouteFor(ctx, "daily")) }
+					hx-get={ helpers.RouteFor(ctx, "daily") }
+					hx-trigger="change"
+					hx-target="#body-content"
+					hx-select="#body-content"
+					hx-swap="outerHTML"
+					hx-push-url="true"
+				>
+					<input type="hidden" name="count" value={ helpers.A2S(count) }/>
+					<label for="since">{ i18n.T(ctx, "statistics.since") }</label>
+					@partials.TranslatedKeySelect("since", "since", body.Since, helpers.StatisticSinceOptions())
+				</form>
+				if len(body.Stats.Weight) > 1 {
+					@bodySummary(body)
+				} else if body.Stats.Measured() {
+					@bodySummary(body)
+					<div class="inner-form">
+						{ i18n.T(ctx, "measurements.no-trend") }
+					</div>
+				} else {
+					<div class="inner-form">
+						{ i18n.T(ctx, "measurements.no-data") }
+					</div>
+				}
+			</div>
+		</div>
 		if len(body.Stats.Weight) > 1 {
-			@bodySummary(body)
 			@bodyCharts(body)
-		} else if body.Stats.Measured() {
-			@bodySummary(body)
-			<div class="inner-form">
-				{ i18n.T(ctx, "measurements.no-trend") }
-			</div>
-		} else {
-			<div class="inner-form">
-				{ i18n.T(ctx, "measurements.no-data") }
-			</div>
 		}
 	</div>
+}
+
+templ bodyStatisticTile(icon, name, value, unit string) {
+	@StatisticTileWithBasis(icon, name, value, unit, "md:basis-1/3")
 }
 
 templ bodySummary(body BodyData) {
-	<div class="inner-form grid grid-cols-2 gap-4 lg:grid-cols-4">
-		@bodyStat("scale", i18n.T(ctx, "measurements.current"), body.Weight(body.Stats.Latest), body.WeightUnit)
-		@bodyStat("trend", i18n.T(ctx, "measurements.trend"), body.Weight(body.Stats.TrendNow), body.WeightUnit)
+	<div class="md:flex md:flex-wrap">
+		@bodyStatisticTile("scale", i18n.T(ctx, "measurements.current"), body.Weight(body.Stats.Latest), body.WeightUnit)
+		@bodyStatisticTile("trend", i18n.T(ctx, "measurements.trend"), body.Weight(body.Stats.TrendNow), body.WeightUnit)
 		if body.Stats.HasWeekDelta {
-			@bodyStat("date", i18n.T(ctx, "measurements.change-week"), body.WeightDelta(body.Stats.DeltaWeek), body.WeightUnit)
+			@bodyStatisticTile("date", i18n.T(ctx, "measurements.change-week"), body.WeightDelta(body.Stats.DeltaWeek), body.WeightUnit)
 		}
-		@bodyStat("statistics", i18n.T(ctx, "measurements.change-period"), body.WeightDelta(body.Stats.DeltaSince), body.WeightUnit)
+		@bodyStatisticTile("statistics", i18n.T(ctx, "measurements.change-period"), body.WeightDelta(body.Stats.DeltaSince), body.WeightUnit)
 		if body.Stats.HasPerWeek {
-			@bodyStat("trend", i18n.T(ctx, "measurements.per-week"), body.WeightDelta(body.Stats.PerWeek), body.WeightUnit+"/"+i18n.T(ctx, "misc.week"))
+			@bodyStatisticTile("trend", i18n.T(ctx, "measurements.per-week"), body.WeightDelta(body.Stats.PerWeek), body.WeightUnit+"/"+i18n.T(ctx, "misc.week"))
 		}
 		if body.Stats.HasWaist() {
-			@bodyStat("units", i18n.T(ctx, "measurements.waist"), body.Length(body.Stats.WaistNow), body.HeightUnit)
+			@bodyStatisticTile("units", i18n.T(ctx, "measurements.waist"), body.Length(body.Stats.WaistNow), body.HeightUnit)
 			if body.Stats.WaistRatio > 0 {
-				@bodyStat("user", i18n.T(ctx, "measurements.waist-ratio"), body.Ratio(body.Stats.WaistRatio), i18n.T(ctx, "measurements."+body.Stats.WaistBand))
+				@bodyStatisticTile("user", i18n.T(ctx, "measurements.waist-ratio"), body.Ratio(body.Stats.WaistRatio), i18n.T(ctx, "measurements."+body.Stats.WaistBand))
 			}
 		}
-	</div>
-}
-
-templ bodyStat(icon, label, value, unit string) {
-	<div class="flex flex-col">
-		<span class="text-sm opacity-70">
-			@helpers.IconFor(icon)
-			{ label }
-		</span>
-		<span class="font-mono text-xl">
-			{ value }
-			if unit != "" {
-				<span class="text-sm">{ unit }</span>
-			}
-		</span>
 	</div>
 }
 
 templ bodyCharts(body BodyData) {
 	<div class="lg:flex lg:flex-wrap [&>*]:lg:basis-1/2">
-		<div class="inner-form min-w-0">
-			<h3>
-				@helpers.IconFor("scale")
-				{ i18n.T(ctx, "common.weight") }
-			</h3>
-			{{
-				weightSeries := []BodyChartSeries{
-					{Name: i18n.T(ctx, "measurements.readings"), Data: BodyChartPoints(body.Stats.Weight, body.WeightFactor())},
-					{Name: i18n.T(ctx, "measurements.trend"), Data: BodyChartPoints(body.Stats.Trend, body.WeightFactor())},
-				}
-				weightTypes := []string{"scatter", "line"}
-			}}
-			<wt-body-chart
-				series={ templ.JSONString(weightSeries) }
-				types={ templ.JSONString(weightTypes) }
-				unit={ body.WeightUnit }
-			></wt-body-chart>
-		</div>
-		if body.Stats.HasWaist() {
+		<div class="min-w-0">
 			<div class="inner-form min-w-0">
 				<h3>
-					@helpers.IconFor("units")
-					{ i18n.T(ctx, "measurements.waist") }
+					@helpers.IconFor("scale")
+					{ i18n.T(ctx, "common.weight") }
 				</h3>
 				{{
-					waistSeries := []BodyChartSeries{
-						{Name: i18n.T(ctx, "measurements.waist"), Data: BodyChartPoints(body.Stats.Waist, body.LengthFactor())},
+					weightSeries := []BodyChartSeries{
+						{Name: i18n.T(ctx, "measurements.readings"), Data: BodyChartPoints(body.Stats.Weight, body.WeightFactor())},
+						{Name: i18n.T(ctx, "measurements.trend"), Data: BodyChartPoints(body.Stats.Trend, body.WeightFactor())},
 					}
-					waistTypes := LineTypes(len(waistSeries))
+					weightTypes := []string{"scatter", "line"}
 				}}
 				<wt-body-chart
-					series={ templ.JSONString(waistSeries) }
-					types={ templ.JSONString(waistTypes) }
-					unit={ body.HeightUnit }
+					series={ templ.JSONString(weightSeries) }
+					types={ templ.JSONString(weightTypes) }
+					unit={ body.WeightUnit }
 				></wt-body-chart>
+			</div>
+		</div>
+		if body.Stats.HasWaist() {
+			<div class="min-w-0">
+				<div class="inner-form min-w-0">
+					<h3>
+						@helpers.IconFor("units")
+						{ i18n.T(ctx, "measurements.waist") }
+					</h3>
+					{{
+						waistSeries := []BodyChartSeries{
+							{Name: i18n.T(ctx, "measurements.waist"), Data: BodyChartPoints(body.Stats.Waist, body.LengthFactor())},
+						}
+						waistTypes := LineTypes(len(waistSeries))
+					}}
+					<wt-body-chart
+						series={ templ.JSONString(waistSeries) }
+						types={ templ.JSONString(waistTypes) }
+						unit={ body.HeightUnit }
+					></wt-body-chart>
+				</div>
 			</div>
 		}
 	</div>
@@ -187,75 +188,70 @@ templ Measurements(u *database.User, n int) {
 		<table>
 			<thead>
 				<tr>
-					<th class="hidden md:table-cell">
-						@helpers.IconFor("user")
-						{ i18n.T(ctx, "common.user") }
-					</th>
-					<th class="w-1/5">
+					<th>
 						@helpers.IconFor("date")
 						{ i18n.T(ctx, "common.date") }
 					</th>
-					<th class="w-1/5">
+					<th>
 						@helpers.IconFor("height")
 						{ i18n.T(ctx, "common.height") }
 					</th>
-					<th class="w-1/5">
+					<th>
 						@helpers.IconFor("scale")
 						{ i18n.T(ctx, "common.weight") }
 					</th>
-					<th class="w-1/5">
+					<th>
 						@helpers.IconFor("units")
 						{ i18n.T(ctx, "measurements.waist") }
 					</th>
-					<th class="w-1/5">
+					<th>
 						@helpers.IconFor("steps")
 						{ i18n.T(ctx, "measurements.steps") }
 					</th>
-					<th>&nbsp;</th>
+					<th></th>
 				</tr>
 			</thead>
 			<tbody>
 				for _, m := range ms {
 					<tr>
-						<td class="hidden md:table-cell">
-							@helpers.UserLink(u)
-						</td>
-						<td>
+						<td class="whitespace-nowrap">
 							{ m.DateString() }
 						</td>
-						<td>
+						<td class="whitespace-nowrap">
 							@showIfAvailable(m.Height, helpers.HumanHeight(ctx, m.Height))
 						</td>
-						<td>
+						<td class="whitespace-nowrap">
 							{{ w := helpers.HumanWeight(ctx, m.Weight) + " " + currentUser.PreferredUnits().Weight() }}
 							@showIfAvailable(m.Weight, w)
 						</td>
-						<td>
+						<td class="whitespace-nowrap">
 							{{ waist := helpers.HumanHeightSingle(ctx, m.Waist) + " " + currentUser.PreferredUnits().Height() }}
 							@showIfAvailable(m.Waist, waist)
 						</td>
-						<td>
+						<td class="whitespace-nowrap">
 							@showIfAvailable(m.Steps, helpers.A2S(m.Steps))
 						</td>
-						<td>
-							<a
-								class="button action"
-								data-date={ m.DateString() }
-								data-height={ helpers.HumanHeightSingle(ctx, m.Height) }
-								data-weight={ helpers.HumanWeight(ctx, m.Weight) }
-								data-waist={ helpers.HumanHeightSingle(ctx, m.Waist) }
-								data-steps={ helpers.A2S(m.Steps) }
-								onclick="editDaily(this);"
-							>
-								@helpers.IconFor("edit")
-							</a>
-							<a
-								class="button dangerous"
-								hx-delete={ helpers.RouteFor(ctx, "daily-delete", m.DateString()) }
-								hx-confirm={ i18n.T(ctx, "common.are-you-sure") }
-							>
-								@helpers.IconFor("delete")
-							</a>
+						<td class="whitespace-nowrap">
+							<span class="actions whitespace-nowrap">
+								<a
+									class="button action"
+									data-date={ m.DateString() }
+									data-height={ helpers.HumanHeightSingle(ctx, m.Height) }
+									data-weight={ helpers.HumanWeight(ctx, m.Weight) }
+									data-waist={ helpers.HumanHeightSingle(ctx, m.Waist) }
+									data-steps={ helpers.A2S(m.Steps) }
+									onclick="editDaily(this);"
+								>
+									@helpers.IconFor("edit")
+								</a>
+								<a
+									class="button dangerous"
+									hx-delete={ helpers.RouteFor(ctx, "daily-delete", m.DateString()) }
+									hx-confirm={ i18n.T(ctx, "common.are-you-sure") }
+								>
+									@helpers.IconFor("delete")
+								</a>
+							</span>
 						</td>
 					</tr>
 				}
@@ -277,85 +273,93 @@ templ latestMeasurementForm(u *database.User) {
 templ measurementForm(m *database.Measurement) {
 	{{ currentUser := helpers.CurrentUser(ctx) }}
 	<form method="post" action={ templ.SafeURL(helpers.RouteFor(ctx, "daily-update")) }>
-		<table>
-			<tr>
-				<th class="w-1/2">
-					@helpers.IconFor("date")
-					{ i18n.T(ctx, "common.date") }
-				</th>
-				<td>
-					<input
-						type="date"
-						name="date"
-						id="date"
-						value={ m.DateString() }
-						required
-					/>
-				</td>
-			</tr>
-			<tr>
-				<th>
-					@helpers.IconFor("height")
-					{ i18n.T(ctx, "common.height") }
-				</th>
-				<td>
-					@dailyHeight(currentUser, m)
-				</td>
-			</tr>
-			<tr>
-				<th>
-					@helpers.IconFor("scale")
-					{ i18n.T(ctx, "common.weight") }
-				</th>
-				<td>
-					<input
-						type="text"
-						name="weight"
-						id="weight"
-						value={ helpers.HumanWeight(ctx, m.Weight) }
-						required
-					/>
-					{ currentUser.PreferredUnits().Weight() }
-				</td>
-			</tr>
-			<tr>
-				<th>
-					@helpers.IconFor("units")
-					{ i18n.T(ctx, "measurements.waist") }
-				</th>
-				<td>
-					<input
-						type="number"
-						step="0.1"
-						min="0"
-						name="waist"
-						id="waist"
-						value={ helpers.HumanHeightSingle(ctx, m.Waist) }
-					/>
-					{ currentUser.PreferredUnits().Height() }
-				</td>
-			</tr>
-			<tr>
-				<th>
-					@helpers.IconFor("steps")
-					{ i18n.T(ctx, "measurements.steps") }
-				</th>
-				<td>
-					<input
-						type="number"
-						name="steps"
-						id="steps"
-						value={ helpers.A2S(m.Steps) }
-						required
-					/>
-				</td>
-			</tr>
-			<tr>
-				<th></th>
-				<td>
-					<button type="submit" value="Submit">{ i18n.T(ctx, "common.update") }</button>
-				</td>
-			</tr>
+		<table class="block md:table">
+			<tbody class="block md:table-row-group">
+				<tr class="block md:table-row">
+					<th class="block md:table-cell md:w-1/2">
+						@helpers.IconFor("date")
+						{ i18n.T(ctx, "common.date") }
+					</th>
+					<td class="block md:table-cell">
+						<input
+							type="date"
+							name="date"
+							id="date"
+							value={ m.DateString() }
+							required
+						/>
+					</td>
+				</tr>
+				<tr class="block md:table-row">
+					<th class="block md:table-cell">
+						@helpers.IconFor("height")
+						{ i18n.T(ctx, "common.height") }
+					</th>
+					<td class="block md:table-cell">
+						@dailyHeight(currentUser, m)
+					</td>
+				</tr>
+				<tr class="block md:table-row">
+					<th class="block md:table-cell">
+						@helpers.IconFor("scale")
+						{ i18n.T(ctx, "common.weight") }
+					</th>
+					<td class="block md:table-cell">
+						<div class="flex items-center gap-2">
+							<input
+								class="min-w-0 grow"
+								type="text"
+								name="weight"
+								id="weight"
+								value={ helpers.HumanWeight(ctx, m.Weight) }
+								required
+							/>
+							<span class="whitespace-nowrap">{ currentUser.PreferredUnits().Weight() }</span>
+						</div>
+					</td>
+				</tr>
+				<tr class="block md:table-row">
+					<th class="block md:table-cell">
+						@helpers.IconFor("units")
+						{ i18n.T(ctx, "measurements.waist") }
+					</th>
+					<td class="block md:table-cell">
+						<div class="flex items-center gap-2">
+							<input
+								class="min-w-0 grow"
+								type="number"
+								step="0.1"
+								min="0"
+								name="waist"
+								id="waist"
+								value={ helpers.HumanHeightSingle(ctx, m.Waist) }
+							/>
+							<span class="whitespace-nowrap">{ currentUser.PreferredUnits().Height() }</span>
+						</div>
+					</td>
+				</tr>
+				<tr class="block md:table-row">
+					<th class="block md:table-cell">
+						@helpers.IconFor("steps")
+						{ i18n.T(ctx, "measurements.steps") }
+					</th>
+					<td class="block md:table-cell">
+						<input
+							type="number"
+							name="steps"
+							id="steps"
+							value={ helpers.A2S(m.Steps) }
+							required
+						/>
+					</td>
+				</tr>
+				<tr class="block md:table-row">
+					<th class="block md:table-cell"></th>
+					<td class="block md:table-cell">
+						<button type="submit" value="Submit">{ i18n.T(ctx, "common.update") }</button>
+					</td>
+				</tr>
+			</tbody>
 		</table>
 	</form>
 }
@@ -377,22 +381,33 @@ templ dailyHeightFtIn(m *database.Measurement) {
 		readonly="readonly"
 		required
 	/>
-	<input size="2" type="number" name="ft" id="ft" value="0" onchange="updateDailyHeight();"/> ft
-	<input size="2" type="number" name="in" id="in" value="0" onchange="updateDailyHeight();"/> in
+	<div class="flex flex-wrap items-center gap-1">
+		<span class="flex items-center gap-1 whitespace-nowrap">
+			<input size="2" type="number" name="ft" id="ft" value="0" onchange="updateDailyHeight();"/>
+			ft
+		</span>
+		<span class="flex items-center gap-1 whitespace-nowrap">
+			<input size="2" type="number" name="in" id="in" value="0" onchange="updateDailyHeight();"/>
+			in
+		</span>
+	</div>
 	<script>
 		readDailyHeight();
 	</script>
 }
 
 templ dailyHeightCm(m *database.Measurement) {
-	<input
-		type="number"
-		name="height"
-		id="height"
-		value={ helpers.HumanHeightSingle(ctx, m.Height) }
-		required
-	/>
-	cm
+	<div class="flex items-center gap-2">
+		<input
+			class="min-w-0 grow"
+			type="number"
+			name="height"
+			id="height"
+			value={ helpers.HumanHeightSingle(ctx, m.Height) }
+			required
+		/>
+		<span class="whitespace-nowrap">cm</span>
+	</div>
 }
 
 templ showIfAvailable(v float64, s string) {

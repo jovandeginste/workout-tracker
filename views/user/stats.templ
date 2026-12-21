@@ -27,7 +27,11 @@ templ StatsRecordsTotal(user *database.User, viewer *database.User) {
 }
 
 templ StatisticTile(icon string, name string, value string, unit string) {
-	<div class="md:basis-1/2 lg:basis-1/4">
+	@StatisticTileWithBasis(icon, name, value, unit, "md:basis-1/2 lg:basis-1/4")
+}
+
+templ StatisticTileWithBasis(icon string, name string, value string, unit string, basis string) {
+	<div class={ basis }>
 		<div class="inner-form">
 			<div class="grid grid-cols-3">
 				<div class="text-3xl md:text-5xl text-center">
@@ -39,7 +43,10 @@ templ StatisticTile(icon string, name string, value string, unit string) {
 					>
 						{ value } { unit }
 					</div>
-					<div class="text-neutral-600 dark:text-neutral-400 text-sm text-right">
+					<div
+						class="text-neutral-600 dark:text-neutral-400 text-sm text-right overflow-hidden whitespace-nowrap text-ellipsis"
+						title={ name }
+					>
 						{ name }
 					</div>
 				</div>

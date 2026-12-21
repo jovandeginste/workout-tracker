@@ -4,8 +4,8 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/jovandeginste/workout-tracker/v2/pkg/database"
-	"github.com/jovandeginste/workout-tracker/v2/pkg/templatehelpers"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
+	"github.com/jovandeginste/workout-tracker/v3/pkg/templatehelpers"
 )
 
 // BodyData holds the body metrics shown on the measurements page.

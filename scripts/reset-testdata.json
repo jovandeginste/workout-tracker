@@ -13,7 +13,17 @@
       "password": "john",
       "language": "en",
       "theme": "dark",
-      "timezone": "Europe/Brussels"
+      "timezone": "Europe/Brussels",
+      "share_measurements": true,
+      "measurements": {
+        "days": 540,
+        "height": 182,
+        "weight": [96.4, 84.2],
+        "waist": [104.0, 89.5],
+        "weight_noise": 0.8,
+        "cadence": "daily",
+        "steps": [6500, 14500]
+      }
     },
     {
       "username": "jane@example.org",
@@ -21,7 +31,17 @@
       "password": "jane",
       "language": "nl",
       "theme": "light",
-      "timezone": "US/Eastern"
+      "timezone": "US/Eastern",
+      "share_measurements": true,
+      "measurements": {
+        "days": 540,
+        "height": 168,
+        "weight": [66.5, 60.5],
+        "waist": [85.0, 74.5],
+        "weight_noise": 0.65,
+        "cadence": "weekly",
+        "steps": [5500, 11500]
+      }
     }
   ],
   "workouts": [
