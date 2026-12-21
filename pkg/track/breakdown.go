@@ -117,8 +117,13 @@ func breakdownWithUnit(points []Point, count float64, unit string) []BreakdownIt
 		nextItem.Distance2D += p.Distance2D
 		nextItem.TotalDistance2D += p.Distance2D
 
+		speed := p.AverageSpeed()
+		if reported := p.ExtraMetrics.Get("speed"); reported > 0 {
+			speed = reported
+		}
+
 		// m/s -> km/h, cut-off is speed less than 1 km/h
-		if p.AverageSpeed()*3.6 >= 1.0 {
+		if !p.Paused && speed*3.6 >= StoppedSpeedThreshold {
 			nextItem.Duration += p.Duration
 			nextItem.TotalDuration += p.Duration
 		}

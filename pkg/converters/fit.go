@@ -70,7 +70,10 @@ func ParseFit(content []byte) (*gpx.GPX, error) {
 	fc := newFitConverter(act)
 	pauseIntervals := fitPauseIntervals(act)
 
-	var prev time.Time
+	var (
+		prev   time.Time
+		points []*gpx.GPXPoint
+	)
 
 	for _, r := range act.Records {
 		p := fc.fitRecToGPXPt(r)
@@ -90,10 +93,48 @@ func ParseFit(content []byte) (*gpx.GPX, error) {
 		}
 
 		prev = r.Timestamp
+
+		// Strava's FIT export writes two records for the same timestamp: one
+		// with the position and speed, and one with the cumulative distance.
+		// Merge them into a single point so distance, duration and speed stay
+		// together.
+		if len(points) > 0 && p.Timestamp.Equal(points[len(points)-1].Timestamp) {
+			mergeFitPoint(points[len(points)-1], p)
+			continue
+		}
+
+		points = append(points, p)
+	}
+
+	for _, p := range points {
 		gpxFile.AppendPoint(p)
 	}
 
 	return gpxFile, nil
+}
+
+func mergeFitPoint(dst, src *gpx.GPXPoint) {
+	if dst.Latitude == 0 && dst.Longitude == 0 && (src.Latitude != 0 || src.Longitude != 0) {
+		dst.Latitude, dst.Longitude = src.Latitude, src.Longitude
+	}
+
+	if dst.Elevation.Null() && src.Elevation.NotNull() {
+		dst.Elevation = src.Elevation
+	}
+
+	seen := make(map[string]struct{}, len(dst.Extensions.Nodes))
+	for _, node := range dst.Extensions.Nodes {
+		seen[node.XMLName.Local] = struct{}{}
+	}
+
+	for _, node := range src.Extensions.Nodes {
+		if _, ok := seen[node.XMLName.Local]; ok {
+			continue
+		}
+
+		dst.Extensions.Nodes = append(dst.Extensions.Nodes, node)
+		seen[node.XMLName.Local] = struct{}{}
+	}
 }
 
 // pauseInterval is a period during which the recording device had its timer
