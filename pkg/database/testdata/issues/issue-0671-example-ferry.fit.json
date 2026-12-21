@@ -27,8 +27,8 @@
     "averageSpeedNoPause": 4.85525,
     "averageCadence": 0,
     "averagePower": 0,
-    "minElevation": -49.304073,
-    "maxElevation": -35.304073,
+    "minElevation": -11,
+    "maxElevation": 3,
     "totalUp": 33.32,
     "totalDown": 41.92,
     "totalRepetitions": 0,
@@ -41,7 +41,7 @@
       "temperature"
     ],
     "pointsCount": 1408,
-    "pointsDigest": "a5aac38891de996ff16e709d3f612de45e36277dce00e4dd02a03f8c788e51c9",
+    "pointsDigest": "f4e9ed05e14ecedfee60bdae1bcb5af13f5fb5152445ca649d4f210bb14cb0c3",
     "firstPoint": {
       "time": "2025-09-15T08:00:21Z",
       "lat": 0,
@@ -73,7 +73,7 @@
       "slopeGrade": -0.008322,
       "extraMetrics": {
         "distance": 6787.64,
-        "elevation": -45.201436,
+        "elevation": -7,
         "speed": 7.107,
         "temperature": 19
       }

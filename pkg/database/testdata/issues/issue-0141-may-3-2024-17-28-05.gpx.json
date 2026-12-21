@@ -27,8 +27,8 @@
     "averageSpeedNoPause": 3.097946,
     "averageCadence": 0,
     "averagePower": 0,
-    "minElevation": 40.402359,
-    "maxElevation": 57.532599,
+    "minElevation": -0.752425,
+    "maxElevation": 16.377815,
     "totalUp": 159.027117,
     "totalDown": 164.900514,
     "totalRepetitions": 0,
@@ -40,7 +40,7 @@
       "speed"
     ],
     "pointsCount": 799,
-    "pointsDigest": "99ee8e275a074ae9dc0c7fb2a669cd2915ead63fc72afcdc624e66b9707e0c4a",
+    "pointsDigest": "440b645f68c65416fc42eb74d3879af79ff98d5aa13ac65e0268499d83e38c62",
     "firstPoint": {
       "time": "2024-05-03T07:28:06Z",
       "lat": -27.479135774,
@@ -54,7 +54,7 @@
       "totalDuration": "0s",
       "slopeGrade": 0.041304,
       "extraMetrics": {
-        "elevation": 52.154061,
+        "elevation": 11.00625,
         "heart-rate": 90,
         "speed": 1.290594
       }
@@ -72,7 +72,7 @@
       "totalDuration": "28m16s",
       "slopeGrade": -0.01507,
       "extraMetrics": {
-        "elevation": 46.280665,
+        "elevation": 5.134064,
         "heart-rate": 154,
         "speed": 2.310043
       }
@@ -101,7 +101,7 @@
           "totalDuration": "41s",
           "slopeGrade": -0.015118,
           "extraMetrics": {
-            "elevation": 54.179176,
+            "elevation": 13.027816,
             "heart-rate": 100,
             "speed": 3.471857
           }
@@ -119,7 +119,7 @@
           "totalDuration": "3m6s",
           "slopeGrade": -0.017019,
           "extraMetrics": {
-            "elevation": 42.043212,
+            "elevation": 0.88339,
             "heart-rate": 145,
             "speed": 3.558226
           }
@@ -148,7 +148,7 @@
           "totalDuration": "3m26s",
           "slopeGrade": 0.018313,
           "extraMetrics": {
-            "elevation": 42.798147,
+            "elevation": 1.639447,
             "heart-rate": 142,
             "speed": 3.797012
           }
@@ -166,7 +166,7 @@
           "totalDuration": "5m19s",
           "slopeGrade": 0.016363,
           "extraMetrics": {
-            "elevation": 55.073774,
+            "elevation": 13.922337,
             "heart-rate": 155,
             "speed": 3.507143
           }
@@ -195,7 +195,7 @@
           "totalDuration": "4m28s",
           "slopeGrade": -0.015825,
           "extraMetrics": {
-            "elevation": 50.361845,
+            "elevation": 9.206977,
             "heart-rate": 150,
             "speed": 3.160669
           }
@@ -213,7 +213,7 @@
           "totalDuration": "15m9s",
           "slopeGrade": -0.013545,
           "extraMetrics": {
-            "elevation": 45.914521,
+            "elevation": 4.759722,
             "heart-rate": 153,
             "speed": 2.953629
           }
@@ -242,7 +242,7 @@
           "totalDuration": "8m40s",
           "slopeGrade": 0.004355,
           "extraMetrics": {
-            "elevation": 43.825992,
+            "elevation": 2.667916,
             "heart-rate": 149,
             "speed": 3.455111
           }
@@ -260,7 +260,7 @@
           "totalDuration": "16m18s",
           "slopeGrade": 0.014933,
           "extraMetrics": {
-            "elevation": 56.814655,
+            "elevation": 15.663072,
             "heart-rate": 155,
             "speed": 2.962287
           }
@@ -289,7 +289,7 @@
           "totalDuration": "16m26s",
           "slopeGrade": -0.013029,
           "extraMetrics": {
-            "elevation": 56.60969,
+            "elevation": 15.458168,
             "heart-rate": 154,
             "speed": 2.65114
           }
@@ -307,7 +307,7 @@
           "totalDuration": "18m58s",
           "slopeGrade": -0.025262,
           "extraMetrics": {
-            "elevation": 40.618271,
+            "elevation": -0.541533,
             "heart-rate": 152,
             "speed": 3.162476
           }
@@ -336,7 +336,7 @@
           "totalDuration": "18m1s",
           "slopeGrade": 0.014519,
           "extraMetrics": {
-            "elevation": 44.750033,
+            "elevation": 3.593922,
             "heart-rate": 152,
             "speed": 3.229114
           }
@@ -354,7 +354,7 @@
           "totalDuration": "21m18s",
           "slopeGrade": 0.011184,
           "extraMetrics": {
-            "elevation": 56.493053,
+            "elevation": 15.341313,
             "heart-rate": 156,
             "speed": 3.185297
           }
@@ -383,7 +383,7 @@
           "totalDuration": "21m24s",
           "slopeGrade": -0.009662,
           "extraMetrics": {
-            "elevation": 57.153622,
+            "elevation": 16.001953,
             "heart-rate": 155,
             "speed": 3.324997
           }
@@ -401,7 +401,7 @@
           "totalDuration": "24m25s",
           "slopeGrade": -0.012344,
           "extraMetrics": {
-            "elevation": 42.65471,
+            "elevation": 1.494867,
             "heart-rate": 150,
             "speed": 3.138132
           }
@@ -430,7 +430,7 @@
           "totalDuration": "22m32s",
           "slopeGrade": 0.018255,
           "extraMetrics": {
-            "elevation": 43.748611,
+            "elevation": 2.596664,
             "heart-rate": 154,
             "speed": 3.002143
           }
@@ -448,7 +448,7 @@
           "totalDuration": "25m35s",
           "slopeGrade": 0.012887,
           "extraMetrics": {
-            "elevation": 52.85351,
+            "elevation": 11.696604,
             "heart-rate": 151,
             "speed": 2.285237
           }

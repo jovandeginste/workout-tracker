@@ -27,8 +27,8 @@
     "averageSpeedNoPause": 0.994322,
     "averageCadence": 0,
     "averagePower": 0,
-    "minElevation": 67.830688,
-    "maxElevation": 125.330688,
+    "minElevation": 119.1,
+    "maxElevation": 176.6,
     "totalUp": 289.34,
     "totalDown": 293.94,
     "totalRepetitions": 0,
@@ -39,7 +39,7 @@
       "elevation"
     ],
     "pointsCount": 23105,
-    "pointsDigest": "ea61d79fc82476c7c9341d0083444a556de533b3de2122b1272b0062ca5c77a0",
+    "pointsDigest": "5b7451096bc6fcf840862154e54ec04fe8e4dc75df011369ba2a6167158ffc42",
     "firstPoint": {
       "time": "2022-01-02T13:29:43.361Z",
       "lat": 53.089076667,
@@ -53,7 +53,7 @@
       "totalDuration": "0s",
       "slopeGrade": -3.400573,
       "extraMetrics": {
-        "elevation": 80.313503
+        "elevation": 131.6
       }
     },
     "lastPoint": {
@@ -106,7 +106,7 @@
           "totalDuration": "20m1.96s",
           "slopeGrade": -0.360253,
           "extraMetrics": {
-            "elevation": 93.345459
+            "elevation": 144.6
           }
         }
       },
@@ -133,7 +133,7 @@
           "totalDuration": "46m59.941s",
           "slopeGrade": 0.006416,
           "extraMetrics": {
-            "elevation": 121.535836
+            "elevation": 172.8
           }
         },
         "end": {

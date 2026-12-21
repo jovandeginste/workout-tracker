@@ -27,8 +27,8 @@
     "averageSpeedNoPause": 2.302148,
     "averageCadence": 57.984155,
     "averagePower": 0,
-    "minElevation": 2228.749215,
-    "maxElevation": 2251.748915,
+    "minElevation": 2224.544,
+    "maxElevation": 2247.5437,
     "totalUp": 527.1032,
     "totalDown": 529.1046,
     "totalRepetitions": 0,
@@ -40,7 +40,7 @@
       "elevation"
     ],
     "pointsCount": 2756,
-    "pointsDigest": "8fe8cfd7bab5767b45781b57fb45d69156160b11d988f403e8a903e4b2dd5b1d",
+    "pointsDigest": "6dd8f970e33c2f5ad54a8421b8bf39aa2b8e6c799719939ce5bb0c013f9ce993",
     "firstPoint": {
       "time": "2024-12-21T14:07:47Z",
       "lat": 19.4829,
@@ -56,7 +56,7 @@
       "extraMetrics": {
         "accuracy": 3.216,
         "cadence": 55.160896,
-        "elevation": 2241.744895
+        "elevation": 2237.5444
       }
     },
     "lastPoint": {
@@ -73,7 +73,7 @@
       "slopeGrade": 0.149587,
       "extraMetrics": {
         "accuracy": 3.216,
-        "elevation": 2240.748939
+        "elevation": 2236.5432
       }
     },
     "climbs": [
@@ -101,7 +101,7 @@
           "slopeGrade": 0.008034,
           "extraMetrics": {
             "accuracy": 3.216,
-            "elevation": 2236.748793
+            "elevation": 2232.5447
           }
         },
         "end": {
@@ -118,7 +118,7 @@
           "slopeGrade": 0.023178,
           "extraMetrics": {
             "accuracy": 9.648001,
-            "elevation": 2249.748609
+            "elevation": 2245.5432
           }
         }
       },
@@ -146,7 +146,7 @@
           "slopeGrade": 0.011366,
           "extraMetrics": {
             "accuracy": 9.648001,
-            "elevation": 2237.750871
+            "elevation": 2233.5437
           }
         },
         "end": {
@@ -163,7 +163,7 @@
           "slopeGrade": 0.012077,
           "extraMetrics": {
             "accuracy": 9.648001,
-            "elevation": 2246.748546
+            "elevation": 2242.5444
           }
         }
       },
@@ -191,7 +191,7 @@
           "slopeGrade": -0.018654,
           "extraMetrics": {
             "accuracy": 3.216,
-            "elevation": 2248.750933
+            "elevation": 2244.5437
           }
         },
         "end": {
@@ -208,7 +208,7 @@
           "slopeGrade": -0.015525,
           "extraMetrics": {
             "accuracy": 4.288,
-            "elevation": 2235.750981
+            "elevation": 2231.5452
           }
         }
       },
@@ -236,7 +236,7 @@
           "slopeGrade": 0.015062,
           "extraMetrics": {
             "accuracy": 4.288,
-            "elevation": 2233.74901
+            "elevation": 2229.545
           }
         },
         "end": {
@@ -253,7 +253,7 @@
           "slopeGrade": 0.018113,
           "extraMetrics": {
             "accuracy": 3.216,
-            "elevation": 2241.749745
+            "elevation": 2237.5454
           }
         }
       },
@@ -281,7 +281,7 @@
           "slopeGrade": -0.015491,
           "extraMetrics": {
             "accuracy": 3.216,
-            "elevation": 2245.748866
+            "elevation": 2241.5447
           }
         },
         "end": {
@@ -298,7 +298,7 @@
           "slopeGrade": -0.015975,
           "extraMetrics": {
             "accuracy": 3.216,
-            "elevation": 2237.751101
+            "elevation": 2233.5454
           }
         }
       },
@@ -326,7 +326,7 @@
           "slopeGrade": 0.014171,
           "extraMetrics": {
             "accuracy": 3.216,
-            "elevation": 2238.748667
+            "elevation": 2234.544
           }
         },
         "end": {
@@ -343,7 +343,7 @@
           "slopeGrade": 0.010029,
           "extraMetrics": {
             "accuracy": 3.216,
-            "elevation": 2247.748923
+            "elevation": 2243.545
           }
         }
       }
