@@ -30,6 +30,12 @@ func actions(u *database.User) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
+		if u.Active && u.ID != helpers.CurrentUser(ctx).ID {
+			templ_7745c5c3_Err = partials.ActionForm(helpers.RouteFor(ctx, "admin-user-impersonate", u.ID), "post", "impersonate", "admin.impersonate", "").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
 		templ_7745c5c3_Err = partials.ActionForm(helpers.RouteFor(ctx, "admin-user-edit", u.ID), "get", "edit", "common.edit", "edit").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err

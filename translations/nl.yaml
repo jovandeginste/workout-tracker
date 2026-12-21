@@ -10,6 +10,8 @@ nl:
     create-user: Gebruiker aanmaken
     external-admin-help: Als er een externe beheerdersgroep is ingesteld, wordt dit bij de volgende aanmelding overschreven.
     external-managed: Beheerd door de externe provider. Het wachtwoordveld wordt enkel gebruikt bij overschakelen naar lokaal.
+    impersonate: Impersoneren
+    stop-impersonating: Stop met impersoneren
     keep-local-admin: Houd minstens één lokale beheerder, zodat je nog kunt aanmelden als de directory niet beschikbaar is.
     ldap-admin-help: Als er een LDAP-beheerdersgroep is ingesteld, wordt dit bij de volgende aanmelding overschreven.
     ldap-disabled: LDAP is niet ingeschakeld in de serverconfiguratie; een LDAP-gebruiker kan pas aanmelden als dat wel zo is.

@@ -7,6 +7,9 @@ import (
 )
 
 templ actions(u *database.User) {
+	if u.Active && u.ID != helpers.CurrentUser(ctx).ID {
+		@partials.ActionForm(helpers.RouteFor(ctx, "admin-user-impersonate", u.ID), "post", "impersonate", "admin.impersonate", "")
+	}
 	@partials.ActionForm(helpers.RouteFor(ctx, "admin-user-edit", u.ID), "get", "edit", "common.edit", "edit")
 	@partials.DeleteButton(helpers.RouteFor(ctx, "admin-user-delete-confirm", u.ID))
 	@partials.ModalContainer()

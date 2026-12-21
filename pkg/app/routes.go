@@ -79,16 +79,7 @@ func redactAPIKey(uri string) string {
 }
 
 func sessionLoadAndSave(sm *scs.SessionManager) echo.MiddlewareFunc {
-	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c *echo.Context) error {
-			var err error
-			sm.LoadAndSave(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				c.SetRequest(r)
-				err = next(c)
-			})).ServeHTTP(c.Response(), c.Request())
-			return err
-		}
-	}
+	return echo.WrapMiddleware(sm.LoadAndSave)
 }
 
 func newEcho(logger *slog.Logger) *echo.Echo {
@@ -194,7 +185,7 @@ func (a *App) swaggerRoutes(g *echo.Group) {
 
 func (a *App) ValidateAdminMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(ctx *echo.Context) error {
-		u := a.getCurrentUser(ctx)
+		u := a.getAuthenticatedUser(ctx)
 		if u.IsAnonymous() || !u.IsActive() {
 			log.Warn("User is not found")
 			return ctx.Redirect(http.StatusFound, a.Reverse("user-signout"))

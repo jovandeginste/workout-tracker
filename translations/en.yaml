@@ -10,6 +10,8 @@ en:
     create-user: Create user
     external-admin-help: When an external admin group is configured, this is synced on the next login.
     external-managed: Managed by the external provider. The password field is only used when switching to local.
+    impersonate: Impersonate
+    stop-impersonating: Stop impersonating
     keep-local-admin: Keep at least one local admin, so you can still sign in when the directory is unavailable.
     ldap-admin-help: When an LDAP admin group is configured, this is synced on the next login.
     ldap-disabled: LDAP is not enabled in the server configuration; an LDAP user cannot sign in until it is.

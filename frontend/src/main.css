@@ -212,6 +212,25 @@
         @apply hidden md:contents;
       }
     }
+    .impersonate-pill {
+      @apply inline-flex items-center gap-1 mt-0 mr-5 rounded-full border pl-2 pr-0.5;
+      @apply border-current bg-amber-300 text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+      height: 24px;
+      line-height: 1;
+      > a {
+        margin: 0;
+        @apply inline-flex items-center leading-none;
+      }
+      .impersonate-actions {
+        @apply my-0 flex items-center;
+        button {
+          @apply mx-0 my-0 p-0.5 rounded-full text-sm leading-none;
+          .icon-decoration {
+            @apply mr-0;
+          }
+        }
+      }
+    }
     h1 {
       @apply border-b-2 md:border-b-0 mb-3 md:mb-0 pb-3 md:pb-0;
       @apply border-neutral-500;

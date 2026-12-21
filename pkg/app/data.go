@@ -14,6 +14,8 @@ import (
 	"gorm.io/gorm"
 )
 
+const impersonateSessionKey = "impersonate_user_id"
+
 func (a *App) setContext(ctx *echo.Context) {
 	values := map[string]any{
 		"version":        &a.Version,
@@ -70,15 +72,56 @@ func (a *App) setUser(c *echo.Context) error {
 		return ErrInvalidJWTToken
 	}
 
+	if dbUser.Admin {
+		if impersonated := a.impersonatedUser(c, dbUser); impersonated != nil {
+			a.setCurrentUserAs(c, impersonated, dbUser)
+			return nil
+		}
+	}
+
 	a.setCurrentUser(c, dbUser)
 
 	return nil
 }
 
+func (a *App) impersonatedUser(c *echo.Context, admin *database.User) *database.User {
+	ctx := c.Request().Context()
+
+	id, ok := a.sessionManager.Get(ctx, impersonateSessionKey).(uint64)
+	if !ok || id == 0 || id == admin.ID {
+		return nil
+	}
+
+	u, err := database.GetUserByID(a.db, id)
+	if err != nil || !u.IsActive() {
+		a.sessionManager.Remove(ctx, impersonateSessionKey)
+		return nil
+	}
+
+	return u
+}
+
 func (a *App) setCurrentUser(c *echo.Context, u *database.User) {
+	a.setCurrentUserAs(c, u, nil)
+}
+
+func (a *App) setCurrentUserAs(c *echo.Context, u, impersonator *database.User) {
 	c.Set("user_language", u.Profile.Language)
 	c.Set("user_info", u)
-	c.SetRequest(c.Request().WithContext(context.WithValue(c.Request().Context(), "user_info", u)))
+	c.Set("impersonator_info", impersonator)
+
+	reqCtx := c.Request().Context()
+	reqCtx = context.WithValue(reqCtx, "user_info", u)
+	reqCtx = context.WithValue(reqCtx, "impersonator_info", impersonator)
+	c.SetRequest(c.Request().WithContext(reqCtx))
+}
+
+func (a *App) getAuthenticatedUser(c *echo.Context) *database.User {
+	if impersonator, ok := c.Get("impersonator_info").(*database.User); ok && impersonator != nil {
+		return impersonator
+	}
+
+	return a.getCurrentUser(c)
 }
 
 // userForUsername returns the user whose items a list should show. Without a

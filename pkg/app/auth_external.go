@@ -270,7 +270,9 @@ func truncateName(name string) string {
 }
 
 func (a *App) finishLogin(c *echo.Context, u *database.User) error {
-	a.sessionManager.Put(c.Request().Context(), "username", u.Username)
+	ctx := c.Request().Context()
+	a.sessionManager.Remove(ctx, impersonateSessionKey)
+	a.sessionManager.Put(ctx, "username", u.Username)
 
 	if err := a.createToken(u, c); err != nil {
 		a.logger.Error("login: create token", "error", err)
