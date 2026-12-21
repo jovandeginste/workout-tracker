@@ -1,4 +1,5 @@
-# .github/workflows/release.yaml
+---
+name: Release Go Binary
 
 on:
   release:
@@ -6,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  packages: write
 
 jobs:
   releases-matrix:
@@ -25,8 +25,12 @@ jobs:
             goos: windows
     steps:
       - uses: actions/checkout@v7.0.1
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
       - name: Set BUILD_TIME env
-        run: echo BUILD_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ") >> ${GITHUB_ENV}
+        run: echo "BUILD_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: make install-deps
@@ -34,16 +38,45 @@ jobs:
       - name: Build frontend
         run: make build-frontend
 
-      - uses: wangyoucao577/go-release-action@v1
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          goos: ${{ matrix.goos }}
-          goarch: ${{ matrix.goarch }}
-          multi_binaries: true
-          project_path: ./cmd/...
-          ldflags: |
-            -X "main.buildTime=${{ env.BUILD_TIME }}"
-            -X main.gitCommit=${{ github.sha }}
-            -X main.gitRef=${{ github.ref }}
-            -X main.gitRefName=${{ github.ref_name }}
-            -X main.gitRefType=${{ github.ref_type }}
+      - name: Build binaries
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ext=""
+          if [ "${GOOS}" = "windows" ]; then
+            ext=".exe"
+          fi
+          ldflags="-X main.buildTime=${BUILD_TIME} -X main.gitCommit=${GITHUB_SHA} -X main.gitRef=${GITHUB_REF} -X main.gitRefName=${GITHUB_REF_NAME} -X main.gitRefType=${GITHUB_REF_TYPE}"
+          go build -ldflags "${ldflags}" -o "dist/workout-tracker${ext}" ./cmd/workout-tracker
+          go build -ldflags "${ldflags}" -o "dist/wt-debug${ext}" ./cmd/wt-debug
+
+      - name: Package release asset
+        id: package
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          set -euo pipefail
+          name="workout-tracker-${GITHUB_REF_NAME}-${GOOS}-${GOARCH}"
+          if [ "${GOOS}" = "windows" ]; then
+            (cd dist && zip -qr "../${name}.zip" *)
+            asset="${name}.zip"
+          else
+            (cd dist && tar -czf "../${name}.tar.gz" *)
+            asset="${name}.tar.gz"
+          fi
+          md5sum "${asset}" | cut -d' ' -f1 > "${asset}.md5"
+          echo "asset=${asset}" >> "$GITHUB_OUTPUT"
+          echo "checksum=${asset}.md5" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" \
+            "${{ steps.package.outputs.asset }}" \
+            "${{ steps.package.outputs.checksum }}" \
+            --clobber
