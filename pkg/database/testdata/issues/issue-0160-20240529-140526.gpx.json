@@ -27,8 +27,8 @@
     "averageSpeedNoPause": 1.407588,
     "averageCadence": 0,
     "averagePower": 0,
-    "minElevation": 135.07835,
-    "maxElevation": 141.32235,
+    "minElevation": 97.753,
+    "maxElevation": 103.997,
     "totalUp": 29.9781,
     "totalDown": 28.9881,
     "totalRepetitions": 0,
@@ -39,7 +39,7 @@
       "heart-rate"
     ],
     "pointsCount": 2136,
-    "pointsDigest": "0d44d72959136036f81c4dcfaf3e705c414d86d7a92f15e08fbe8994127b5ffa",
+    "pointsDigest": "dfd4a86e8b7406555179ab3a9c73430d6ff233fed034c03cd50641e4b2bbe5d6",
     "firstPoint": {
       "time": "2024-05-29T18:05:27Z",
       "lat": 43.697152,
@@ -69,7 +69,7 @@
       "totalDuration": "35m54s",
       "slopeGrade": -0.020632,
       "extraMetrics": {
-        "elevation": 139.575033,
+        "elevation": 102.25,
         "heart-rate": 157
       }
     },

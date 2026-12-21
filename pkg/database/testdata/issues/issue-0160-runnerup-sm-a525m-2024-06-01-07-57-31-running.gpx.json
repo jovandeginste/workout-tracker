@@ -27,8 +27,8 @@
     "averageSpeedNoPause": 1.71435,
     "averageCadence": 63.259912,
     "averagePower": 0,
-    "minElevation": 2230.955332,
-    "maxElevation": 2243.601332,
+    "minElevation": 2226.7495,
+    "maxElevation": 2239.3955,
     "totalUp": 146.10838,
     "totalDown": 144.81988,
     "totalRepetitions": 0,
@@ -40,7 +40,7 @@
       "elevation"
     ],
     "pointsCount": 2180,
-    "pointsDigest": "946f7755d1a1a869211c84ec79714e7ae9c7d7750ecd107854b88fe4c1a1ad30",
+    "pointsDigest": "3a701fbee1d4a6f39ceabe2f7d744542e549f7159a20b871a1cedb83c8707f09",
     "firstPoint": {
       "time": "2024-06-01T13:57:33Z",
       "lat": 19.483465,
@@ -56,7 +56,7 @@
       "extraMetrics": {
         "accuracy": 3.790093,
         "cadence": 53.11534,
-        "elevation": 2236.217248
+        "elevation": 2232.0137
       }
     },
     "lastPoint": {
@@ -73,7 +73,7 @@
       "slopeGrade": -0.015437,
       "extraMetrics": {
         "accuracy": 3.790093,
-        "elevation": 2237.84424
+        "elevation": 2233.6372
       }
     },
     "climbs": [
@@ -102,7 +102,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 53.11534,
-            "elevation": 2236.217248
+            "elevation": 2232.0137
           }
         },
         "end": {
@@ -120,7 +120,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 52.409416,
-            "elevation": 2231.894668
+            "elevation": 2227.6882
           }
         }
       },
@@ -149,7 +149,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 70.44152,
-            "elevation": 2232.028074
+            "elevation": 2227.8218
           }
         },
         "end": {
@@ -167,7 +167,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 102.701096,
-            "elevation": 2240.428262
+            "elevation": 2236.2224
           }
         }
       },
@@ -196,7 +196,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 109.257835,
-            "elevation": 2239.717439
+            "elevation": 2235.5134
           }
         },
         "end": {
@@ -214,7 +214,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 85.73006,
-            "elevation": 2234.625176
+            "elevation": 2230.4182
           }
         }
       },
@@ -243,7 +243,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 69.34448,
-            "elevation": 2235.024084
+            "elevation": 2230.8176
           }
         },
         "end": {
@@ -261,7 +261,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 88.000305,
-            "elevation": 2241.28981
+            "elevation": 2237.0842
           }
         }
       },
@@ -290,7 +290,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 61.12359,
-            "elevation": 2239.712929
+            "elevation": 2235.509
           }
         },
         "end": {
@@ -308,7 +308,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 58.701523,
-            "elevation": 2237.97585
+            "elevation": 2233.7717
           }
         }
       },
@@ -337,7 +337,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 51.785404,
-            "elevation": 2236.772074
+            "elevation": 2232.5657
           }
         },
         "end": {
@@ -355,7 +355,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 93.91838,
-            "elevation": 2243.018867
+            "elevation": 2238.8127
           }
         }
       },
@@ -384,7 +384,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 59.72445,
-            "elevation": 2238.827648
+            "elevation": 2234.6238
           }
         },
         "end": {
@@ -402,7 +402,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 43.286465,
-            "elevation": 2239.647278
+            "elevation": 2235.4402
           }
         }
       },
@@ -431,7 +431,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 103.07175,
-            "elevation": 2240.859794
+            "elevation": 2236.6548
           }
         },
         "end": {
@@ -449,7 +449,7 @@
           "extraMetrics": {
             "accuracy": 3.790093,
             "cadence": 56.614754,
-            "elevation": 2237.862932
+            "elevation": 2233.6565
           }
         }
       }

@@ -27,8 +27,8 @@
     "averageSpeedNoPause": 3.718652,
     "averageCadence": 0,
     "averagePower": 0,
-    "minElevation": -44.356377,
-    "maxElevation": 70.143623,
+    "minElevation": -13.9,
+    "maxElevation": 100.6,
     "totalUp": 1692.81,
     "totalDown": 1679.41,
     "totalRepetitions": 0,
@@ -40,7 +40,7 @@
       "speed"
     ],
     "pointsCount": 5990,
-    "pointsDigest": "fd541981cb6f638130a0112f5eb0f5e4ff7ccf426efe4eaa07e5be22e42cc5f1",
+    "pointsDigest": "b28e4ce2135586dc09da813506606ea73b9db01dd76f876954f5eebbb8d38d93",
     "firstPoint": {
       "time": "2026-07-29T17:47:05Z",
       "lat": 53.150562,
@@ -54,7 +54,7 @@
       "totalDuration": "0s",
       "slopeGrade": 0.125487,
       "extraMetrics": {
-        "elevation": 20.405507
+        "elevation": 50.9
       }
     },
     "lastPoint": {
@@ -71,7 +71,7 @@
       "slopeGrade": -0.028596,
       "extraMetrics": {
         "distance": 18980,
-        "elevation": 33.805007,
+        "elevation": 64.3,
         "speed": 0.027746
       }
     },
@@ -99,7 +99,7 @@
           "totalDuration": "0s",
           "slopeGrade": 0.125487,
           "extraMetrics": {
-            "elevation": 20.405507
+            "elevation": 50.9
           }
         },
         "end": {
@@ -116,7 +116,7 @@
           "slopeGrade": 0.181614,
           "extraMetrics": {
             "distance": 794.84619,
-            "elevation": 57.323085,
+            "elevation": 87.8,
             "speed": 4.711907
           }
         }
@@ -145,7 +145,7 @@
           "slopeGrade": 0.005215,
           "extraMetrics": {
             "distance": 117.531784,
-            "elevation": 25.904422,
+            "elevation": 56.4,
             "speed": 0.532696
           }
         },
@@ -163,7 +163,7 @@
           "slopeGrade": -0.018009,
           "extraMetrics": {
             "distance": 425.128015,
-            "elevation": 19.012856,
+            "elevation": 49.5,
             "speed": 4.731413
           }
         }
@@ -192,7 +192,7 @@
           "slopeGrade": -0.012924,
           "extraMetrics": {
             "distance": 2782.754532,
-            "elevation": 64.978299,
+            "elevation": 95.4,
             "speed": 3.964878
           }
         },
@@ -210,7 +210,7 @@
           "slopeGrade": -0.023513,
           "extraMetrics": {
             "distance": 3654.864074,
-            "elevation": 3.061341,
+            "elevation": 33.5,
             "speed": 4.36572
           }
         }
@@ -239,7 +239,7 @@
           "slopeGrade": 0.004975,
           "extraMetrics": {
             "distance": 3663.379814,
-            "elevation": 3.061118,
+            "elevation": 33.5,
             "speed": 4.643522
           }
         },
@@ -257,7 +257,7 @@
           "slopeGrade": 0.012074,
           "extraMetrics": {
             "distance": 3984.765025,
-            "elevation": 59.748806,
+            "elevation": 90.2,
             "speed": 4.880738
           }
         }
@@ -286,7 +286,7 @@
           "slopeGrade": -0.018179,
           "extraMetrics": {
             "distance": 4202.197235,
-            "elevation": 59.741461,
+            "elevation": 90.2,
             "speed": 4.183743
           }
         },
@@ -304,7 +304,7 @@
           "slopeGrade": -0.031891,
           "extraMetrics": {
             "distance": 4509.886909,
-            "elevation": -5.066467,
+            "elevation": 25.4,
             "speed": 4.568327
           }
         }
@@ -333,7 +333,7 @@
           "slopeGrade": -0.017606,
           "extraMetrics": {
             "distance": 4861.889687,
-            "elevation": 14.523714,
+            "elevation": 45,
             "speed": 4.026797
           }
         },
@@ -351,7 +351,7 @@
           "slopeGrade": -0.012809,
           "extraMetrics": {
             "distance": 5353.761785,
-            "elevation": -18.48969,
+            "elevation": 12,
             "speed": 3.874286
           }
         }
@@ -380,7 +380,7 @@
           "slopeGrade": 0.01601,
           "extraMetrics": {
             "distance": 5379.638559,
-            "elevation": -18.990556,
+            "elevation": 11.5,
             "speed": 4.158731
           }
         },
@@ -398,7 +398,7 @@
           "slopeGrade": 0.010519,
           "extraMetrics": {
             "distance": 6001.544427,
-            "elevation": 57.316508,
+            "elevation": 87.8,
             "speed": 3.985598
           }
         }
@@ -427,7 +427,7 @@
           "slopeGrade": -0.011094,
           "extraMetrics": {
             "distance": 6196.778365,
-            "elevation": 57.321468,
+            "elevation": 87.8,
             "speed": 3.735875
           }
         },
@@ -445,7 +445,7 @@
           "slopeGrade": -0.026237,
           "extraMetrics": {
             "distance": 6731.264882,
-            "elevation": -37.763637,
+            "elevation": -7.3,
             "speed": 4.15687
           }
         }
@@ -474,7 +474,7 @@
           "slopeGrade": -0.01981,
           "extraMetrics": {
             "distance": 8126.865252,
-            "elevation": 64.97508,
+            "elevation": 95.4,
             "speed": 5.019099
           }
         },
@@ -492,7 +492,7 @@
           "slopeGrade": -0.013679,
           "extraMetrics": {
             "distance": 9125.925736,
-            "elevation": -15.941581,
+            "elevation": 14.5,
             "speed": 4.007714
           }
         }
@@ -521,7 +521,7 @@
           "slopeGrade": -0.016781,
           "extraMetrics": {
             "distance": 9553.487777,
-            "elevation": 59.743158,
+            "elevation": 90.2,
             "speed": 5.06445
           }
         },
@@ -539,7 +539,7 @@
           "slopeGrade": -0.014023,
           "extraMetrics": {
             "distance": 9956.769183,
-            "elevation": 4.251212,
+            "elevation": 34.7,
             "speed": 3.860119
           }
         }
@@ -568,7 +568,7 @@
           "slopeGrade": 0.017376,
           "extraMetrics": {
             "distance": 9811.508568,
-            "elevation": 7.947585,
+            "elevation": 38.4,
             "speed": 3.571246
           }
         },
@@ -586,7 +586,7 @@
           "slopeGrade": 0.012041,
           "extraMetrics": {
             "distance": 10129.252294,
-            "elevation": 62.756593,
+            "elevation": 93.2,
             "speed": 3.785278
           }
         }
@@ -615,7 +615,7 @@
           "slopeGrade": -0.01628,
           "extraMetrics": {
             "distance": 10765.984422,
-            "elevation": 64.977112,
+            "elevation": 95.4,
             "speed": 4.438057
           }
         },
@@ -633,7 +633,7 @@
           "slopeGrade": -0.01131,
           "extraMetrics": {
             "distance": 11687.532939,
-            "elevation": -19.840071,
+            "elevation": 10.6,
             "speed": 3.840064
           }
         }
@@ -662,7 +662,7 @@
           "slopeGrade": 0.002673,
           "extraMetrics": {
             "distance": 11703.716128,
-            "elevation": -20.94056,
+            "elevation": 9.5,
             "speed": 4.115378
           }
         },
@@ -680,7 +680,7 @@
           "slopeGrade": 0.012388,
           "extraMetrics": {
             "distance": 12023.876972,
-            "elevation": 59.746916,
+            "elevation": 90.2,
             "speed": 4.600042
           }
         }
@@ -709,7 +709,7 @@
           "slopeGrade": -0.016528,
           "extraMetrics": {
             "distance": 12111.551341,
-            "elevation": 59.74408,
+            "elevation": 90.2,
             "speed": 3.891321
           }
         },
@@ -727,7 +727,7 @@
           "slopeGrade": -0.012576,
           "extraMetrics": {
             "distance": 12578.180359,
-            "elevation": -44.369576,
+            "elevation": -13.9,
             "speed": 3.879662
           }
         }
@@ -756,7 +756,7 @@
           "slopeGrade": 0.018711,
           "extraMetrics": {
             "distance": 12593.823297,
-            "elevation": -44.17006,
+            "elevation": -13.7,
             "speed": 3.900305
           }
         },
@@ -774,7 +774,7 @@
           "slopeGrade": 0.013619,
           "extraMetrics": {
             "distance": 13382.959945,
-            "elevation": 9.307625,
+            "elevation": 39.8,
             "speed": 4.259844
           }
         }
@@ -803,7 +803,7 @@
           "slopeGrade": -0.018138,
           "extraMetrics": {
             "distance": 13399.80664,
-            "elevation": 10.8071,
+            "elevation": 41.3,
             "speed": 4.316644
           }
         },
@@ -821,7 +821,7 @@
           "slopeGrade": -0.012991,
           "extraMetrics": {
             "distance": 13781.384604,
-            "elevation": -8.888259,
+            "elevation": 21.6,
             "speed": 3.942904
           }
         }
@@ -850,7 +850,7 @@
           "slopeGrade": -0.018622,
           "extraMetrics": {
             "distance": 14047.468626,
-            "elevation": 57.319419,
+            "elevation": 87.8,
             "speed": 3.50859
           }
         },
@@ -868,7 +868,7 @@
           "slopeGrade": -0.015935,
           "extraMetrics": {
             "distance": 14531.445471,
-            "elevation": -27.466464,
+            "elevation": 3,
             "speed": 3.474101
           }
         }
@@ -897,7 +897,7 @@
           "slopeGrade": 0.015902,
           "extraMetrics": {
             "distance": 14555.242682,
-            "elevation": -26.565904,
+            "elevation": 3.9,
             "speed": 4.299356
           }
         },
@@ -915,7 +915,7 @@
           "slopeGrade": 0.012203,
           "extraMetrics": {
             "distance": 15216.065057,
-            "elevation": 62.748334,
+            "elevation": 93.2,
             "speed": 2.474258
           }
         }
@@ -944,7 +944,7 @@
           "slopeGrade": 0.006984,
           "extraMetrics": {
             "distance": 16266.005884,
-            "elevation": 3.581797,
+            "elevation": 34,
             "speed": 1.791776
           }
         },
@@ -962,7 +962,7 @@
           "slopeGrade": 0.010121,
           "extraMetrics": {
             "distance": 16699.055965,
-            "elevation": 30.969138,
+            "elevation": 61.4,
             "speed": 4.865538
           }
         }
@@ -991,7 +991,7 @@
           "slopeGrade": -0.017701,
           "extraMetrics": {
             "distance": 16714.258299,
-            "elevation": 30.968842,
+            "elevation": 61.4,
             "speed": 5.167364
           }
         },
@@ -1009,7 +1009,7 @@
           "slopeGrade": -0.017955,
           "extraMetrics": {
             "distance": 17045.141805,
-            "elevation": 6.760152,
+            "elevation": 37.2,
             "speed": 5.09233
           }
         }
@@ -1038,7 +1038,7 @@
           "slopeGrade": 0.01157,
           "extraMetrics": {
             "distance": 17058.171334,
-            "elevation": 6.759698,
+            "elevation": 37.2,
             "speed": 4.671041
           }
         },
@@ -1056,7 +1056,7 @@
           "slopeGrade": 0.014546,
           "extraMetrics": {
             "distance": 17402.500562,
-            "elevation": 31.947065,
+            "elevation": 62.4,
             "speed": 4.605905
           }
         }
@@ -1085,7 +1085,7 @@
           "slopeGrade": 0.015231,
           "extraMetrics": {
             "distance": 17602.214073,
-            "elevation": 5.340549,
+            "elevation": 35.8,
             "speed": 4.071157
           }
         },
@@ -1103,7 +1103,7 @@
           "slopeGrade": 0.01148,
           "extraMetrics": {
             "distance": 18064.06448,
-            "elevation": 32.127511,
+            "elevation": 62.6,
             "speed": 4.737606
           }
         }
@@ -1132,7 +1132,7 @@
           "slopeGrade": -0.016519,
           "extraMetrics": {
             "distance": 18082.658984,
-            "elevation": 32.42702,
+            "elevation": 62.9,
             "speed": 4.743862
           }
         },
@@ -1150,7 +1150,7 @@
           "slopeGrade": -0.01787,
           "extraMetrics": {
             "distance": 18419.629406,
-            "elevation": 9.418923,
+            "elevation": 39.9,
             "speed": 3.887999
           }
         }
@@ -1179,7 +1179,7 @@
           "slopeGrade": 0.01566,
           "extraMetrics": {
             "distance": 18432.56119,
-            "elevation": 9.918531,
+            "elevation": 40.4,
             "speed": 3.44352
           }
         },
@@ -1197,7 +1197,7 @@
           "slopeGrade": -0.028596,
           "extraMetrics": {
             "distance": 18980,
-            "elevation": 33.805007,
+            "elevation": 64.3,
             "speed": 0.027746
           }
         }

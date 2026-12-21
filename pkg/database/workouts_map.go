@@ -3,6 +3,7 @@ package database
 import (
 	"math"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/biter777/countries"
@@ -20,24 +21,14 @@ import (
 
 const UnknownLocation = "(unknown location)"
 
-var correctAltitudeCreators = []string{
-	"garmin", "Garmin", "Garmin Connect",
-	"Apple Watch", "Open GPX Tracker for iOS",
-	"StravaGPX iPhone", "StravaGPX",
-	"suunto",
-	"Workout Tracker",
+// Most file formats record elevation above mean sea level. Only a few
+// exporters record raw GPS (ellipsoidal) height instead.
+var ellipsoidalAltitudeCreators = []string{
+	"fitotrack", "gaiagps", "opentracks", "strava",
 }
 
 func creatorNeedsCorrection(creator string) bool {
-	return !slices.Contains(correctAltitudeCreators, creator)
-}
-
-func normalizeDegrees(val float64) float64 {
-	if val < 0 {
-		return val + 360
-	}
-
-	return val
+	return slices.Contains(ellipsoidalAltitudeCreators, strings.ToLower(strings.TrimSpace(creator)))
 }
 
 func correctAltitude(creator string, lat, long, alt float64) float64 {
@@ -52,9 +43,6 @@ func correctAltitude(creator string, lat, long, alt float64) float64 {
 	if !creatorNeedsCorrection(creator) {
 		return alt
 	}
-
-	lat = normalizeDegrees(lat)
-	long = normalizeDegrees(long)
 
 	loc := egm96.NewLocationGeodetic(lat, long, alt)
 
