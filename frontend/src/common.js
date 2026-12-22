@@ -77,12 +77,82 @@ globalThis.editDaily = function editDaily(obj) {
   }
 
   readDailyHeight();
+
+  var panel = document.getElementById("measurement-panel");
+  if (panel) {
+    scrollToDailyPanel(panel);
+  }
 };
+
+function flashDailyPanel(panel) {
+  panel.classList.remove("panel-flash");
+  void panel.offsetWidth;
+  panel.classList.add("panel-flash");
+  panel.onanimationend = function (event) {
+    if (event.target === panel || event.target.tagName === "TABLE") {
+      panel.classList.remove("panel-flash");
+    }
+  };
+}
+
+function scrollToDailyPanel(panel) {
+  var reduceMotion =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  panel.scrollIntoView({
+    behavior: reduceMotion ? "auto" : "smooth",
+    block: "start",
+  });
+
+  if (reduceMotion || Math.abs(panel.getBoundingClientRect().top) < 1) {
+    flashDailyPanel(panel);
+    return;
+  }
+
+  var startY = window.scrollY;
+  var lastY = window.scrollY;
+  var stableFrames = 0;
+  var moved = false;
+  var frames = 0;
+
+  var check = function () {
+    var y = window.scrollY;
+    frames += 1;
+    if (y !== startY) {
+      moved = true;
+    }
+    if (y === lastY) {
+      stableFrames += 1;
+    } else {
+      stableFrames = 0;
+      lastY = y;
+    }
+
+    if (
+      Math.abs(panel.getBoundingClientRect().top) < 1 ||
+      (moved && stableFrames >= 3) ||
+      (!moved && frames > 6) ||
+      frames > 180
+    ) {
+      flashDailyPanel(panel);
+      return;
+    }
+
+    window.requestAnimationFrame(check);
+  };
+
+  window.requestAnimationFrame(check);
+}
 
 globalThis.updateDailyHeight = function updateDailyHeight() {
   var ft = document.getElementById("ft");
   var inch = document.getElementById("in");
   var height = document.getElementById("height");
+
+  if (!ft || !inch || !height) {
+    return;
+  }
 
   height.value = parseInt(ft.value) * 12 + parseInt(inch.value);
 };
@@ -91,6 +161,11 @@ globalThis.readDailyHeight = function readDailyHeight() {
   var ft = document.getElementById("ft");
   var inch = document.getElementById("in");
   var height = document.getElementById("height");
+
+  if (!ft || !inch || !height) {
+    return;
+  }
+
   ft.value = Math.floor(height.value / 12);
   inch.value = height.value % 12;
 };
