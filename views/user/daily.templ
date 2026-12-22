@@ -1,6 +1,10 @@
 package user
 
 import (
+	"context"
+	"net/url"
+	"strconv"
+
 	"github.com/invopop/ctxi18n/i18n"
 	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
 	"github.com/jovandeginste/workout-tracker/v3/views/helpers"
@@ -11,8 +15,22 @@ func counts() []int {
 	return []int{5, 10, 20, 50, 100}
 }
 
+func dailyDeleteRoute(ctx context.Context, routeName, date string, count int, since string) string {
+	q := url.Values{}
+	q.Set("count", strconv.Itoa(count))
+	q.Set("since", since)
+
+	return helpers.RouteFor(ctx, routeName, date) + "?" + q.Encode()
+}
+
 templ Daily(u *database.User, count int, body BodyData) {
 	@partials.Page(partials.NewPageOptions().WithScripts("/views/user/body.js")) {
+		@dailyContent(u, count, body)
+	}
+}
+
+templ dailyContent(u *database.User, count int, body BodyData) {
+	<div id="daily-content" style="overflow-anchor: none">
 		@bodyMetrics(u, body, count)
 		<div class="inner-form">
 			<span class="float-right">
@@ -40,21 +58,26 @@ templ Daily(u *database.User, count int, body BodyData) {
 				@helpers.IconFor("scale")
 				{ i18n.T(ctx, "measurements.latest") }
 			</h3>
-			@Measurements(u, count)
+			@Measurements(u, count, body.Since)
 		</div>
-	}
+		@partials.ModalContainer()
+	</div>
+}
+
+templ DailyContent(u *database.User, count int, body BodyData) {
+	@dailyContent(u, count, body)
 }
 
 templ bodyMetrics(u *database.User, body BodyData, count int) {
 	<div id="body-content">
 		<div class="xl:flex xl:items-start">
 			<div class="min-w-0 xl:basis-1/3">
-				<div class="inner-form">
+				<div id="measurement-panel" class="inner-form">
 					<h3>
 						@helpers.IconFor("scale")
 						{ i18n.T(ctx, "measurements.update") }
 					</h3>
-					@latestMeasurementForm(u)
+					@latestMeasurementForm(u, count, body.Since)
 				</div>
 			</div>
 			<div class="min-w-0 xl:basis-2/3">
@@ -182,7 +205,7 @@ templ bodyCharts(body BodyData) {
 	}
 }
 
-templ Measurements(u *database.User, n int) {
+templ Measurements(u *database.User, n int, since string) {
 	{{ currentUser := helpers.CurrentUser(ctx) }}
 	if ms, err := u.GetLatestMeasurements(n); err == nil && len(ms) > 0 {
 		<table>
@@ -240,17 +263,11 @@ templ Measurements(u *database.User, n int) {
 									data-weight={ helpers.HumanWeight(ctx, m.Weight) }
 									data-waist={ helpers.HumanHeightSingle(ctx, m.Waist) }
 									data-steps={ helpers.A2S(m.Steps) }
-									onclick="editDaily(this);"
+									onclick="editDaily(this)"
 								>
 									@helpers.IconFor("edit")
 								</a>
-								<a
-									class="button dangerous"
-									hx-delete={ helpers.RouteFor(ctx, "daily-delete", m.DateString()) }
-									hx-confirm={ i18n.T(ctx, "common.are-you-sure") }
-								>
-									@helpers.IconFor("delete")
-								</a>
+								@partials.DeleteButton(dailyDeleteRoute(ctx, "daily-delete-confirm", m.DateString(), n, since))
 							</span>
 						</td>
 					</tr>
@@ -262,17 +279,69 @@ templ Measurements(u *database.User, n int) {
 	}
 }
 
-templ latestMeasurementForm(u *database.User) {
+templ latestMeasurementForm(u *database.User, count int, since string) {
 	if l,err := u.GetCurrentMeasurement(); err == nil {
-		@measurementForm(l)
+		@measurementForm(l, count, since)
 	} else {
 		{ i18n.T(ctx, "measurements.none") }
 	}
 }
 
-templ measurementForm(m *database.Measurement) {
+templ DeleteModal(m *database.Measurement, count int, since string) {
+	<div id="modalConfirmDelete" class="modal">
+		<div class="window">
+			<div class="flex justify-end p-2">
+				<button
+					type="button"
+					class="close-modal"
+					onclick="this.closest('.modal').remove()"
+				>
+					<a>
+						@helpers.IconFor("close")
+					</a>
+				</button>
+			</div>
+			<div class="modal-content">
+				<h3>
+					{ i18n.T(ctx, "common.confirm-delete", i18n.T(ctx, "misc.measurement")) }
+					<div title={ m.DateString() }>
+						@helpers.IconFor("scale")
+						{ m.DateString() }
+					</div>
+				</h3>
+				<div class="flex">
+					<button
+						hx-post={ templ.SafeURL(dailyDeleteRoute(ctx, "daily-delete", m.DateString(), count, since)) }
+						hx-target="#daily-content"
+						hx-select="#daily-content"
+						hx-swap="outerHTML focus-scroll:false"
+						hx-headers='{"X-HTTP-Method-Override": "DELETE"}'
+						class="confirm"
+					>{ i18n.T(ctx, "common.continue") }</button>
+					<button
+						type="button"
+						onclick="this.closest('.modal').remove()"
+						class="cancel"
+					>{ i18n.T(ctx, "common.cancel") }</button>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+templ measurementForm(m *database.Measurement, count int, since string) {
 	{{ currentUser := helpers.CurrentUser(ctx) }}
-	<form method="post" action={ templ.SafeURL(helpers.RouteFor(ctx, "daily-update")) }>
+	<form
+		id="measurement-form"
+		method="post"
+		action={ templ.SafeURL(helpers.RouteFor(ctx, "daily-update")) }
+		hx-post={ helpers.RouteFor(ctx, "daily-update") }
+		hx-target="#daily-content"
+		hx-select="#daily-content"
+		hx-swap="outerHTML"
+	>
+		<input type="hidden" name="count" value={ helpers.A2S(count) }/>
+		<input type="hidden" name="since" value={ since }/>
 		<table class="block md:table">
 			<tbody class="block md:table-row-group">
 				<tr class="block md:table-row">
@@ -383,11 +452,11 @@ templ dailyHeightFtIn(m *database.Measurement) {
 	/>
 	<div class="flex flex-wrap items-center gap-1">
 		<span class="flex items-center gap-1 whitespace-nowrap">
-			<input size="2" type="number" name="ft" id="ft" value="0" onchange="updateDailyHeight();"/>
+			<input size="2" type="number" name="ft" id="ft" value="0" onchange="updateDailyHeight()"/>
 			ft
 		</span>
 		<span class="flex items-center gap-1 whitespace-nowrap">
-			<input size="2" type="number" name="in" id="in" value="0" onchange="updateDailyHeight();"/>
+			<input size="2" type="number" name="in" id="in" value="0" onchange="updateDailyHeight()"/>
 			in
 		</span>
 	</div>

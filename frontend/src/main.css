@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
+@keyframes panel-table-flash {
+  0%,
+  25% {
+    border-color: var(--color-amber-500);
+  }
+  100% {
+    border-color: var(--color-neutral-500);
+  }
+}
+
 @layer base {
   @media print {
     .pagebreak {
@@ -278,6 +288,9 @@
     @apply rounded-xl p-2 md:p-5 m-2 border print:border-0;
     @apply bg-neutral-200 border-neutral-200 hover:border-neutral-500;
     @apply dark:bg-neutral-800 dark:border-neutral-800 dark:hover:border-neutral-500;
+  }
+  .panel-flash table {
+    animation: panel-table-flash 900ms ease-out;
   }
 
   /* Keep the gap between the summary and the filter controls the same on the

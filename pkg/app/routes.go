@@ -259,6 +259,7 @@ func (a *App) addRoutesSecure(g *echo.Group) *echo.Group {
 	a.GET(secureGroup, dashboardPath, a.dashboardHandler, "dashboard")
 	a.GET(secureGroup, "/daily", a.dailyHandler, "daily")
 	a.POST(secureGroup, "/daily", a.dailyUpdateHandler, "daily-update")
+	a.GET(secureGroup, "/daily/:date/delete", a.dailyDeleteConfirmHandler, "daily-delete-confirm")
 	a.DELETE(secureGroup, "/daily/:date", a.dailyDeleteHandler, "daily-delete")
 	a.GET(secureGroup, "/statistics", a.statisticsHandler, "statistics")
 	a.GET(secureGroup, "/heatmap", a.heatmapHandler, "heatmap")

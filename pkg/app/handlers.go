@@ -20,7 +20,10 @@ import (
 	"github.com/spf13/cast"
 )
 
-var ErrUserNotFound = errors.New("user not found")
+var (
+	ErrUserNotFound        = errors.New("user not found")
+	ErrMeasurementNotFound = errors.New("measurement not found")
+)
 
 func (a *App) redirectWithError(c *echo.Context, target string, err error) error {
 	if err != nil {
@@ -217,42 +220,137 @@ func (a *App) statisticsHandler(c *echo.Context) error {
 	}))
 }
 
-func (a *App) dailyDeleteHandler(c *echo.Context) error {
+func (a *App) dailyError(c *echo.Context, err error) error {
+	if err != nil {
+		a.addErrorT(c, "alerts.something-wrong", i18n.M{"message": err.Error()})
+	}
+
+	return a.redirectHTMXOrFound(c, a.Reverse("daily"))
+}
+
+func (a *App) dailyMeasurement(c *echo.Context) (*database.Measurement, error) {
 	u := a.getCurrentUser(c)
 	d := c.Param("date")
 
 	t, err := time.Parse("2006-01-02", d)
 	if err != nil {
-		return a.redirectWithError(c, a.Reverse("daily"), err)
+		return nil, err
 	}
 
 	m, err := u.GetMeasurementForDate(t)
 	if err != nil {
-		return a.redirectWithError(c, a.Reverse("daily"), err)
+		return nil, err
+	}
+
+	if m.ID == 0 {
+		return nil, ErrMeasurementNotFound
+	}
+
+	return m, nil
+}
+
+func dailyBodyData(u *database.User, since string) (user.BodyData, error) {
+	stats, err := u.GetBodyStats(since)
+	if err != nil {
+		return user.BodyData{}, err
+	}
+
+	comparison, err := u.GetBodyComparison(since)
+	if err != nil {
+		return user.BodyData{}, err
+	}
+
+	return user.NewBodyData(since, stats, comparison, *u.PreferredUnits()), nil
+}
+
+func dailyCount(raw string) (int, error) {
+	if raw == "" {
+		return 20, nil
+	}
+
+	return cast.ToIntE(raw)
+}
+
+func dailySince(raw string) string {
+	if raw == "" {
+		return database.DefaultBodySince
+	}
+
+	return raw
+}
+
+func (a *App) dailyDeleteConfirmHandler(c *echo.Context) error {
+	m, err := a.dailyMeasurement(c)
+	if err != nil {
+		return a.dailyError(c, err)
+	}
+
+	count, err := dailyCount(c.QueryParam("count"))
+	if err != nil {
+		return a.dailyError(c, err)
+	}
+
+	return Render(c, http.StatusOK, user.DeleteModal(m, count, dailySince(c.QueryParam("since"))))
+}
+
+func (a *App) dailyDeleteHandler(c *echo.Context) error {
+	u := a.getCurrentUser(c)
+	m, err := a.dailyMeasurement(c)
+	if err != nil {
+		return a.dailyError(c, err)
 	}
 
 	if err := m.Delete(a.db); err != nil {
-		return a.redirectWithError(c, a.Reverse("daily"), err)
+		return a.dailyError(c, err)
+	}
+
+	if isHtmx(c) {
+		count, err := dailyCount(c.QueryParam("count"))
+		if err != nil {
+			return a.dailyError(c, err)
+		}
+
+		body, err := dailyBodyData(u, dailySince(c.QueryParam("since")))
+		if err != nil {
+			return a.dailyError(c, err)
+		}
+
+		return Render(c, http.StatusOK, user.DailyContent(u, count, body))
 	}
 
 	return a.redirectHTMXOrFound(c, a.Reverse("daily"))
 }
 
 func (a *App) dailyUpdateHandler(c *echo.Context) error {
-	d := &Measurement{units: a.getCurrentUser(c).PreferredUnits()}
+	u := a.getCurrentUser(c)
+	d := &Measurement{units: u.PreferredUnits()}
 	if err := c.Bind(d); err != nil {
-		return a.redirectWithError(c, a.Reverse("daily"), err)
+		return a.dailyError(c, err)
 	}
 
-	m, err := a.getCurrentUser(c).GetMeasurementForDate(d.Time())
+	m, err := u.GetMeasurementForDate(d.Time())
 	if err != nil {
-		return a.redirectWithError(c, a.Reverse("daily"), err)
+		return a.dailyError(c, err)
 	}
 
 	d.Update(m)
 
 	if err := m.Save(a.db); err != nil {
-		return a.redirectWithError(c, a.Reverse("daily"), err)
+		return a.dailyError(c, err)
+	}
+
+	if isHtmx(c) {
+		count, err := dailyCount(c.FormValue("count"))
+		if err != nil {
+			return a.dailyError(c, err)
+		}
+
+		body, err := dailyBodyData(u, dailySince(c.FormValue("since")))
+		if err != nil {
+			return a.dailyError(c, err)
+		}
+
+		return Render(c, http.StatusOK, user.DailyContent(u, count, body))
 	}
 
 	return c.Redirect(http.StatusFound, a.Reverse("daily"))
@@ -261,31 +359,17 @@ func (a *App) dailyUpdateHandler(c *echo.Context) error {
 func (a *App) dailyHandler(c *echo.Context) error {
 	u := a.getCurrentUser(c)
 
-	count := 20
-	if cs := c.QueryParam("count"); cs != "" {
-		if ci, err := cast.ToIntE(cs); err == nil {
-			count = ci
-		} else {
-			return a.redirectWithError(c, a.Reverse("daily"), err)
-		}
-	}
-
-	since := c.QueryParam("since")
-	if since == "" {
-		since = database.DefaultBodySince
-	}
-
-	stats, err := u.GetBodyStats(since)
+	count, err := dailyCount(c.QueryParam("count"))
 	if err != nil {
-		return a.redirectWithError(c, a.Reverse("daily"), err)
+		return a.dailyError(c, err)
 	}
 
-	comparison, err := u.GetBodyComparison(since)
+	body, err := dailyBodyData(u, dailySince(c.QueryParam("since")))
 	if err != nil {
-		return a.redirectWithError(c, a.Reverse("daily"), err)
+		return a.dailyError(c, err)
 	}
 
-	return Render(c, http.StatusOK, user.Daily(u, count, user.NewBodyData(since, stats, comparison, *u.PreferredUnits())))
+	return Render(c, http.StatusOK, user.Daily(u, count, body))
 }
 
 func (a *App) dashboardHandler(c *echo.Context) error {
