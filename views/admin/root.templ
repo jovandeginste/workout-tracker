@@ -137,6 +137,27 @@ templ Root(users []*database.User) {
 							</td>
 						</tr>
 						<tr>
+							<th>
+								<label for="auto_import_enabled">
+									{ i18n.T(ctx, "settings.enable-auto-import") }
+								</label>
+							</th>
+							<td>
+								<input
+									type="checkbox"
+									id="auto_import_enabled"
+									name="auto_import_enabled"
+									value="true"
+									checked?={ ac.AutoImportEnabled }
+									disabled?={ ac.Overrides.AutoImportEnabled }
+								/>
+								<p class="note">{ i18n.T(ctx, "settings.auto-import-warning") }</p>
+								if ac.Overrides.AutoImportEnabled {
+									@partials.OverriddenNote()
+								}
+							</td>
+						</tr>
+						<tr>
 							<td></td>
 							<td>
 								<button type="submit">{ i18n.T(ctx, "settings.update") }</button>

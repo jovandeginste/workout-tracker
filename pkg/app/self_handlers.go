@@ -71,12 +71,17 @@ func (a *App) userProfileUpdateHandler(c *echo.Context) error {
 	// Keep the loaded identity: binding must never move the update to another
 	// user's profile row. See #957.
 	id := p.ID
+	autoImportDirectory := p.AutoImportDirectory
 
 	if err := c.Bind(p); err != nil {
 		return a.redirectWithError(c, a.Reverse("user-profile"), err)
 	}
 
 	p.ID, p.UserID = id, u.ID
+
+	if !a.Config.AutoImportEnabled {
+		p.AutoImportDirectory = autoImportDirectory
+	}
 
 	if err := u.Profile.Save(a.db); err != nil {
 		return a.redirectWithError(c, a.Reverse("user-profile"), err)

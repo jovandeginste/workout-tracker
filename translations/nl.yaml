@@ -200,8 +200,10 @@ nl:
     update: Update route segment
   settings:
     application: Applicatie-instellingen
+    auto-import-warning: Gebruikers kunnen hun eigen map voor automatische import instellen. Schakel dit alleen in als je alle gebruikers op deze instantie kent en vertrouwt.
     configuration-file: het configuratiebestand
     disable-registration: Registratie van nieuw accounts uitschakelen
+    enable-auto-import: Map voor automatische import inschakelen
     env-vars: omgevingsvariabelen
     login-custom-text: Aangepaste logintekst (Markdown)
     overridden: Deze instelling wordt beheerd door het configuratiebestand of een omgevingsvariabele.

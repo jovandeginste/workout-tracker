@@ -199,8 +199,10 @@ en:
     update: Update route segment
   settings:
     application: Application settings
+    auto-import-warning: Users can configure their own auto-import directories. Only enable this if you know and trust all users on this instance.
     configuration-file: the configuration file
     disable-registration: Disable account registration
+    enable-auto-import: Enable auto-import directory
     env-vars: environment variables
     login-custom-text: Custom login text (Markdown)
     overridden: This setting is managed by the configuration file or an environment variable.

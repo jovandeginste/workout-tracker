@@ -226,6 +226,10 @@ func (a *App) adminConfigUpdateHandler(c *echo.Context) error {
 		cnf.SocialsDisabled = false
 	}
 
+	if !a.Config.Overrides.AutoImportEnabled {
+		cnf.AutoImportEnabled = false
+	}
+
 	if err := c.Bind(cnf); err != nil {
 		return a.redirectWithError(c, a.Reverse("admin"), err)
 	}
