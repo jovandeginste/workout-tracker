@@ -151,6 +151,7 @@ templ Root(users []*database.User) {
 									checked?={ ac.AutoImportEnabled }
 									disabled?={ ac.Overrides.AutoImportEnabled }
 								/>
+								<p class="note">{ i18n.T(ctx, "settings.auto-import-warning") }</p>
 								if ac.Overrides.AutoImportEnabled {
 									@partials.OverriddenNote()
 								}

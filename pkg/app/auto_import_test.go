@@ -86,6 +86,18 @@ func TestAutoImportEnabledFromEnv(t *testing.T) {
 	assert.True(t, a.Config.Overrides.AutoImportEnabled)
 }
 
+func TestAdminPageShowsAutoImportWarning(t *testing.T) {
+	a := configuredApp(t)
+
+	c, rec := newTestContext(t, a, a.Reverse("admin"), defaultUser(a.db))
+	s := sessionLoadAndSave(a.sessionManager)
+	h := s(a.adminRootHandler)
+
+	require.NoError(t, h(c))
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), "Users can configure their own auto-import directories.")
+}
+
 func TestRoute_AdminConfigUpdateAutoImportEnabled(t *testing.T) {
 	a := configuredApp(t)
 
