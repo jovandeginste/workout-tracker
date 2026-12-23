@@ -25,6 +25,10 @@ web_root: /my-workout-tracker
 # external providers. Managing local accounts in the admin view still works.
 # local_login_disabled: false
 
+# Allow users to configure a directory for automatic workout import (disabled
+# by default).
+# auto_import_enabled: false
+
 # LDAP authentication (disabled by default)
 # ldap_enabled: true
 # ldap_url: ldaps://ldap.example.com:636

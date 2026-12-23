@@ -201,6 +201,7 @@ en:
     application: Application settings
     configuration-file: the configuration file
     disable-registration: Disable account registration
+    enable-auto-import: Enable auto-import directory
     env-vars: environment variables
     login-custom-text: Custom login text (Markdown)
     overridden: This setting is managed by the configuration file or an environment variable.

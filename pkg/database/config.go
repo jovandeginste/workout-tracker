@@ -22,6 +22,7 @@ type Config struct {
 type ConfigOverrides struct {
 	RegistrationDisabled bool
 	SocialsDisabled      bool
+	AutoImportEnabled    bool
 	LoginCustomText      bool
 }
 
@@ -31,6 +32,7 @@ type ConfigOverrides struct {
 type UserConfig struct {
 	RegistrationDisabled bool   `mapstructure:"registration_disabled" form:"registration_disabled"`
 	SocialsDisabled      bool   `mapstructure:"socials_disabled" form:"socials_disabled"`
+	AutoImportEnabled    bool   `mapstructure:"auto_import_enabled" form:"auto_import_enabled"`
 	LoginCustomText      string `mapstructure:"login_custom_text" form:"login_custom_text"` // Markdown text shown on the login screen
 }
 

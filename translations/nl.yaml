@@ -202,6 +202,7 @@ nl:
     application: Applicatie-instellingen
     configuration-file: het configuratiebestand
     disable-registration: Registratie van nieuw accounts uitschakelen
+    enable-auto-import: Map voor automatische import inschakelen
     env-vars: omgevingsvariabelen
     login-custom-text: Aangepaste logintekst (Markdown)
     overridden: Deze instelling wordt beheerd door het configuratiebestand of een omgevingsvariabele.

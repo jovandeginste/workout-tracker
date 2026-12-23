@@ -26,6 +26,7 @@ func (a *App) ReadConfiguration() error {
 	viper.SetDefault("dsn", "./database.db")
 	viper.SetDefault("registration_disabled", false)
 	viper.SetDefault("socials_disabled", false)
+	viper.SetDefault("auto_import_enabled", false)
 	viper.SetDefault("login_custom_text", "")
 	viper.SetDefault("local_login_disabled", false)
 	viper.SetDefault("worker_delay_seconds", 60)
@@ -73,6 +74,7 @@ func (a *App) ReadConfiguration() error {
 		"dsn_file",
 		"registration_disabled",
 		"socials_disabled",
+		"auto_import_enabled",
 		"login_custom_text",
 		"local_login_disabled",
 		"worker_delay_seconds",
@@ -144,6 +146,7 @@ func (a *App) ReadConfiguration() error {
 	a.Config.Overrides = database.ConfigOverrides{
 		RegistrationDisabled: a.Config.RegistrationDisabled && isConfigOverridden("registration_disabled"),
 		SocialsDisabled:      a.Config.SocialsDisabled && isConfigOverridden("socials_disabled"),
+		AutoImportEnabled:    a.Config.AutoImportEnabled && isConfigOverridden("auto_import_enabled"),
 		LoginCustomText:      a.Config.LoginCustomText != "" && isConfigOverridden("login_custom_text"),
 	}
 

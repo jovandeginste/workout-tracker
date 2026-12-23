@@ -103,6 +103,10 @@ func (a *App) autoImports(l *slog.Logger) {
 }
 
 func (a *App) autoImportForUser(l *slog.Logger, userID uint64) error {
+	if !a.Config.AutoImportEnabled {
+		return nil
+	}
+
 	u, err := database.GetUserByID(a.db, userID)
 	if err != nil {
 		return err

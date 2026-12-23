@@ -169,24 +169,26 @@ templ userSettings(u *database.User) {
 						</select>
 					</td>
 				</tr>
-				<tr>
-					<th>
-						<label for="auto_import_directory">
-							{ i18n.T(ctx, "user.profile.auto-import") }
-						</label>
-					</th>
-					<td>
-						<input
-							class="input-ellipsis"
-							type="text"
-							id="auto_import_directory"
-							name="auto_import_directory"
-							size="40"
-							value={ u.Profile.AutoImportDirectory }
-							placeholder={ "/imports/" + u.Username + "/" }
-						/>
-					</td>
-				</tr>
+				if helpers.AppConfig(ctx).AutoImportEnabled {
+					<tr>
+						<th>
+							<label for="auto_import_directory">
+								{ i18n.T(ctx, "user.profile.auto-import") }
+							</label>
+						</th>
+						<td>
+							<input
+								class="input-ellipsis"
+								type="text"
+								id="auto_import_directory"
+								name="auto_import_directory"
+								size="40"
+								value={ u.Profile.AutoImportDirectory }
+								placeholder={ "/imports/" + u.Username + "/" }
+							/>
+						</td>
+					</tr>
+				}
 				<tr>
 					<th>
 						<label for="prefer_full_date">
