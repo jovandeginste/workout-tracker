@@ -24,6 +24,44 @@ func TestWorkoutFilters_SetDefaultsUsernames(t *testing.T) {
 	assert.Equal(t, []string{"jo", "other"}, filters.Usernames)
 }
 
+func TestWorkoutFilters_SetDefaultsOrderDir(t *testing.T) {
+	tests := []struct {
+		name string
+		dir  string
+		want string
+	}{
+		{name: "empty", dir: "", want: "desc"},
+		{name: "asc", dir: "asc", want: "asc"},
+		{name: "desc", dir: "desc", want: "desc"},
+		{name: "injected", dir: "desc, (SELECT * FROM injected_table)", want: "desc"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			filters := WorkoutFilters{OrderDir: tt.dir}
+
+			filters.setDefaults()
+
+			assert.Equal(t, tt.want, filters.OrderDir)
+		})
+	}
+}
+
+func TestWorkoutFilters_RejectsInjectedOrderDir(t *testing.T) {
+	db := createMemoryDB(t)
+	u := createStatsUser(t, db)
+	createStatsWorkout(t, db, u, WorkoutTypeRunning, time.Date(2025, 1, 1, 10, 0, 0, 0, time.UTC), 1000, 100)
+
+	filters := WorkoutFilters{
+		OrderBy:  "date",
+		OrderDir: "desc, (SELECT * FROM injected_table)",
+	}
+
+	workouts, err := GetWorkouts(filters.ToQuery(db))
+	require.NoError(t, err)
+	require.Len(t, workouts, 1)
+}
+
 func TestWorkoutFilters_TypeSplitsCustomSubtype(t *testing.T) {
 	db := createMemoryDB(t)
 	u := createStatsUser(t, db)
