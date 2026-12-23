@@ -13,6 +13,15 @@ import (
 
 var ErrLoginFailed = errors.New("username or password incorrect")
 
+// userRegisterRequest contains the only fields a visitor may set when
+// registering. Building the database.User server-side prevents the request
+// from addressing existing user or profile rows through bound identifiers.
+type userRegisterRequest struct {
+	Username string `form:"username" json:"username"`
+	Name     string `form:"name" json:"name"`
+	Password string `form:"password" json:"password"`
+}
+
 func (a *App) addRoutesUsers(g *echo.Group) {
 	usersGroup := g.Group("/users")
 	a.GET(usersGroup, "/suggest", a.userSuggestHandler, "user-suggest")
@@ -162,19 +171,22 @@ func (a *App) userRegisterHandler(c *echo.Context) error {
 		return a.redirectWithError(c, a.Reverse("user-login"), errors.New("registration is disabled"))
 	}
 
-	// Initiate a new User struct.
-	u := new(database.User)
-
-	// Parse the submitted data and fill the User struct with the data from the registration form.
-	if err := c.Bind(u); err != nil {
+	// Parse the submitted data into a restricted DTO, then build the user
+	// server-side. Never bind the full User or Profile from the request.
+	req := userRegisterRequest{}
+	if err := c.Bind(&req); err != nil {
 		return a.redirectWithError(c, a.Reverse("user-login"), err)
 	}
 
-	// The form may contain an AuthSource field; never let a registration
-	// choose an external provider.
-	u.AuthSource = database.AuthSourceLocal
+	u := &database.User{
+		UserData: database.UserData{
+			Username:   req.Username,
+			Name:       req.Name,
+			AuthSource: database.AuthSourceLocal,
+		},
+	}
 
-	if err := u.SetPassword(c.FormValue("password")); err != nil {
+	if err := u.SetPassword(req.Password); err != nil {
 		return a.redirectWithError(c, a.Reverse("user-login"), err)
 	}
 
