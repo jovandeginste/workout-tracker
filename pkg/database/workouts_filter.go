@@ -62,7 +62,7 @@ func (wf *WorkoutFilters) setDefaults() {
 		wf.OrderBy = "date"
 	}
 
-	if wf.OrderDir == "" {
+	if wf.OrderDir != "asc" && wf.OrderDir != "desc" {
 		wf.OrderDir = "desc"
 	}
 }
@@ -129,7 +129,7 @@ func (wf *WorkoutFilters) setOrderFilter() {
 	wf.db = wf.db.Select("workouts.*").Joins("left join map_data on workouts.id = map_data.workout_id")
 
 	dir := wf.OrderDir
-	if dir == "" {
+	if dir != "asc" && dir != "desc" {
 		dir = "asc"
 	}
 
