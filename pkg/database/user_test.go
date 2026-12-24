@@ -465,6 +465,16 @@ func TestDatabaseUserWorkouts(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, workouts, 1)
 
+	_, addErr = u.AddWorkout(
+		db,
+		WorkoutTypeAutoDetect,
+		"some notes",
+		"file.gpx",
+		f1,
+	)
+	require.Len(t, addErr, 1)
+	assert.ErrorIs(t, addErr[0], ErrWorkoutAlreadyExists)
+
 	w2_1.UpdateExtraMetrics()
 	assert.True(t, w2_1.HasElevation())
 	assert.True(t, w2_1.HasHeartRate())

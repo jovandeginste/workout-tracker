@@ -35,6 +35,9 @@ jobs:
       - name: Check Prettier formatting
         run: PATH="$PWD/frontend/node_modules/.bin:$PATH" make test-assets
 
+      - name: Run JavaScript tests
+        run: npm --prefix frontend test
+
       - name: Verify templ files are formatted
         run: make verify-templates
 

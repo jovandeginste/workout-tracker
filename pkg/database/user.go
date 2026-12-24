@@ -474,6 +474,8 @@ func (u *User) AddWorkout(db *gorm.DB, workoutType WorkoutType, notes string, fi
 	for _, w := range ws {
 		if err := w.Create(db); err != nil {
 			errs = append(errs, err)
+
+			continue
 		}
 
 		var equipment []*Equipment

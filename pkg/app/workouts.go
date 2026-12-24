@@ -300,10 +300,10 @@ func (a *App) addWorkoutFromFile(c *echo.Context) error {
 	notes := c.FormValue("notes")
 	workoutType := database.WorkoutType(c.FormValue("type"))
 
-	msg, errMsg, err := processUploads(c, func(filename string, content []byte) (string, error) {
+	msg, errMsg, err := processUploads(c, func(filename string, content []byte) ([]string, []error) {
 		ws, addErr := a.getCurrentUser(c).AddWorkout(a.db, workoutType, notes, filename, content)
 		if len(addErr) > 0 {
-			return "", errors.Join(addErr...)
+			return nil, addErr
 		}
 
 		links := make([]string, 0, len(ws))
@@ -311,18 +311,18 @@ func (a *App) addWorkoutFromFile(c *echo.Context) error {
 			links = append(links, linkForWorkout(c.Request().Context(), w))
 		}
 
-		return strings.Join(links, ", "), nil
+		return links, nil
 	})
 	if err != nil {
 		return err
 	}
 
-	if len(errMsg) > 0 {
-		a.addErrorN(c, "alerts.workouts-added", len(errMsg), i18n.M{"count": len(errMsg), "list": strings.Join(errMsg, "; ")})
+	for _, e := range errMsg {
+		a.addErrorN(c, "alerts.workouts-added", 1, i18n.M{"count": 1, "list": e})
 	}
 
-	if len(msg) > 0 {
-		a.addNoticeNRaw(c, "notices.workouts-added", len(msg), i18n.M{"count": len(msg), "list": strings.Join(msg, "; ")})
+	for _, m := range msg {
+		a.addNoticeNRaw(c, "notices.workouts-added", 1, i18n.M{"count": 1, "list": m})
 	}
 
 	return c.Redirect(http.StatusFound, a.Reverse("workouts"))

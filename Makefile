@@ -169,10 +169,13 @@ format-templates: $(TEMPL)
 serve:
 	$(WT_OUTPUT_FILE)
 
-test: test-go test-assets
+test: test-go test-assets test-js
 
 test-assets:
 	prettier --check .
+
+test-js:
+	cd frontend && npm test
 
 test-go: test-commands test-templates test-packages lint
 

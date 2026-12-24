@@ -26,12 +26,19 @@ en:
     proxy-disabled: Reverse-proxy authentication is not enabled; this user cannot sign in through the proxy until it is.
     role: Admin
   alerts:
+    collector:
+      dismiss-error: Dismiss errors
+      dismiss-info: Dismiss info
+      dismiss-notifications: Dismiss notifications
+      dismiss-success: Dismiss successes
+      dismiss-warning: Dismiss warnings
+      title: Notifications
     route-segments-added:
-      one: 'Encountered 1 problem while adding route segment: %{list}'
+      one: 'Encountered a problem while adding a route segment: %{list}'
       other: 'Encountered %{count} problems while adding route segment: %{list}'
     something-wrong: 'Something went wrong: %{message}'
     workouts-added:
-      one: 'Encountered 1 problem while adding workouts: %{list}'
+      one: 'Encountered a problem while adding workouts: %{list}'
       other: 'Encountered %{count} problems while adding workouts: %{list}'
   climb:
     average-slope: Avg. slope
@@ -58,6 +65,7 @@ en:
     descending: descending
     description: Description
     details: Details
+    dismiss: Dismiss
     download: download
     edit: edit
     file: File

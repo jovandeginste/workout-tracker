@@ -103,6 +103,9 @@ var iconMap = map[string]string{
 	"trend":             "icon-[mdi--trending-up]",
 
 	// Utility Icons
+	"error":              "icon-[fa6-solid--circle-exclamation]",
+	"success":            "icon-[fa6-solid--circle-check]",
+	"warning":            "icon-[fa6-solid--triangle-exclamation]",
 	"close":              "icon-[fa6-solid--xmark]",
 	"edit":               "icon-[fa6-solid--pen-to-square]",
 	"refresh":            "icon-[fa6-solid--arrows-rotate]",
