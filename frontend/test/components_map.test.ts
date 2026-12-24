@@ -79,13 +79,16 @@ test("wt-map builds tooltip rows with formatted values and skips nulls", () => {
   const tooltip = element.getTooltip(0);
   const localTime = new Date(0).toTimeString().slice(0, 5);
 
-  expect(tooltip).toContain("<b>Distance</b>: 1.50 km");
-  expect(tooltip).toContain("<b>Duration</b>: 1m 20s");
-  expect(tooltip).toContain("<b>Speed</b>: 12.35 km/h");
-  expect(tooltip).toContain("<b>Elevation</b>: 100 m");
-  expect(tooltip).toContain("<b>Slope</b>: 5 %");
-  expect(tooltip).toContain(`<b>Time</b>: ${localTime}`);
-  expect(tooltip).not.toContain("Heart rate");
+  expect(tooltip.tagName).toBe("UL");
+  expect(tooltip.querySelectorAll("li")).toHaveLength(6);
+  expect(tooltip.textContent).toContain("Distance: 1.50 km");
+  expect(tooltip.textContent).toContain("Duration: 1m 20s");
+  expect(tooltip.textContent).toContain("Speed: 12.35 km/h");
+  expect(tooltip.textContent).toContain("Elevation: 100 m");
+  expect(tooltip.textContent).toContain("Slope: 5 %");
+  expect(tooltip.textContent).toContain(`Time: ${localTime}`);
+  expect(tooltip.textContent).not.toContain("Heart rate");
+  expect(tooltip.querySelector("li b")?.textContent).toBe("Time");
 });
 
 test("wt-map sets and clears the hover marker", () => {
@@ -149,6 +152,46 @@ test("wt-map draws and clears selected segments and resets zoom", () => {
 
   element.updateSize();
   expect(map.invalidated).toBe(true);
+});
+
+test("wt-map builds Lit templates for map annotations", () => {
+  const element = createMapElement();
+  element.config = { labels: {} };
+  element.getAnnotationIcon = (content: HTMLElement) => ({ content });
+
+  const flag = element.getFlagAnnotation([50, 4], "Start", "start", "tooltip");
+  expect(leafletMock.marker).toHaveBeenCalled();
+  const flagContent = flag.options.icon.content as HTMLElement;
+  expect(flagContent.classList.contains("wt-map-flag-start")).toBe(true);
+  expect(flagContent.textContent).toBe("Start");
+
+  const pause = element.getPauseAnnotation(
+    { duration: 80, index: 2, start: [50, 4] },
+    "start",
+  );
+  const pauseContent = pause.options.icon.content as HTMLElement;
+  expect(pauseContent.classList.contains("wt-map-badge-pause")).toBe(true);
+  expect(pauseContent.textContent).toBe("❚❚2");
+  expect(pause.tooltip.textContent).toContain("Pause 2");
+  expect(pause.tooltip.textContent).toContain("1m 20s");
+
+  const climb = element.getSegmentAnnotation(
+    {
+      avgSlope: 0.05,
+      duration: 80,
+      end: [50.1, 4.1],
+      gain: 100,
+      index: 1,
+      kind: "climb",
+      length: 1500,
+      start: [50, 4],
+    },
+    "start",
+  );
+  const climbContent = climb.options.icon.content as HTMLElement;
+  expect(climbContent.textContent).toBe("▲1");
+  expect(climb.tooltip.textContent).toContain("1.5 km");
+  expect(climb.tooltip.textContent).toContain("5%");
 });
 
 test("wt-map builds color layers and skips paused connections", () => {

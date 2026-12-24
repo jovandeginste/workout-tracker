@@ -63,7 +63,12 @@ test("profile-calendar configures FullCalendar and renders events", () => {
     event: { title: "<span>Workout</span>" },
   });
   expect(content.domNodes).toHaveLength(1);
-  expect(content.domNodes[0].innerHTML).toBe("<span>Workout</span>");
+  expect(content.domNodes[0].textContent?.replace(/\s+/g, " ").trim()).toBe(
+    "Workout",
+  );
+  expect(content.domNodes[0].querySelector("span")?.textContent).toBe(
+    "Workout",
+  );
   expect(content.domNodes[0].classList.contains("px-2")).toBe(true);
   expect(content.domNodes[0].classList.contains("overflow-hidden")).toBe(true);
 

@@ -232,10 +232,15 @@ export const leafletMock = {
     kind: "canvas",
     options,
   })),
+  // no-op placeholder
   circleMarker: vi.fn(
     (point: unknown, options: Record<string, any> = {}) =>
       new MockMarker(point, options),
   ),
+  divIcon: vi.fn((options: Record<string, any> = {}) => ({
+    kind: "divIcon",
+    options,
+  })),
   featureGroup: vi.fn(function (layers: MockLayer[] = []) {
     const group = new MockLayer("featureGroup");
     group.layers = [...layers];
