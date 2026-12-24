@@ -26,12 +26,19 @@ nl:
     proxy-disabled: Authenticatie via reverse proxy is niet ingeschakeld; deze gebruiker kan pas aanmelden via de proxy als dat wel zo is.
     role: Beheerder
   alerts:
+    collector:
+      dismiss-error: Foutmeldingen sluiten
+      dismiss-info: Info sluiten
+      dismiss-notifications: Meldingen sluiten
+      dismiss-success: Successen sluiten
+      dismiss-warning: Waarschuwingen sluiten
+      title: Meldingen
     route-segments-added:
-      one: 'Een probleem tijdens het toevoegen van route segmenten: %{list}'
+      one: 'Een probleem bij het toevoegen van route segmenten: %{list}'
       other: "%{count} problemen tijdens het toevoegen van route segmenten: %{list}"
     something-wrong: 'Er ging iets mis: %{message}'
     workouts-added:
-      one: '1 probleem bij het toevoegen van workouts: %{list}'
+      one: 'Een probleem bij het toevoegen van workouts: %{list}'
       other: "%{count} problemen bij het toevoegen van workouts: %{list}"
   climb:
     average-slope: Gem. helling
@@ -58,6 +65,7 @@ nl:
     descending: aflopend
     description: Omschrijving
     details: Details
+    dismiss: Sluiten
     download: downloaden
     edit: bewerk
     file: Bestand

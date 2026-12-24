@@ -4,7 +4,6 @@ import (
 	"math"
 	"net/http"
 	"strconv"
-	"strings"
 
 	"github.com/invopop/ctxi18n/i18n"
 	"github.com/jovandeginste/workout-tracker/v3/pkg/database"
@@ -163,24 +162,24 @@ func snapDistanceUp(steps []float64, distance float64) int {
 func (a *App) addRouteSegment(c *echo.Context) error {
 	notes := c.FormValue("notes")
 
-	msg, errMsg, err := processUploads(c, func(filename string, content []byte) (string, error) {
+	msg, errMsg, err := processUploads(c, func(filename string, content []byte) ([]string, []error) {
 		rs, err := database.AddRouteSegment(a.db, notes, filename, content, false, false)
 		if err != nil {
-			return "", err
+			return nil, []error{err}
 		}
 
-		return rs.Name, nil
+		return []string{rs.Name}, nil
 	})
 	if err != nil {
 		return err
 	}
 
-	if len(errMsg) > 0 {
-		a.addErrorN(c, "alerts.route-segments-added", len(errMsg), i18n.M{"count": len(errMsg), "list": strings.Join(errMsg, "; ")})
+	for _, e := range errMsg {
+		a.addErrorN(c, "alerts.route-segments-added", 1, i18n.M{"count": 1, "list": e})
 	}
 
-	if len(msg) > 0 {
-		a.addNoticeN(c, "notices.route-segments-added", len(msg), i18n.M{"count": len(msg), "list": strings.Join(msg, "; ")})
+	for _, m := range msg {
+		a.addNoticeN(c, "notices.route-segments-added", 1, i18n.M{"count": 1, "list": m})
 	}
 
 	return c.Redirect(http.StatusFound, a.Reverse("route-segments"))

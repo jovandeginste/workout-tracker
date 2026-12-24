@@ -1,3 +1,5 @@
+import { createAlertManager } from "./alerts.mjs";
+
 // Close all modals when press ESC
 document.onkeydown = function (event) {
   event = event || window.event;
@@ -39,15 +41,11 @@ globalThis.copyToClipboard = function copyToClipboard(id) {
   }
 };
 
-globalThis.showMessage = function showMessage(cls, message) {
-  var al = document.getElementById("alerts");
-
-  var msg = document.createElement("div");
-  msg.classList.add(cls);
-  msg.innerText = message;
-
-  al.appendChild(msg);
-};
+globalThis.showMessage = (() => {
+  const manager = createAlertManager();
+  manager.start();
+  return manager.showMessage;
+})();
 
 globalThis.geoJson2heat = function geoJson2heat(geojson, intensity) {
   return geojson.features.map(function (feature) {

@@ -329,32 +329,72 @@ templ SnippetDate(date time.Time) {
 	}
 }
 
-templ printAll(messages []string) {
-	for _, m := range messages {
-		<span class="block sm:inline">
-			if strings.HasPrefix(m, "<!-- raw -->") {
-				@templ.Raw(m)
+templ alertCard(kind, message string) {
+	<div
+		class={ "alert-card alert-card-" + kind }
+		data-alert-kind={ kind }
+		data-alert-pending="true"
+		role={ alertRole(kind) }
+	>
+		<span class="alert-card-icon" aria-hidden="true">
+			if kind == alertKindError {
+				@helpers.IconFor("error")
+			} else if kind == alertKindWarning {
+				@helpers.IconFor("warning")
+			} else if kind == alertKindSuccess {
+				@helpers.IconFor("success")
 			} else {
-				{ m }
+				@helpers.IconFor("info")
 			}
 		</span>
-	}
+		<div class="alert-card-body">
+			if strings.HasPrefix(message, "<!-- raw -->") {
+				@templ.Raw(strings.TrimPrefix(message, "<!-- raw -->"))
+			} else {
+				{ message }
+			}
+		</div>
+		<button
+			type="button"
+			class="alert-card-dismiss"
+			title={ i18n.T(ctx, "common.dismiss") }
+			aria-label={ i18n.T(ctx, "common.dismiss") }
+		>
+			@helpers.IconFor("close")
+		</button>
+	</div>
 }
 
 templ Alerts() {
-	<div id="alerts" class="messages">
-		{{ ns := helpers.Notices(ctx) }}
-		if ns != nil {
-			<div class="notice" role="alert">
-				@printAll(ns)
-			</div>
-		}
-		{{ es := helpers.Errors(ctx) }}
-		if es != nil {
-			<div class="alert" role="alert">
-				@printAll(es)
-			</div>
-		}
+	{{ notices := helpers.Notices(ctx) }}
+	{{ errors := helpers.Errors(ctx) }}
+	<div
+		id="alerts"
+		class="alert-collector"
+		aria-live="polite"
+		hidden?={ len(notices)+len(errors) == 0 }
+		data-dismiss-label={ i18n.T(ctx, "common.dismiss") }
+		data-label-dismiss-notifications={ i18n.T(ctx, "alerts.collector.dismiss-notifications") }
+		data-label-dismiss-info={ i18n.T(ctx, "alerts.collector.dismiss-info") }
+		data-label-dismiss-success={ i18n.T(ctx, "alerts.collector.dismiss-success") }
+		data-label-dismiss-warning={ i18n.T(ctx, "alerts.collector.dismiss-warning") }
+		data-label-dismiss-error={ i18n.T(ctx, "alerts.collector.dismiss-error") }
+	>
+		<div class="alert-collector-header">
+			<span class="alert-collector-title">
+				{ i18n.T(ctx, "alerts.collector.title") }
+				<span class="alert-collector-count" data-alert-count hidden></span>
+			</span>
+			<div class="alert-collector-actions"></div>
+		</div>
+		<div class="alert-collector-list">
+			for _, n := range notices {
+				@alertCard(alertKindSuccess, n)
+			}
+			for _, e := range errors {
+				@alertCard(alertKindError, e)
+			}
+		</div>
 	</div>
 }
 

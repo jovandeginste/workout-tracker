@@ -35,29 +35,31 @@ func (a *App) redirectWithError(c *echo.Context, target string, err error) error
 
 // redirectHTMXOrFound lets HTMX perform a full page navigation, while normal
 // requests get a regular redirect.
-func processUploads(c *echo.Context, handle func(filename string, content []byte) (string, error)) ([]string, []string, error) {
+func processUploads(c *echo.Context, handle func(filename string, content []byte) ([]string, []error)) ([]string, []string, error) {
 	form, err := c.MultipartForm()
 	if err != nil {
 		return nil, nil, err
 	}
 
-	msg := []string{}
-	errMsg := []string{}
+	var msg []string
+	var errMsg []string
 
 	for _, file := range form.File["file"] {
 		content, err := uploadedFile(file)
 		if err != nil {
 			errMsg = append(errMsg, err.Error())
+
 			continue
 		}
 
-		result, err := handle(file.Filename, content)
-		if err != nil {
-			errMsg = append(errMsg, err.Error())
-			continue
-		}
+		results, errs := handle(file.Filename, content)
+		msg = append(msg, results...)
 
-		msg = append(msg, result)
+		for _, err := range errs {
+			if err != nil {
+				errMsg = append(errMsg, err.Error())
+			}
+		}
 	}
 
 	return msg, errMsg, nil

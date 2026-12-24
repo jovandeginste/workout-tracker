@@ -11,6 +11,41 @@
   }
 }
 
+@keyframes alert-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes alert-card-out {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(18px) scale(0.96);
+  }
+}
+
+@keyframes alert-card-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @layer base {
   @media print {
     .pagebreak {
@@ -314,23 +349,144 @@
   .version-notice {
     @apply bg-sky-100 border-sky-800 text-sky-800;
     @apply dark:bg-sky-100 dark:border-sky-400 dark:text-sky-700;
-  }
-
-  .notice {
-    @apply bg-green-100 border-green-800 text-green-800;
-    @apply dark:bg-green-100 dark:border-green-400 dark:text-green-700;
-  }
-  .alert {
-    @apply bg-red-100 border-red-800 text-red-800;
-    @apply dark:bg-red-100 dark:border-red-400 dark:text-red-700;
-  }
-  .version-notice,
-  .notice,
-  .alert {
-    @apply border;
-    @apply px-4 py-3 m-5 rounded-md relative;
+    @apply border px-4 py-3 m-5 rounded-md relative;
     a {
       @apply underline;
+    }
+  }
+
+  .alert-collector {
+    @apply fixed bottom-4 left-4 right-4 z-[4000] flex max-h-[75dvh] flex-col overflow-hidden rounded-2xl border shadow-2xl ring-1 ring-black/10;
+    @apply border-neutral-500 bg-neutral-200 text-zinc-800;
+    @apply dark:border-neutral-500 dark:bg-neutral-800 dark:text-neutral-50 dark:ring-white/15;
+    @apply sm:bottom-6 sm:left-auto sm:right-6 sm:w-[27rem] sm:max-w-[calc(100vw-3rem)];
+  }
+
+  .alert-collector[hidden],
+  .alert-collector [hidden] {
+    display: none !important;
+  }
+
+  .alert-collector-header {
+    @apply flex flex-none flex-col gap-2 border-b px-3 py-2;
+    @apply border-neutral-400 bg-neutral-100;
+    @apply dark:border-neutral-600 dark:bg-neutral-700;
+  }
+
+  .alert-collector-title {
+    @apply flex items-center gap-2 text-sm font-semibold;
+  }
+
+  .alert-collector-count {
+    @apply inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold leading-5;
+    @apply bg-neutral-300 text-neutral-800;
+    @apply dark:bg-neutral-500 dark:text-neutral-50;
+  }
+
+  .alert-collector-actions {
+    @apply flex flex-wrap gap-1.5;
+  }
+
+  .alert-collector button.alert-collector-action {
+    @apply m-0 inline-flex cursor-pointer items-center justify-center rounded-lg border px-2 py-1 text-xs font-semibold leading-tight text-current;
+    @apply border-neutral-400 bg-neutral-50 hover:bg-neutral-200 hover:brightness-100 hover:contrast-100;
+    @apply dark:border-neutral-500 dark:bg-neutral-900 dark:hover:bg-neutral-600;
+    @apply focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2;
+  }
+
+  .alert-collector-list {
+    @apply flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3;
+    @apply overscroll-contain;
+  }
+
+  .alert-card {
+    @apply relative flex flex-none items-start gap-3 overflow-hidden rounded-xl border border-l-4 p-4 pr-3 shadow-lg;
+    @apply border-neutral-300 bg-neutral-50 text-zinc-800;
+    @apply dark:border-neutral-600 dark:bg-neutral-800 dark:text-zinc-100;
+  }
+
+  .alert-card.is-entering {
+    animation: alert-card-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .alert-card.is-leaving {
+    animation: alert-card-out 180ms ease-in both;
+  }
+
+  .alert-card-icon {
+    @apply mt-0.5 flex-none text-lg leading-none;
+    .icon-decoration {
+      @apply mr-0;
+    }
+  }
+
+  .alert-card-success {
+    @apply border-green-800 bg-green-100 text-green-800;
+    @apply dark:border-green-400 dark:bg-green-100 dark:text-green-700;
+    .alert-card-icon {
+      @apply text-current;
+    }
+  }
+
+  .alert-card-info {
+    @apply border-sky-800 bg-sky-100 text-sky-800;
+    @apply dark:border-sky-400 dark:bg-sky-100 dark:text-sky-700;
+    .alert-card-icon {
+      @apply text-current;
+    }
+    .alert-card-timer {
+      @apply bg-sky-600/70;
+    }
+  }
+
+  .alert-card-error {
+    @apply border-red-800 bg-red-100 text-red-800;
+    @apply dark:border-red-400 dark:bg-red-100 dark:text-red-700;
+    .alert-card-icon {
+      @apply text-current;
+    }
+  }
+
+  .alert-card-warning {
+    @apply border-amber-800 bg-amber-100 text-amber-800;
+    @apply dark:border-amber-400 dark:bg-amber-100 dark:text-amber-700;
+    .alert-card-icon {
+      @apply text-current;
+    }
+  }
+
+  .alert-card-body {
+    @apply min-w-0 flex-1 break-words text-sm leading-snug;
+    a {
+      @apply font-semibold underline underline-offset-2;
+    }
+  }
+
+  .alert-card button.alert-card-dismiss {
+    @apply m-0 inline-flex flex-none cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-1 text-base font-normal leading-none text-current;
+    @apply hover:bg-black/10 hover:brightness-100 hover:contrast-100;
+    @apply dark:bg-transparent;
+    @apply focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2;
+    .icon-decoration {
+      @apply mr-0;
+    }
+  }
+
+  .alert-card-timer {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-1 origin-left rounded-b-xl bg-green-600/70;
+    animation-name: alert-card-timer;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .alert-card.is-entering,
+    .alert-card.is-leaving {
+      animation: none;
+    }
+
+    .alert-card-timer {
+      display: none;
     }
   }
 
