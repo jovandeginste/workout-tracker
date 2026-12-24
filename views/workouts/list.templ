@@ -8,6 +8,7 @@ import (
 )
 
 templ List(workouts []*database.Workout, filters *database.WorkoutFilters, workoutTypes []database.WorkoutType, equipment []*database.Equipment, users []*database.User) {
+	{{ currentUser := helpers.CurrentUser(ctx) }}
 	@partials.Page(partials.NewPageOptions().WithScripts("/views/filters.js")) {
 		<div id="workouts-content">
 			@partials.ListHeader("workout", "menu.workouts", len(workouts), "workout-add", "workout.add-workout")
@@ -72,12 +73,14 @@ templ List(workouts []*database.Workout, filters *database.WorkoutFilters, worko
 									@ListDetails(w)
 								</th>
 								<td class="hidden sm:table-cell">
-									<span class="actions">
-										if w.Dirty {
-											@partials.DirtyIndicatorIcon()
-										}
-										@Actions(w)
-									</span>
+									if w.User.ID == currentUser.ID {
+										<span class="actions">
+											if w.Dirty {
+												@partials.DirtyIndicatorIcon()
+											}
+											@Actions(w)
+										</span>
+									}
 								</td>
 							</tr>
 						}
