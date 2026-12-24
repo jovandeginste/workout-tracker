@@ -5,6 +5,8 @@ import "fullcalendar/skeleton.css";
 import "fullcalendar/themes/classic/theme.css";
 import "fullcalendar/themes/classic/palette.css";
 
+import { el } from "../../dom";
+
 class ProfileCalendar extends HTMLElement {
   constructor() {
     super();
@@ -27,10 +29,10 @@ class ProfileCalendar extends HTMLElement {
         end: "today prev,next",
       },
       eventContent: function (arg) {
-        let eventSpan = document.createElement("div");
-
-        eventSpan.innerHTML = arg.event.title;
-        eventSpan.classList.add("px-2", "overflow-hidden");
+        const eventSpan = el("div", { class: "px-2 overflow-hidden" });
+        const template = el("template");
+        template.innerHTML = arg.event.title;
+        eventSpan.append(...Array.from(template.content.childNodes));
 
         return { domNodes: [eventSpan] };
       },

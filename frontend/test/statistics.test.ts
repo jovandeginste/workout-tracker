@@ -303,9 +303,11 @@ test("route-segment-trend-stat builds segments and filters invalid points", () =
     seriesIndex: 0,
     w: { config: { series } },
   });
-  expect(tooltip).toContain("Running");
-  expect(tooltip).toContain("Segment: &lt;B&gt;");
-  expect(tooltip).toContain("12.0 km/h");
+  expect(tooltip).toBeInstanceOf(HTMLElement);
+  const tooltipText = tooltip.textContent.replace(/\s+/g, " ");
+  expect(tooltipText).toContain("Running");
+  expect(tooltipText).toContain("Segment: <B>");
+  expect(tooltipText).toContain("12.0 km/h");
 
   expect(selector.dataset.bound).toBe("true");
   const updateSpy = vi.fn();
@@ -438,10 +440,12 @@ test("wt-distance-pace-stat converts points to local distance and pace", () => {
     seriesIndex: 0,
     w: { config: { series } },
   });
-  expect(tooltip).toContain("Running");
-  expect(tooltip).toContain("Date:");
-  expect(tooltip).toContain("Distance: 0.6 mi");
-  expect(tooltip).toContain("Pace: 2:41 min/mi");
+  expect(tooltip).toBeInstanceOf(HTMLElement);
+  const tooltipText = tooltip.textContent.replace(/\s+/g, " ");
+  expect(tooltipText).toContain("Running");
+  expect(tooltipText).toContain("Date:");
+  expect(tooltipText).toContain("Distance: 0.6 mi");
+  expect(tooltipText).toContain("Pace: 2:41 min/mi");
 });
 
 test("wt-distance-pace-stat defaults to kilometers and skips empty data", () => {

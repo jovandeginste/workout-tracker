@@ -1,5 +1,6 @@
 import ApexCharts from "apexcharts";
 import { chartTheme, saveConfig } from "../../chart";
+import { el } from "../../dom";
 import { formatDuration } from "../../helpers";
 import {
   colorForType,
@@ -365,24 +366,22 @@ class RouteSegmentTrendStatistic extends HTMLElement {
             return "";
           }
 
-          let segment = "";
-          if (point.segmentName) {
-            const segmentLabel = this.translations.segment || "Segment";
-            const segmentName = escapeHtml(point.segmentName);
-            segment = `<div>${segmentLabel}: ${segmentName}</div>`;
-          }
-
+          const segmentLabel = this.translations.segment || "Segment";
           const dateLabel = this.translations.date || "Date";
           const date = new Date(point.x).toLocaleDateString();
-          const seriesName = escapeHtml(series.name);
           const speed = Number(point.y).toFixed(1);
+          const content = el(
+            "div",
+            { style: { fontSize: "12px", lineHeight: "1.5", padding: "8px" } },
+            el("div", { style: { fontWeight: "600" } }, series.name),
+            point.segmentName
+              ? el("div", {}, `${segmentLabel}: ${point.segmentName}`)
+              : null,
+            el("div", {}, `${dateLabel}: ${date}`),
+            el("div", {}, `${speed} ${this.speedUnit}`),
+          );
 
-          return `<div style="padding:8px;font-size:12px;line-height:1.5">
-            <div style="font-weight:600">${seriesName}</div>
-            ${segment}
-            <div>${dateLabel}: ${date}</div>
-            <div>${speed} ${this.speedUnit}</div>
-          </div>`;
+          return content;
         },
       },
       xaxis: this.getXAxisOptions(),
@@ -606,22 +605,25 @@ class WtDistancePaceStat extends HTMLElement {
       tooltip: {
         custom: ({ seriesIndex, dataPointIndex, w }) => {
           const point = w.config.series[seriesIndex].data[dataPointIndex];
-          const name = escapeHtml(w.config.series[seriesIndex].name);
-          const date = new Date(point.date).toLocaleDateString();
           const dateLabel = this.translations.date || "Date";
-          const distanceLabel = this.translations.distance || "Distance";
+          const date = new Date(point.date).toLocaleDateString();
           const distance = point.distance.toFixed(1);
           const distanceUnit = this.distanceUnit();
-          const paceLabel = this.translations.pace || "Pace";
           const pace = this.formatPace(point.y);
           const tempoUnit = this.tempoUnit();
 
-          return `<div style="padding:8px;font-size:12px;line-height:1.5">
-            <div style="font-weight:600">${name}</div>
-            <div>${dateLabel}: ${date}</div>
-            <div>${distanceLabel}: ${distance} ${distanceUnit}</div>
-            <div>${paceLabel}: ${pace} ${tempoUnit}</div>
-          </div>`;
+          return el(
+            "div",
+            { style: { fontSize: "12px", lineHeight: "1.5", padding: "8px" } },
+            el(
+              "div",
+              { style: { fontWeight: "600" } },
+              w.config.series[seriesIndex].name,
+            ),
+            el("div", {}, `${dateLabel}: ${date}`),
+            el("div", {}, `${distanceLabel}: ${distance} ${distanceUnit}`),
+            el("div", {}, `${paceLabel}: ${pace} ${tempoUnit}`),
+          );
         },
       },
     };
