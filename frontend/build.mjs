@@ -3,13 +3,7 @@ import * as esbuild from "esbuild";
 
 const isWatch = process.argv.indexOf(`--watch`) !== -1;
 let ctx = await esbuild.context({
-  entryPoints: [
-    "src/common.js",
-    "src/components/**/*.ts",
-    "src/views/**/*.ts",
-    "src/components/**/*.js",
-    "src/views/**/*.js",
-  ],
+  entryPoints: ["src/common.ts", "src/components/**/*.ts", "src/views/**/*.ts"],
   loader: {
     ".png": "file",
   },

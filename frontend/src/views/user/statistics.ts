@@ -1,6 +1,6 @@
 import ApexCharts from "apexcharts";
 import { chartTheme, saveConfig } from "../../chart";
-import { formatDuration } from "../../helpers.js";
+import { formatDuration } from "../../helpers";
 import {
   colorForType,
   matchesWorkoutTypes,
@@ -123,14 +123,13 @@ class WtStatistic extends HTMLElement {
 
     const isElevation = this.type.includes("Up");
 
-    const standardUnit =
-      this.preferredUnits[
-        this.type.includes("Distance")
-          ? "distance"
-          : isElevation
-            ? "elevation"
-            : "speed"
-      ];
+    let standardUnitKey = "speed";
+    if (this.type.includes("Distance")) {
+      standardUnitKey = "distance";
+    } else if (isElevation) {
+      standardUnitKey = "elevation";
+    }
+    const standardUnit = this.preferredUnits[standardUnitKey];
     const nauticalUnit = this.type.includes("Distance") ? "nm" : "kn";
 
     const formatStandardValue = isElevation
@@ -366,15 +365,23 @@ class RouteSegmentTrendStatistic extends HTMLElement {
             return "";
           }
 
-          const segment = point.segmentName
-            ? `<div>${this.translations.segment || "Segment"}: ${escapeHtml(point.segmentName)}</div>`
-            : "";
+          let segment = "";
+          if (point.segmentName) {
+            const segmentLabel = this.translations.segment || "Segment";
+            const segmentName = escapeHtml(point.segmentName);
+            segment = `<div>${segmentLabel}: ${segmentName}</div>`;
+          }
+
+          const dateLabel = this.translations.date || "Date";
+          const date = new Date(point.x).toLocaleDateString();
+          const seriesName = escapeHtml(series.name);
+          const speed = Number(point.y).toFixed(1);
 
           return `<div style="padding:8px;font-size:12px;line-height:1.5">
-            <div style="font-weight:600">${escapeHtml(series.name)}</div>
+            <div style="font-weight:600">${seriesName}</div>
             ${segment}
-            <div>${this.translations.date || "Date"}: ${new Date(point.x).toLocaleDateString()}</div>
-            <div>${Number(point.y).toFixed(1)} ${this.speedUnit}</div>
+            <div>${dateLabel}: ${date}</div>
+            <div>${speed} ${this.speedUnit}</div>
           </div>`;
         },
       },
@@ -561,6 +568,8 @@ class WtDistancePaceStat extends HTMLElement {
 
   getChartOptions(series) {
     const theme = chartTheme().dark ? "dark" : "light";
+    const distanceLabel = this.translations.distance || "Distance";
+    const paceLabel = this.translations.pace || "Pace";
 
     return {
       theme: { mode: theme },
@@ -583,28 +592,35 @@ class WtDistancePaceStat extends HTMLElement {
       xaxis: {
         type: "numeric",
         title: {
-          text: `${this.translations.distance || "Distance"} (${this.distanceUnit()})`,
+          text: `${distanceLabel} (${this.distanceUnit()})`,
         },
         labels: { formatter: (val) => Number(val).toFixed(1) },
       },
       yaxis: {
         reversed: true,
         title: {
-          text: `${this.translations.pace || "Pace"} (${this.tempoUnit()})`,
+          text: `${paceLabel} (${this.tempoUnit()})`,
         },
         labels: { formatter: (val) => this.formatPace(val) },
       },
       tooltip: {
         custom: ({ seriesIndex, dataPointIndex, w }) => {
           const point = w.config.series[seriesIndex].data[dataPointIndex];
-          const name = w.config.series[seriesIndex].name;
+          const name = escapeHtml(w.config.series[seriesIndex].name);
           const date = new Date(point.date).toLocaleDateString();
+          const dateLabel = this.translations.date || "Date";
+          const distanceLabel = this.translations.distance || "Distance";
+          const distance = point.distance.toFixed(1);
+          const distanceUnit = this.distanceUnit();
+          const paceLabel = this.translations.pace || "Pace";
+          const pace = this.formatPace(point.y);
+          const tempoUnit = this.tempoUnit();
 
           return `<div style="padding:8px;font-size:12px;line-height:1.5">
-            <div style="font-weight:600">${escapeHtml(name)}</div>
-            <div>${this.translations.date || "Date"}: ${date}</div>
-            <div>${this.translations.distance || "Distance"}: ${point.distance.toFixed(1)} ${this.distanceUnit()}</div>
-            <div>${this.translations.pace || "Pace"}: ${this.formatPace(point.y)} ${this.tempoUnit()}</div>
+            <div style="font-weight:600">${name}</div>
+            <div>${dateLabel}: ${date}</div>
+            <div>${distanceLabel}: ${distance} ${distanceUnit}</div>
+            <div>${paceLabel}: ${pace} ${tempoUnit}</div>
           </div>`;
         },
       },
