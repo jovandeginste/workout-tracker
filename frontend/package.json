@@ -10,7 +10,8 @@
     "jsdom": "^27.4.0",
     "npm-run-all": "^4.1.5",
     "prettier": "^3.3.3",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "apexcharts": "^8.9.1",
@@ -33,6 +34,6 @@
     "watch:esbuild": "node build.mjs -- --watch",
     "watch:tw": "tailwindcss -i ./src/main.css -o ../assets/output.css --watch",
     "dev": "npm-run-all --parallel watch:*",
-    "test": "node --test test/*.test.mjs"
+    "test": "vitest run"
   }
 }

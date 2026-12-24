@@ -1,7 +1,7 @@
 import { html, LitElement, PropertyValues, TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import { formatDuration, navPillClass } from "../../helpers.js";
-import { WorkoutStats } from "./show_stats.js";
+import { formatDuration, navPillClass } from "../../helpers";
+import { WorkoutStats } from "./show_stats";
 @customElement("workout-breakdown")
 export class WorkoutBreakdown extends LitElement {
   private activeItem: HTMLElement | null = null;
