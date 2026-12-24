@@ -30,7 +30,7 @@ func (a *App) redirectWithError(c *echo.Context, target string, err error) error
 		a.addErrorT(c, "alerts.something-wrong", i18n.M{"message": err.Error()})
 	}
 
-	return c.Redirect(http.StatusFound, target)
+	return a.redirectHTMXOrFound(c, target)
 }
 
 // redirectHTMXOrFound lets HTMX perform a full page navigation, while normal
@@ -221,11 +221,7 @@ func (a *App) statisticsHandler(c *echo.Context) error {
 }
 
 func (a *App) dailyError(c *echo.Context, err error) error {
-	if err != nil {
-		a.addErrorT(c, "alerts.something-wrong", i18n.M{"message": err.Error()})
-	}
-
-	return a.redirectHTMXOrFound(c, a.Reverse("daily"))
+	return a.redirectWithError(c, a.Reverse("daily"), err)
 }
 
 func (a *App) dailyMeasurement(c *echo.Context) (*database.Measurement, error) {
