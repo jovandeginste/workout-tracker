@@ -10,7 +10,7 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
-import { aerialLayer, streetLayer } from "../../map.js";
+import { aerialLayer, streetLayer } from "../../map";
 
 class WtHeatmap extends HTMLElement {
   constructor() {
@@ -112,14 +112,20 @@ class WtHeatmap extends HTMLElement {
 
       onAdd: function () {
         const container = L.DomUtil.create("div", "flex flex-col p-2");
+        const markersLabel = translations.markers || "Show markers";
+        const onlyVisitedLabel =
+          translations["only-visited"] || "Only show where you've been";
 
         container.style.backgroundColor = "white";
-        container.innerHTML = `
-        <div class="flex items-center"><label for="radius" class="w-12 text-zinc-800">Radius</label><input class="p-0" type="range" id="radius" value="10" min="1" max="30"/></div>
-        <div class="flex items-center"><label for="blur" class="w-12 text-zinc-800">Blur</label><input class="p-0" type="range" id="blur" value="15" min="1" max="30"/></div>
-        <div class="flex items-center"><input type="checkbox" id="showMarkers" name="showMarkers" class="mr-1" checked /><label for="showMarkers" class="text-zinc-800">${translations.markers || "Show markers"}</label></div>
-        <div class="flex items-center"><input type="checkbox" id="onlyTrace" name="onlyTrace" class="mr-1" /><label for="onlyTrace" class="text-zinc-800">${translations["only-visited"] || "Only show where you've been"}</label></div>
-        `;
+        container.innerHTML =
+          `<div class="flex items-center"><label for="radius" class="w-12 text-zinc-800">Radius</label><input class="p-0" type="range" id="radius" value="10" min="1" max="30"/></div>` +
+          `<div class="flex items-center"><label for="blur" class="w-12 text-zinc-800">Blur</label><input class="p-0" type="range" id="blur" value="15" min="1" max="30"/></div>` +
+          `<div class="flex items-center"><input type="checkbox" id="showMarkers" name="showMarkers" class="mr-1" checked /><label for="showMarkers" class="text-zinc-800">` +
+          markersLabel +
+          `</label></div>` +
+          `<div class="flex items-center"><input type="checkbox" id="onlyTrace" name="onlyTrace" class="mr-1" /><label for="onlyTrace" class="text-zinc-800">` +
+          onlyVisitedLabel +
+          `</label></div>`;
 
         // Prevent map drag when clicking control
         L.DomEvent.disableClickPropagation(container);

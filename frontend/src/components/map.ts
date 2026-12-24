@@ -1,7 +1,7 @@
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { formatDuration } from "../helpers.js";
-import { aerialLayer, streetLayer } from "../map.js";
+import { formatDuration } from "../helpers";
+import { aerialLayer, streetLayer } from "../map";
 
 /*
 interface Point {
@@ -463,7 +463,8 @@ class WtMap extends HTMLElement {
     const name = this.label("pause", "Pause");
     const html = `<span class="wt-map-badge wt-map-badge-pause wt-map-badge-${which}">${glyph}<b>${segment.index}</b></span>`;
     const when = this.label(which, which);
-    const tooltip = `<b>${name} ${segment.index}</b> — ${when}<br>${formatDuration(segment.duration)}`;
+    const duration = formatDuration(segment.duration);
+    const tooltip = `<b>${name} ${segment.index}</b> — ${when}<br>${duration}`;
 
     return L.marker(segment[which], {
       icon: this.getAnnotationIcon(html),

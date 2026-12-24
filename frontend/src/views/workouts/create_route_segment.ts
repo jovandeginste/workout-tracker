@@ -1,6 +1,6 @@
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { endpointMarker, streetLayer } from "../../map.js";
+import { endpointMarker, streetLayer } from "../../map";
 
 class CreateRouteSegmentMap extends HTMLElement {
   constructor() {
