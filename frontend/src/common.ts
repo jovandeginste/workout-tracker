@@ -1,4 +1,4 @@
-import { createAlertManager } from "./alerts.mjs";
+import { createAlertManager } from "./alerts.ts";
 
 // Close all modals when press ESC
 document.onkeydown = function (event) {

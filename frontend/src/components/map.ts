@@ -1,7 +1,8 @@
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { formatDuration } from "../helpers.js";
-import { aerialLayer, streetLayer } from "../map.js";
+import { el } from "../dom";
+import { formatDuration } from "../helpers";
+import { aerialLayer, streetLayer } from "../map";
 
 /*
 interface Point {
@@ -427,6 +428,12 @@ class WtMap extends HTMLElement {
 
     if (positions.length >= 2) {
       const label = this.label("pause", "Pause");
+      const tooltip = el(
+        "span",
+        {},
+        el("b", {}, label),
+        ` — ${formatDuration(segment.duration)}`,
+      );
       const line = L.polyline(positions, {
         color: "#4b5563",
         weight: 5,
@@ -434,7 +441,7 @@ class WtMap extends HTMLElement {
         dashArray: "6 8",
         interactive: true,
       })
-        .bindTooltip(`<b>${label}</b> — ${formatDuration(segment.duration)}`, {
+        .bindTooltip(tooltip, {
           sticky: true,
         })
         .addTo(group);
@@ -461,12 +468,25 @@ class WtMap extends HTMLElement {
   getPauseAnnotation(segment, which) {
     const glyph = "❚❚";
     const name = this.label("pause", "Pause");
-    const html = `<span class="wt-map-badge wt-map-badge-pause wt-map-badge-${which}">${glyph}<b>${segment.index}</b></span>`;
+    const badge = el(
+      "span",
+      { class: `wt-map-badge wt-map-badge-pause wt-map-badge-${which}` },
+      glyph,
+      el("b", {}, String(segment.index)),
+    );
     const when = this.label(which, which);
-    const tooltip = `<b>${name} ${segment.index}</b> — ${when}<br>${formatDuration(segment.duration)}`;
+    const duration = formatDuration(segment.duration);
+    const tooltip = el(
+      "span",
+      {},
+      el("b", {}, `${name} ${segment.index}`),
+      ` — ${when}`,
+      el("br"),
+      duration,
+    );
 
     return L.marker(segment[which], {
-      icon: this.getAnnotationIcon(html),
+      icon: this.getAnnotationIcon(badge),
       keyboard: false,
     }).bindTooltip(tooltip, {
       direction: "top",
@@ -475,20 +495,25 @@ class WtMap extends HTMLElement {
     });
   }
 
-  getAnnotationIcon(html) {
+  getAnnotationIcon(content: HTMLElement) {
     return L.divIcon({
       className: "wt-map-annotation",
-      html,
+      html: content,
       iconSize: [0, 0],
       iconAnchor: [0, 0],
     });
   }
 
   getFlagAnnotation(point, text, kind, tooltip) {
-    const html = `<span class="wt-map-flag wt-map-flag-${kind}"><span class="wt-map-flag-dot"></span><span class="wt-map-flag-label">${text}</span></span>`;
+    const badge = el(
+      "span",
+      { class: `wt-map-flag wt-map-flag-${kind}` },
+      el("span", { class: "wt-map-flag-dot" }),
+      el("span", { class: "wt-map-flag-label" }, text),
+    );
 
     return L.marker(point, {
-      icon: this.getAnnotationIcon(html),
+      icon: this.getAnnotationIcon(badge),
       keyboard: false,
     }).bindTooltip(tooltip, {
       direction: "top",
@@ -571,12 +596,19 @@ class WtMap extends HTMLElement {
     const glyphs = {
       climb: "▲",
       descent: "▼",
-      lift: '<span class="icon-[fa-solid--tram]"></span>',
+      lift: el("span", { class: "icon-[fa-solid--tram]" }),
     };
 
     const glyph = glyphs[segment.kind] || "?";
     const name = this.label(segment.kind, "Segment");
-    const html = `<span class="wt-map-badge wt-map-badge-${segment.kind} wt-map-badge-${which}">${glyph}<b>${segment.index}</b></span>`;
+    const badge = el(
+      "span",
+      {
+        class: `wt-map-badge wt-map-badge-${segment.kind} wt-map-badge-${which}`,
+      },
+      glyph,
+      el("b", {}, String(segment.index)),
+    );
     const direction = segment.kind === "descent" ? "↓" : "↑";
     const distance =
       segment.length >= 1000
@@ -584,14 +616,19 @@ class WtMap extends HTMLElement {
         : `${Math.round(segment.length)} m`;
     const when = this.label(which, which);
     const slope = `${Math.round(100 * segment.avgSlope)}%`;
-    const tooltip = `<b>${name} ${
-      segment.index
-    }</b> — ${when}<br>${direction} ${Math.round(
-      segment.gain,
-    )} m · ${distance} · ${slope} · ${formatDuration(segment.duration)}`;
+    const gain = Math.round(segment.gain);
+    const duration = formatDuration(segment.duration);
+    const tooltip = el(
+      "span",
+      {},
+      el("b", {}, `${name} ${segment.index}`),
+      ` — ${when}`,
+      el("br"),
+      `${direction} ${gain} m · ${distance} · ${slope} · ${duration}`,
+    );
 
     return L.marker(segment[which], {
-      icon: this.getAnnotationIcon(html),
+      icon: this.getAnnotationIcon(badge),
       keyboard: false,
     }).bindTooltip(tooltip, {
       direction: "top",
@@ -658,7 +695,7 @@ class WtMap extends HTMLElement {
       slope: "%",
     };
 
-    let tooltip = `<ul>`;
+    const tooltip = el("ul");
     for (const [field, unit] of Object.entries(tooltipDisplay)) {
       if (this.workout[field]?.Data[i] !== undefined) {
         const label = this.workout[field].Label;
@@ -674,11 +711,12 @@ class WtMap extends HTMLElement {
         }
 
         if (val !== null) {
-          tooltip += `<li><b>${label}</b>: ${formattedVal} ${unit}</li>`;
+          tooltip.appendChild(
+            el("li", {}, el("b", {}, label), `: ${formattedVal} ${unit}`),
+          );
         }
       }
     }
-    tooltip += `</ul>`;
     return tooltip;
   }
 

@@ -1,6 +1,23 @@
 const DEFAULT_INFO_TIMEOUT_MS = 8000;
 
-export function createAlertManager(options = {}) {
+type AlertKind = "success" | "info" | "warning" | "error";
+
+interface Alert {
+  id: string;
+  kind: AlertKind;
+  html: string;
+  createdAt: number;
+  expiresAt: number | null;
+}
+
+interface AlertManagerOptions {
+  window?: Window;
+  document?: Document;
+  storage?: Storage | null;
+  infoTimeoutMs?: number;
+}
+
+export function createAlertManager(options: AlertManagerOptions = {}) {
   const win = options.window || globalThis.window;
   const doc = options.document || globalThis.document;
   const storage = "storage" in options ? options.storage : getSessionStorage();
@@ -9,14 +26,14 @@ export function createAlertManager(options = {}) {
   const infoTimeoutMs = options.infoTimeoutMs ?? DEFAULT_INFO_TIMEOUT_MS;
   const ENTER_ANIMATION_MS = 320;
   const LEAVE_ANIMATION_MS = 180;
-  const ICONS = {
+  const ICONS: Record<AlertKind, string> = {
     success: "icon-[fa6-solid--circle-check]",
     info: "icon-[fa6-solid--circle-info]",
     warning: "icon-[fa6-solid--triangle-exclamation]",
     error: "icon-[fa6-solid--circle-exclamation]",
   };
-  const ACTION_KINDS = ["success", "warning", "error", "info"];
-  const NOTIFICATION_KINDS = new Set(["success", "info"]);
+  const ACTION_KINDS: AlertKind[] = ["success", "warning", "error", "info"];
+  const NOTIFICATION_KINDS = new Set<AlertKind>(["success", "info"]);
   const ACTION_LABELS = {
     error: "Dismiss errors",
     info: "Dismiss info",
@@ -25,12 +42,12 @@ export function createAlertManager(options = {}) {
     warning: "Dismiss warnings",
   };
 
-  let alerts = [];
+  let alerts: Alert[] = [];
   let initialized = false;
-  let renderedStack = null;
-  const timers = new Map();
+  let renderedStack: HTMLElement | null = null;
+  const timers = new Map<string, number>();
 
-  function getSessionStorage() {
+  function getSessionStorage(): Storage | null {
     try {
       return globalThis.sessionStorage;
     } catch {
@@ -46,7 +63,7 @@ export function createAlertManager(options = {}) {
     return STORAGE_PREFIX + userID();
   }
 
-  function normalizeKind(kind) {
+  function normalizeKind(kind: unknown): AlertKind {
     switch (String(kind || "").toLowerCase()) {
       case "error":
       case "danger":
@@ -66,7 +83,7 @@ export function createAlertManager(options = {}) {
     }
   }
 
-  function isTimedKind(kind) {
+  function isTimedKind(kind: AlertKind): boolean {
     return NOTIFICATION_KINDS.has(kind);
   }
 
@@ -102,7 +119,11 @@ export function createAlertManager(options = {}) {
     });
   }
 
-  function alertExpiry(kind, createdAt, expiresAt) {
+  function alertExpiry(
+    kind: AlertKind,
+    createdAt: number,
+    expiresAt?: unknown,
+  ): number | null {
     if (!isTimedKind(kind)) {
       return null;
     }
