@@ -16,7 +16,7 @@ database storage is a single SQLite file.
 ## What technologies are used
 
 - Go, with some notable libraries
-  - [gpxgo](github.com/tkrajina/gpxgo)
+  - [gpxgo](https://github.com/tkrajina/gpxgo)
   - [Echo](https://echo.labstack.com/)
   - [Gorm](https://gorm.io)
   - [ctxi18n](https://github.com/invopop/ctxi18n)
